@@ -1,0 +1,25 @@
+{
+  "id": "1.2",
+  "world": 1,
+  "title": "Stage it",
+  "goal": "Put recipe.txt in the staging area, but leave notes.txt out.",
+  "story": {
+    "intro": "Before Git saves anything, you choose what goes in. That waiting area is called the staging area.",
+    "outro": "recipe.txt is staged and notes.txt stayed behind. You decide what goes into each snapshot."
+  },
+  "start": {
+    "files": { "recipe.txt": "Khachapuri\n- cheese\n- dough\n", "notes.txt": "buy more cheese\n" },
+    "setup": ["git init"]
+  },
+  "goals": [
+    { "type": "file-staged", "label": "recipe.txt is staged", "path": "recipe.txt" },
+    { "type": "file-not-staged", "label": "notes.txt is not staged", "path": "notes.txt" }
+  ],
+  "hints": [
+    "Try git status first. Which files does Git see?",
+    "git add moves one file into the staging area. Give it the file name.",
+    "Type: git add recipe.txt"
+  ],
+  "par": 2,
+  "solution": ["git status", "git add recipe.txt"]
+}

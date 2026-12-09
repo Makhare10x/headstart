@@ -1,0 +1,26 @@
+{
+  "id": "1.3",
+  "world": 1,
+  "title": "First commit",
+  "goal": "Save the staged recipe as your first commit, with a message.",
+  "story": {
+    "intro": "The recipe is waiting in the staging area. A commit turns it into a snapshot you can always come back to.",
+    "outro": "Your first commit! I'm standing on it now, because HEAD always points at where you are."
+  },
+  "start": {
+    "files": { "recipe.txt": "Khachapuri\n- cheese\n- dough\n" },
+    "setup": ["git init", "git add recipe.txt"]
+  },
+  "goals": [
+    { "type": "commit-count", "label": "There is at least one commit", "atLeast": 1 },
+    { "type": "file-committed", "label": "recipe.txt is in the commit", "path": "recipe.txt" },
+    { "type": "clean-worktree", "label": "Nothing is left to commit" }
+  ],
+  "hints": [
+    "A commit needs a short message that says what changed.",
+    "Use git commit with -m and a message in quotes.",
+    "Type: git commit -m \"Add khachapuri recipe\""
+  ],
+  "par": 1,
+  "solution": ["git commit -m \"Add khachapuri recipe\""]
+}

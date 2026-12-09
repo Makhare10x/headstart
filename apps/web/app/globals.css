@@ -1,0 +1,67 @@
+@import 'tailwindcss';
+
+/*
+ * 10x design system tokens (from the "10x" design system: black ground, white text,
+ * brand-red for actions, near-square shapes, hard white offset shadows).
+ * The real 10x Georgian fonts are licensed to the college and are not in this public repo;
+ * Space Grotesk and Tektur, the open-source families they are based on, stand in for them.
+ */
+@theme {
+  --color-bg-000: #000000;
+  --color-bg-100: #232323;
+  --color-bg-200: #242424;
+  --color-bg-300: #2e2e2e;
+  --color-text-primary: #ffffff;
+  --color-text-secondary: #999999;
+  --color-text-soft: #cccccc;
+  --color-brand-red: #ce2a4c;
+  --color-brand-pink: #fc2456;
+  --color-brand-hot: #ff2257;
+  --color-magenta: #ed1e78;
+  --color-yellow: #fcd451;
+  --color-amber: #fcb750;
+  --color-orange: #fc8450;
+  --color-lemon: #f7fc51;
+  --color-neon-green: #33ff63;
+  --color-teal: #44b295;
+  --color-sky: #509ffc;
+  --color-periwinkle: #8193f8;
+  --color-violet: #7250fc;
+
+  /* Git file states, mapped onto the 10x accent palette. */
+  --color-state-untracked: #999999;
+  --color-state-modified: #fc8450;
+  --color-state-staged: #33ff63;
+  --color-state-committed: #509ffc;
+
+  --font-body: 'Space Grotesk', system-ui, sans-serif;
+  --font-ui: 'Tektur', 'Space Grotesk', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+
+  --shadow-hard: -6px 6px 0 0 #ffffff;
+  --shadow-hard-sm: 4px -4px 0 0 #ffffff;
+  --shadow-hard-accent: 4px -4px 0 0 #ce2a4c;
+}
+
+html {
+  background: var(--color-bg-000);
+  color: var(--color-text-primary);
+  font-family: var(--font-body);
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-text-primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

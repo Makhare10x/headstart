@@ -1,0 +1,21 @@
+{
+  "id": "1.1",
+  "world": 1,
+  "title": "Hello, repo",
+  "goal": "Turn this folder into a Git repository.",
+  "story": {
+    "intro": "Hi, I'm Hedi! This folder has a recipe in it, but nobody is keeping its history yet. Let's ask Git to start watching.",
+    "outro": "A repository! Git now has a hidden .git folder where it will keep every version you save."
+  },
+  "start": {
+    "files": { "recipe.txt": "Khachapuri\n- cheese\n- dough\n" }
+  },
+  "goals": [{ "type": "repo-initialized", "label": "The folder is a Git repository" }],
+  "hints": [
+    "Git needs to be told that this folder is a project to watch. Which command starts that?",
+    "The command that creates a new repository is git init.",
+    "Type: git init"
+  ],
+  "par": 1,
+  "solution": ["git init"]
+}

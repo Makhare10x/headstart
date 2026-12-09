@@ -1,0 +1,24 @@
+{
+  "name": "@headstart/levels",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HEADstart level files (JSON) and the schema that checks them.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@headstart/engine": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

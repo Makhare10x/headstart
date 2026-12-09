@@ -1,0 +1,23 @@
+{
+  "name": "@headstart/terminal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HEADstart's terminal: command history and completion logic now, the React component next.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@headstart/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
