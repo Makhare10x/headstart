@@ -107,6 +107,9 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
             <Link href={`/${lang}/play`} className="hs-btn px-8 py-3.5 text-lg">
               {t.sandbox}
             </Link>
+            <Link href={`/${lang}/docs`} className="hs-btn px-8 py-3.5 text-lg">
+              {getDictionary(lang).nav.docs}
+            </Link>
           </div>
         </div>
         <div className="hs-card hs-dots flex items-center justify-center p-6">

@@ -91,6 +91,23 @@ the Zod schema in `src/schema.ts`. `checkGoals` checks the resulting repository,
 typed. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
 `par` and require a complete Georgian translation.
 
+Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
+`Concept` per file in `docs/concepts/`, listed in reading order in `docs/index.ts`. Each holds
+`en` and `ka` texts with the same blocks in the same order (`h`, `p`, `list`, `note`, `table`,
+`example`); text uses the small inline markup in `lib/inline.ts` (`` `code` ``, `**bold**`,
+`[text](concept-slug)`, or `[text](/commands/git-add)` for another page). Examples are commands, not pasted output: `lib/doc-example.ts` runs them
+through the engine when the page is built, so the output always matches the game. Mark a command
+that is meant to fail as `{ cmd, fails: true }`. `concept.levels` links pages to levels both ways.
+`test/docs.test.ts` checks matching block shapes, links, Georgian punctuation, and that every
+example runs. Add a page with each new command (merge with World 3).
+
+Commands reference (`apps/web/docs/commands`, pages at `/[lang]/commands` and
+`/[lang]/commands/[slug]`): one `CommandDoc` per command the terminal understands (plus `git` itself), with its forms,
+every supported option (`{ en, ka }` texts), examples and linked concepts. A test fails unless the
+pages match `SUPPORTED_GIT_COMMANDS` and `SUPPORTED_SHELL_COMMANDS` exactly. Both page kinds render
+their bodies with `components/docs/DocBlocks.tsx`. `docs/glossary.ts` pairs English and Georgian
+Git terms for the docs index.
+
 Internationalization (`apps/web`):
 
 - Every page lives under `app/[lang]` (only `ka` and `en`; `dynamicParams = false`).
@@ -108,7 +125,7 @@ Internationalization (`apps/web`):
 - Output matches real Git wording; add a `tip` when a message is hard for beginners. Tips are
   `{ en, ka }` pairs, so the type forces a Georgian version.
 - Every visible change emits an event so the visualizer can animate it.
-- Every new command or flag needs tests.
+- Every new command or flag needs tests, and an entry in the commands reference.
 - Web tests in `apps/web/test` are `.ts` only (no JSX transform there), so keep testable logic in
   `lib/` or `i18n/`, not in components.
 
@@ -119,7 +136,7 @@ coloured output), diff (worktree, `--staged`, `HEAD`, two commits, paths), resto
 `--worktree`, `--source`), detached HEAD (`checkout <commit>`, `switch --detach`, `switch -`,
 revisions like `HEAD~2` and `main^`), `log --graph` with real branch lines, terminal component,
 animated 2D graph and file tree, sandbox file actions, game screen, Georgian and English, levels
-1.1 to 2.5 (worlds 1 and 2).
+1.1 to 2.5 (worlds 1 and 2), concept docs for every command so far.
 Next: merge (fast-forward, 3-way, conflicts, `--abort`) and levels 3.1 to 3.4; World 0 intro;
 stars and progress saved locally.
 

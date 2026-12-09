@@ -95,7 +95,13 @@ function Panel({
   );
 }
 
-export function GameScreen({ level }: { level?: Level }) {
+/** A concept page that explains what a level practises. */
+export interface DocLink {
+  slug: string;
+  title: string;
+}
+
+export function GameScreen({ level, docs = [] }: { level?: Level; docs?: DocLink[] }) {
   const { locale, dict } = useI18n();
   const [store] = useState(() =>
     level
@@ -219,6 +225,23 @@ export function GameScreen({ level }: { level?: Level }) {
               </button>
             )}
           </div>
+          {docs.length > 0 && (
+            <div className="flex flex-col gap-1.5 border-t-2 border-dashed border-ink/20 pt-3">
+              <p className="font-ui text-xs font-semibold text-muted uppercase">{t.learnMore}</p>
+              <ul className="flex flex-wrap gap-2">
+                {docs.map((doc) => (
+                  <li key={doc.slug}>
+                    <Link
+                      href={`/${locale}/docs/${doc.slug}`}
+                      className="inline-block rounded-sm border-2 border-ink bg-teal-soft px-2 py-0.5 text-xs font-medium hover:bg-teal hover:text-white"
+                    >
+                      {doc.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       ) : (
         <p className="text-sm text-ink-soft">
@@ -348,6 +371,18 @@ export function GameScreen({ level }: { level?: Level }) {
               className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
             >
               {dict.nav.sandbox}
+            </Link>
+            <Link
+              href={`/${locale}/docs`}
+              className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
+            >
+              {dict.nav.docs}
+            </Link>
+            <Link
+              href={`/${locale}/commands`}
+              className="hs-btn hidden px-3 py-1.5 text-xs md:inline-flex"
+            >
+              {dict.nav.commands}
             </Link>
             <LanguageSwitch />
           </nav>
