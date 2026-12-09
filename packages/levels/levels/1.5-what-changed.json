@@ -37,6 +37,13 @@
     "git diff shows the changed lines: red lines were removed, green lines were added.",
     "Type git diff, then: git add menu.txt"
   ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git add .",
+      "text": "git add . staged the cat's change in prices.txt too. Press Undo (or Reset), then add only menu.txt by its name."
+    }
+  ],
   "par": 3,
   "solution": ["git diff", "git add menu.txt", "git diff --staged"],
   "translations": {
@@ -52,6 +59,9 @@
         "git status გაჩვენებს, რომელი ფაილები შეიცვალა. ხაზებს სხვა ბრძანება გაჩვენებს.",
         "git diff შეცვლილ ხაზებს აჩვენებს: წითელი ხაზები წაიშალა, მწვანე ხაზები დაემატა.",
         "აკრიფე git diff, მერე კი: git add menu.txt"
+      ],
+      "mistakes": [
+        "git add . კატის ცვლილებაც მოამზადა prices.txt-ში. დააჭირე „უკან“ (ან „თავიდან“) ღილაკს და მერე მხოლოდ menu.txt დაამატე, სახელით."
       ]
     }
   }

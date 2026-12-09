@@ -23,9 +23,12 @@ export interface GameState {
   run: (line: string) => void;
   undo: () => void;
   reset: (files?: FileMap, setup?: string[]) => void;
+  /** Puts back a saved attempt (Undo starts empty again). */
+  restore: (saved: { repo: RepoState; entries: TerminalEntry[]; commandCount: number }) => void;
 }
 
-function startState(files: FileMap = {}, setup: string[] = []): RepoState {
+/** The repository a level (or the sandbox) starts from. */
+export function startState(files: FileMap = {}, setup: string[] = []): RepoState {
   let state = createRepoState({ files });
   for (const line of setup) state = execute(state, line).state;
   return state;
@@ -87,6 +90,15 @@ export const createGameStore = (files?: FileMap, setup?: string[], locale: Local
         lastEvents: [],
         commandCount: 0,
         past: [],
+      }),
+    restore: ({ repo, entries, commandCount }) =>
+      set({
+        repo,
+        entries,
+        commandCount,
+        lastEvents: [],
+        past: [],
+        nextId: entries.reduce((max, e) => Math.max(max, e.id + 1), get().nextId),
       }),
   }));
 

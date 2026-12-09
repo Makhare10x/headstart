@@ -52,6 +52,17 @@ export const goalSchema = z.discriminatedUnion('type', [
   }),
 ]);
 
+/**
+ * A common slip, explained by Hedi: shown while goal number `goal` is broken although it held
+ * at the start (for example "notes.txt is not staged" after `git add .`).
+ */
+export const mistakeSchema = z.object({
+  goal: z.number().int().min(0),
+  /** A command that makes this mistake from the start; tests check it really does. */
+  example: z.string(),
+  text: z.string().min(1),
+});
+
 export const levelSchema = z.object({
   /** "1.3" means world 1, level 3. */
   id: z.string().regex(/^\d+\.\d+$/),
@@ -69,6 +80,7 @@ export const levelSchema = z.object({
   goals: z.array(goalSchema).min(1),
   /** Three tiers: a nudge, the concept, then the exact command. */
   hints: z.tuple([z.string(), z.string(), z.string()]),
+  mistakes: z.array(mistakeSchema).default([]),
   /** The ideal number of commands, for the second star. */
   par: z.number().int().min(1),
   /**
@@ -84,6 +96,8 @@ export const levelSchema = z.object({
         story: z.object({ intro: z.string(), outro: z.string() }),
         goals: z.array(z.string().min(1)),
         hints: z.tuple([z.string(), z.string(), z.string()]),
+        /** The `mistakes` texts, in the same order. */
+        mistakes: z.array(z.string().min(1)).default([]),
       }),
     )
     .default({}),
@@ -92,5 +106,6 @@ export const levelSchema = z.object({
 });
 
 export type Goal = z.infer<typeof goalSchema>;
+export type Mistake = z.infer<typeof mistakeSchema>;
 export type LevelTranslation = z.infer<typeof levelSchema>['translations'][string];
 export type Level = z.infer<typeof levelSchema>;

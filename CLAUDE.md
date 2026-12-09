@@ -88,7 +88,9 @@ Engine facts that span files:
 
 Levels (`packages/levels`): JSON files in `levels/`, imported in `src/index.ts` and validated by
 the Zod schema in `src/schema.ts`. `checkGoals` checks the resulting repository, never the commands
-typed. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
+typed. A level's optional `mistakes` explain common slips (such as `git add .` staging a file
+that had to stay out): Hedi shows one while its goal is broken though it held at the start
+(`findMistake`), and a test runs each mistake's `example` to prove it triggers. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
 `par` and require a complete Georgian translation.
 
 Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
@@ -137,8 +139,10 @@ coloured output), diff (worktree, `--staged`, `HEAD`, two commits, paths), resto
 revisions like `HEAD~2` and `main^`), `log --graph` with real branch lines, terminal component,
 animated 2D graph and file tree, sandbox file actions, game screen, Georgian and English, levels
 1.1 to 2.5 (worlds 1 and 2), concept docs for every command so far.
-Next: merge (fast-forward, 3-way, conflicts, `--abort`) and levels 3.1 to 3.4; World 0 intro;
-stars and progress saved locally.
+Level map with stars and progress saved locally (`lib/progress.ts`: one star for solving, one
+for par, one for no hints; each level opens when the one before is done; work in progress on each
+level and in the sandbox is saved in `localStorage` and restored).
+Next: merge (fast-forward, 3-way, conflicts, `--abort`) and levels 3.1 to 3.4; World 0 intro.
 
 `buildHunks` in `packages/engine/src/diff.ts` matches real Git except where a repeated line can
 be placed in more than one spot (Git's slider heuristics decide those). `packages/engine/src/graph.ts`
