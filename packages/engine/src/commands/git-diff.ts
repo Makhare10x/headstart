@@ -1,0 +1,193 @@
+import {
+  diffTrees,
+  hashBlob,
+  headFiles,
+  matchesPathspec,
+  normalizePath,
+  PROJECT_DIR,
+  paint,
+  type Run,
+  resolveRevision,
+  shortHash,
+} from '../core';
+import { buildHunks } from '../diff';
+import { getStatus } from '../status';
+import type { ExecResult, GitRepo, Hash, StyledLine, TreeMap } from '../types';
+
+const NO_HASH = '0000000';
+
+/** One side of a comparison: path to blob hash, plus a way to read each blob. */
+interface Side {
+  tree: TreeMap;
+  read: (hash: Hash) => string;
+}
+
+/** The lines `git diff` prints for one file, in Git's default colours. */
+export function fileDiff(
+  path: string,
+  before: { hash: Hash; text: string } | null,
+  after: { hash: Hash; text: string } | null,
+): StyledLine[] {
+  const meta = (text: string): StyledLine => [{ text, bold: true }];
+  const lines: StyledLine[] = [meta(`diff --git a/${path} b/${path}`)];
+  if (!before) lines.push(meta('new file mode 100644'));
+  if (!after) lines.push(meta('deleted file mode 100644'));
+  const from = before ? shortHash(before.hash) : NO_HASH;
+  const to = after ? shortHash(after.hash) : NO_HASH;
+  lines.push(meta(`index ${from}..${to}${before && after ? ' 100644' : ''}`));
+
+  const hunks = buildHunks(before?.text ?? '', after?.text ?? '');
+  // An empty file that appears or disappears has no lines to show.
+  if (hunks.length === 0) return lines;
+  lines.push(meta(before ? `--- a/${path}` : '--- /dev/null'));
+  lines.push(meta(after ? `+++ b/${path}` : '+++ /dev/null'));
+  for (const hunk of hunks) {
+    lines.push(
+      hunk.context
+        ? [paint(hunk.range, 'cyan'), { text: ` ${hunk.context}` }]
+        : [paint(hunk.range, 'cyan')],
+    );
+    for (const op of hunk.ops) {
+      const text = `${op.kind}${op.line.replace(/\n$/, '')}`;
+      if (op.kind === '-') lines.push([paint(text, 'red')]);
+      else if (op.kind === '+') lines.push([paint(text, 'green')]);
+      else lines.push(text);
+      if (!op.line.endsWith('\n')) lines.push('\\ No newline at end of file');
+    }
+  }
+  return lines;
+}
+
+function commitSide(repo: GitRepo, hash: Hash | null): Side {
+  return {
+    tree: hash ? repo.commits[hash]!.files : {},
+    read: (blob) => repo.blobs[blob]!,
+  };
+}
+
+/** The working directory, limited to the paths Git tracks. */
+function worktreeSide(run: Run, tracked: string[]): Side {
+  const tree: TreeMap = {};
+  const texts: Record<Hash, string> = {};
+  for (const path of tracked) {
+    const text = run.state.worktree[path];
+    if (text === undefined) continue;
+    const hash = hashBlob(text);
+    tree[path] = hash;
+    texts[hash] = text;
+  }
+  return { tree, read: (hash) => texts[hash]! };
+}
+
+function ambiguous(run: Run, arg: string): ExecResult {
+  return run
+    .err(`fatal: ambiguous argument '${arg}': unknown revision or path not in the working tree.`)
+    .err("Use '--' to separate paths from revisions, like this:")
+    .err("'git <command> [<revision>...] -- [<file>...]'")
+    .tip({
+      en: `There is no file, branch or commit called ${arg}. Check the name with ls or git log --oneline.`,
+      ka: `ფაილი, ბრანჩი ან კომიტი სახელით ${arg} არ არსებობს. სახელი შეამოწმე ls-ით ან git log --oneline-ით.`,
+    })
+    .fail(128);
+}
+
+export function gitDiff(run: Run, repo: GitRepo, args: string[]): ExecResult {
+  let staged = false;
+  const revisions: Hash[] = [];
+  const specs: string[] = [];
+  let pathsOnly = false;
+  for (const arg of args) {
+    if (pathsOnly) specs.push(arg);
+    else if (arg === '--') pathsOnly = true;
+    else if (arg === '--staged' || arg === '--cached') staged = true;
+    else if (arg.startsWith('-') && arg !== '-') {
+      return run
+        .err(`error: invalid option: ${arg}`)
+        .tip({
+          en: 'HEADstart supports git diff, git diff --staged, git diff HEAD and file names for now.',
+          ka: 'ჯერჯერობით HEADstart-ში მუშაობს git diff, git diff --staged, git diff HEAD და ფაილის სახელები.',
+        })
+        .fail(129);
+    } else {
+      // Like Git: a name is a revision if one exists, otherwise it must be a file on disk.
+      const path = normalizePath(arg);
+      const isFile =
+        path !== null &&
+        Object.keys(run.state.worktree).some((file) => matchesPathspec(file, path));
+      const hash = specs.length === 0 ? resolveRevision(repo, arg) : null;
+      if (hash && !isFile) revisions.push(hash);
+      else if (isFile) specs.push(arg);
+      else return ambiguous(run, arg);
+    }
+  }
+  if (revisions.length > 2 || (staged && revisions.length > 1)) {
+    return run.err('usage: git diff [<options>] [<commit>] [--] [<path>...]').fail(129);
+  }
+
+  const paths: string[] = [];
+  for (const spec of specs) {
+    const path = normalizePath(spec);
+    if (path === null) {
+      return run
+        .err(`fatal: ${spec}: '${spec}' is outside repository at '${PROJECT_DIR}'`)
+        .fail(128);
+    }
+    paths.push(path);
+  }
+
+  const tracked = [...new Set([...Object.keys(repo.index), ...Object.keys(headFiles(repo))])];
+  const indexSide: Side = { tree: repo.index, read: (hash) => repo.blobs[hash]! };
+  let before: Side;
+  let after: Side;
+  if (revisions.length === 2) {
+    before = commitSide(repo, revisions[0]!);
+    after = commitSide(repo, revisions[1]!);
+  } else if (staged) {
+    before = commitSide(repo, revisions[0] ?? resolveRevision(repo, 'HEAD'));
+    after = indexSide;
+  } else if (revisions.length === 1) {
+    const commit = commitSide(repo, revisions[0]!);
+    before = commit;
+    after = worktreeSide(run, [...new Set([...Object.keys(commit.tree), ...tracked])]);
+  } else {
+    before = indexSide;
+    after = worktreeSide(run, Object.keys(repo.index));
+  }
+
+  const changes = diffTrees(before.tree, after.tree).filter(
+    (c) => paths.length === 0 || paths.some((p) => matchesPathspec(c.path, p)),
+  );
+  for (const { path } of changes) {
+    const a = before.tree[path];
+    const b = after.tree[path];
+    run.lines(
+      fileDiff(
+        path,
+        a === undefined ? null : { hash: a, text: before.read(a) },
+        b === undefined ? null : { hash: b, text: after.read(b) },
+      ),
+    );
+  }
+  run.emit({ type: 'diff-shown', paths: changes.map((c) => c.path) });
+
+  if (changes.length === 0 && paths.length === 0 && revisions.length === 0) {
+    const status = getStatus(run.state)!;
+    if (!staged && status.staged.length > 0) {
+      run.tip({
+        en: 'No unstaged changes. Your staged changes show with git diff --staged.',
+        ka: 'მოუმზადებელი ცვლილებები არ არის. მომზადებულ ცვლილებებს git diff --staged გაჩვენებს.',
+      });
+    } else if (staged && status.unstaged.length > 0) {
+      run.tip({
+        en: 'Nothing is staged yet. Changes you have not staged show with git diff.',
+        ka: 'ჯერ არაფერია მომზადებული. მოუმზადებელ ცვლილებებს git diff გაჩვენებს.',
+      });
+    } else if (status.untracked.length > 0) {
+      run.tip({
+        en: 'git diff only compares files Git already tracks. Stage a new file with git add, then see it with git diff --staged.',
+        ka: 'git diff მხოლოდ იმ ფაილებს ადარებს, რომლებსაც Git უკვე აკვირდება. ახალი ფაილი git add-ით მოამზადე და git diff --staged-ით ნახე.',
+      });
+    }
+  }
+  return run.done();
+}

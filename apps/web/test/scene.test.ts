@@ -105,6 +105,27 @@ describe('buildScene graph', () => {
     expect(describeEvents(r.events)).toBe('New branch idea, and HEAD moved onto it');
     expect(describeEvents([])).toBeNull();
   });
+
+  it('captions a detached HEAD', () => {
+    const state = run(['echo 2 > a', 'git commit -am two'], committed());
+    const r = execute(state, 'git checkout HEAD~1');
+    const hash = state.git!.commits[state.git!.branches.main!]!.parents[0]!;
+    expect(describeEvents(r.events)).toBe(
+      `HEAD detached at ${hash.slice(0, 7)}: it points at a commit, not a branch`,
+    );
+    const scene = buildScene(r.state);
+    expect(scene.head).toEqual({ branch: null, hash, detached: true });
+  });
+
+  it('captions git restore', () => {
+    const changed = run(['echo 2 > a', 'git add a', 'echo 3 > a'], committed());
+    expect(describeEvents(execute(changed, 'git restore a').events)).toBe(
+      'a is back to its saved version',
+    );
+    expect(describeEvents(execute(changed, 'git restore --staged a').events)).toBe(
+      'a left the staging area',
+    );
+  });
 });
 
 describe('game store', () => {

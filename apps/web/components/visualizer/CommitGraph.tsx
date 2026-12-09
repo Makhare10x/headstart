@@ -198,23 +198,33 @@ function HeadMarker({ at, detached }: { at: Point; detached: boolean }) {
       transition={spring}
       aria-hidden
     >
-      <Pill text="HEAD" width={HEAD_W} fill={BRAND} color="#fff" stroke={INK} />
-      {/* Arrow towards the branch (or down to the commit when detached). */}
-      {detached ? (
-        <path
-          d={`M -6 ${PILL_H / 2 + 2} L 6 ${PILL_H / 2 + 2} L 0 ${PILL_H / 2 + 10} Z`}
-          fill={BRAND}
-          stroke={INK}
-          strokeWidth={1.5}
-        />
-      ) : (
-        <path
-          d={`M ${HEAD_W / 2 + 2} -6 L ${HEAD_W / 2 + 10} 0 L ${HEAD_W / 2 + 2} 6 Z`}
-          fill={BRAND}
-          stroke={INK}
-          strokeWidth={1.5}
-        />
-      )}
+      {/* Detached, HEAD floats loose with a small worried wobble. MotionConfig's
+          reducedMotion="user" turns this transform animation off for those who ask. */}
+      <motion.g
+        key={detached ? 'loose' : 'attached'}
+        animate={detached ? { y: [0, -4, 0], rotate: [-4, 4, -4] } : { y: 0, rotate: 0 }}
+        transition={
+          detached ? { duration: 2.4, repeat: Number.POSITIVE_INFINITY, ease: 'easeInOut' } : spring
+        }
+      >
+        <Pill text="HEAD" width={HEAD_W} fill={BRAND} color="#fff" stroke={INK} />
+        {/* Arrow towards the branch (or down to the commit when detached). */}
+        {detached ? (
+          <path
+            d={`M -6 ${PILL_H / 2 + 2} L 6 ${PILL_H / 2 + 2} L 0 ${PILL_H / 2 + 10} Z`}
+            fill={BRAND}
+            stroke={INK}
+            strokeWidth={1.5}
+          />
+        ) : (
+          <path
+            d={`M ${HEAD_W / 2 + 2} -6 L ${HEAD_W / 2 + 10} 0 L ${HEAD_W / 2 + 2} 6 Z`}
+            fill={BRAND}
+            stroke={INK}
+            strokeWidth={1.5}
+          />
+        )}
+      </motion.g>
     </motion.g>
   );
 }

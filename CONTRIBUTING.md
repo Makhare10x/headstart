@@ -16,7 +16,7 @@ CI runs the same checks. Biome handles both linting and formatting; its editor p
 
 ## Adding a level
 
-1. Copy a file in `packages/levels/levels/` and give it the next id, like `1.4-read-the-history.json`.
+1. Copy a file in `packages/levels/levels/` and give it the next id, like `3.1-fast-forward.json`.
 2. Fill in the goal, Hedi's story lines, the start files, the goals, three hints (a nudge, the
    concept, the exact command), the par and a `solution`.
    Add the same texts in Georgian under `translations.ka` (title, goal, story, goal labels in the

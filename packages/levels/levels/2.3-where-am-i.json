@@ -1,0 +1,70 @@
+{
+  "id": "2.3",
+  "world": 2,
+  "title": "Where am I?",
+  "goal": "One branch hides the commit \"Add secret spice\". Find it in the graph and switch to that branch.",
+  "story": {
+    "intro": "Three branches, three meals. Only one has the secret spice, and it isn't at the top of its branch.",
+    "outro": "git log --graph --oneline --all draws every branch. Follow a line from a branch name down to see its commits."
+  },
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n"
+    },
+    "setup": [
+      "git init",
+      "git add menu.txt",
+      "git commit -m \"Start the menu\"",
+      "git branch breakfast",
+      "git branch lunch",
+      "git switch -c dinner",
+      "echo \"- mtsvadi\" >> menu.txt",
+      "git commit -am \"Add mtsvadi\"",
+      "echo \"- secret spice\" >> menu.txt",
+      "git commit -am \"Add secret spice\"",
+      "echo \"- wine\" >> menu.txt",
+      "git commit -am \"Add wine\"",
+      "git switch lunch",
+      "echo \"- lobio\" >> menu.txt",
+      "git commit -am \"Add lobio\"",
+      "echo \"- mchadi\" >> menu.txt",
+      "git commit -am \"Add mchadi\"",
+      "git switch breakfast",
+      "echo \"- eggs\" >> menu.txt",
+      "git commit -am \"Add eggs\"",
+      "echo \"- tea\" >> menu.txt",
+      "git commit -am \"Add tea\"",
+      "git switch main"
+    ]
+  },
+  "goals": [
+    {
+      "type": "head-on-branch",
+      "label": "You are on the branch with the secret spice",
+      "branch": "dinner"
+    }
+  ],
+  "hints": [
+    "git log only shows where you are. Add --all to see every branch.",
+    "git log --graph --oneline --all draws branches as lines. Follow the line from \"Add secret spice\" up to a branch name.",
+    "Type git log --graph --oneline --all, then: git switch dinner"
+  ],
+  "par": 2,
+  "solution": ["git log --graph --oneline --all", "git switch dinner"],
+  "translations": {
+    "ka": {
+      "title": "სად ვარ?",
+      "goal": "ერთ-ერთი ბრანჩი კომიტს „Add secret spice“ მალავს. იპოვე ის გრაფში და გადადი ამ ბრანჩზე.",
+      "story": {
+        "intro": "სამი ბრანჩი, სამი კერძი. საიდუმლო სანელებელი მხოლოდ ერთ მათგანშია და ის ბრანჩის თავში არ არის.",
+        "outro": "git log --graph --oneline --all ყველა ბრანჩს ხატავს. ბრანჩის სახელიდან ხაზს ქვემოთ გაჰყევი და მის კომიტებს დაინახავ."
+      },
+      "goals": ["იმ ბრანჩზე ხარ, სადაც საიდუმლო სანელებელია"],
+      "hints": [
+        "git log მხოლოდ იმას გაჩვენებს, სადაც ხარ. ყველა ბრანჩის სანახავად დაამატე --all.",
+        "git log --graph --oneline --all ბრანჩებს ხაზებად ხატავს. „Add secret spice“-დან ხაზს ზემოთ, ბრანჩის სახელამდე გაჰყევი.",
+        "აკრიფე git log --graph --oneline --all, მერე კი: git switch dinner"
+      ]
+    }
+  }
+}

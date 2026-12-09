@@ -33,6 +33,10 @@ export const en = {
         title: 'Snapshot Village',
         text: 'Meet the three places a file can live, and save your very first snapshots.',
       },
+      2: {
+        title: 'Branch Forest',
+        text: 'Grow new lines of history, travel back in time and tidy up when you are done.',
+      },
     } as Record<number, { title: string; text: string }>,
     play: 'Play level {id}',
   },
@@ -119,6 +123,9 @@ export const en = {
     branch: 'New branch {name} at {hash}',
     branchDeleted: 'Branch {name} deleted',
     headMoved: 'HEAD moved from {from} to {to}',
+    headDetached: 'HEAD detached at {hash}: it points at a commit, not a branch',
+    unstaged: '{path} left the staging area',
+    restored: '{path} is back to its saved version',
   },
 };
 

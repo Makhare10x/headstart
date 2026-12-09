@@ -47,8 +47,11 @@ for (const line of ['git init', 'git add recipe.txt', 'git commit -m "Add recipe
 ```
 
 Supported today: `git init`, `status` (`-s`), `add`, `commit` (`-m`, `-a`, `--amend`,
-`--allow-empty`), `log` (`--oneline`, `--graph`, `--all`, `-n`), `branch` (list, create, `-d`,
-`-D`), `switch` (`-c`), `checkout` (branches and `-b`), and the shell helpers `ls`, `cat`,
+`--allow-empty`), `log` (`--oneline`, `--graph` with branch lines, `--all`, `-n`), `diff`
+(`--staged`, `HEAD`, two commits, paths), `restore` (`--staged`, `--worktree`, `--source`),
+`branch` (list, create, `-d`, `-D`), `switch` (`-c`, `--detach`, `-`), `checkout` (branches,
+commits for a detached HEAD, `-b`), revisions like `HEAD~2` and `main^`, and the shell helpers
+`ls`, `cat`,
 `echo > file`, `echo >> file`, `touch`, `rm`, `pwd`, `clear`, `help`. Output is coloured like real
 Git, and blob ids match real Git's `git hash-object`.
 

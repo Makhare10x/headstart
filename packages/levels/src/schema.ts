@@ -13,6 +13,43 @@ export const goalSchema = z.discriminatedUnion('type', [
   }),
   z.object({ type: z.literal('file-committed'), label: z.string(), path: z.string() }),
   z.object({ type: z.literal('clean-worktree'), label: z.string() }),
+  /** The file may be tracked, but none of its changes are staged. */
+  z.object({ type: z.literal('change-not-staged'), label: z.string(), path: z.string() }),
+  /** The file is the same in the working directory, the staging area and the last commit. */
+  z.object({ type: z.literal('file-unchanged'), label: z.string(), path: z.string() }),
+  z.object({ type: z.literal('file-exists'), label: z.string(), path: z.string() }),
+  z.object({
+    type: z.literal('file-names-commit'),
+    label: z.string(),
+    /** The file the learner writes the hash into. */
+    path: z.string(),
+    /** First line of the message of the commit they must find. */
+    message: z.string(),
+  }),
+  z.object({ type: z.literal('branch-exists'), label: z.string(), branch: z.string() }),
+  z.object({ type: z.literal('branch-absent'), label: z.string(), branch: z.string() }),
+  /** HEAD is attached to this branch (not detached). */
+  z.object({ type: z.literal('head-on-branch'), label: z.string(), branch: z.string() }),
+  /** A commit with this message (first line) is in the branch's history. */
+  z.object({
+    type: z.literal('branch-contains'),
+    label: z.string(),
+    branch: z.string(),
+    message: z.string(),
+  }),
+  z.object({
+    type: z.literal('branch-lacks'),
+    label: z.string(),
+    branch: z.string(),
+    message: z.string(),
+  }),
+  /** `branch` has at least one commit that `of` does not have. */
+  z.object({
+    type: z.literal('branch-ahead'),
+    label: z.string(),
+    branch: z.string(),
+    of: z.string(),
+  }),
 ]);
 
 export const levelSchema = z.object({

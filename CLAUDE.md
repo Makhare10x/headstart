@@ -114,8 +114,16 @@ Internationalization (`apps/web`):
 
 ## Roadmap (MVP = worlds 0 to 3)
 
-Done: engine core (init, status, add, commit, log, branch, switch, checkout for branches, shell
-helpers, coloured output), terminal component, animated 2D graph and file tree, sandbox file
-actions, game screen, Georgian and English, levels 1.1 to 1.3.
-Next: diff and restore, checkout of commits (detached HEAD), merge (fast-forward, 3-way,
-conflicts), the rest of worlds 1 to 3, World 0 intro, stars and progress saved locally.
+Done: engine core (init, status, add, commit, log, branch, switch, checkout, shell helpers,
+coloured output), diff (worktree, `--staged`, `HEAD`, two commits, paths), restore (`--staged`,
+`--worktree`, `--source`), detached HEAD (`checkout <commit>`, `switch --detach`, `switch -`,
+revisions like `HEAD~2` and `main^`), `log --graph` with real branch lines, terminal component,
+animated 2D graph and file tree, sandbox file actions, game screen, Georgian and English, levels
+1.1 to 2.5 (worlds 1 and 2).
+Next: merge (fast-forward, 3-way, conflicts, `--abort`) and levels 3.1 to 3.4; World 0 intro;
+stars and progress saved locally.
+
+`buildHunks` in `packages/engine/src/diff.ts` matches real Git except where a repeated line can
+be placed in more than one spot (Git's slider heuristics decide those). `packages/engine/src/graph.ts`
+is a port of Git's `graph.c` (two-parent merges) and was checked line by line, colours included,
+against real Git on fork, merge and criss-cross histories; keep it that way when changing it.
