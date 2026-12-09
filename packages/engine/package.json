@@ -1,0 +1,21 @@
+{
+  "name": "@headstart/engine",
+  "version": "0.1.0",
+  "private": true,
+  "description": "A simulated Git engine for HEADstart: pure TypeScript, no UI dependencies.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

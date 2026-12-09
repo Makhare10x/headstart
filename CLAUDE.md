@@ -1,0 +1,121 @@
+# CLAUDE.md
+
+This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+
+HEADstart is a playful browser game that teaches Git to complete beginners (students of 10x
+college, aged 17+). Full feature plan: https://claude.ai/artifact/Pb2qTx3ExUGFykARUFS9oS
+
+## Owner's decisions
+
+- Next.js 16 App Router + React 19 + TypeScript strict (TypeScript pinned to 6.0). Next 16 differs
+  from older versions (middleware is now `proxy.ts`, `PageProps`/`LayoutProps` are global types):
+  read the guide in `node_modules/next/dist/docs/` before writing Next.js code (see
+  `apps/web/AGENTS.md`).
+- Own simulated Git engine (`packages/engine`) and own terminal (`packages/terminal`). No
+  isomorphic-git, no xterm.js. The engine must not depend on React or Next.js.
+- 2D only (9 Dec 2026): the 3D/Three.js view was removed. The repository picture is an animated
+  SVG commit graph plus a working-directory file tree, animated with `motion` (`motion/react`).
+  Animations must be smooth (springs) and respect reduced motion (`MotionConfig
+  reducedMotion="user"`).
+- Must work on phone, tablet and desktop.
+- Georgian and English (9 Dec 2026). Georgian is the default. Git's own output and commands stay
+  English, as in a real terminal; only HEADstart's own text is translated. Georgian text follows
+  the georgian-grammar skill (`.claude/skills/georgian-grammar/SKILL.md`; load it before writing
+  any Georgian). Git terms: კომიტი, ბრანჩი, რეპოზიტორი, მოსამზადებელი არე (staging area),
+  სამუშაო საქაღალდე. Informal შენ for students.
+- Style: a bright, playful take on the 10x design system (9 Dec 2026): warm paper ground
+  `#fff7ec`, white cards with 2px ink outlines, hard ink offset shadows, brand-red `#ce2a4c` for
+  actions, 10x accents for branches and file states, rounder corners (6/10/16px), no emoji. The
+  terminal stays a dark card. Tokens and the `hs-btn`/`hs-card`/`hs-term-*` classes live in
+  `apps/web/app/globals.css`. The real 10x Georgian fonts are licensed and must not be committed;
+  Space Grotesk and Tektur stand in, and Noto Sans Georgian (OFL) draws Georgian, including
+  Mtavruli for uppercase.
+- Bun for packages and scripts, Biome for linting and formatting (no Prettier, ESLint or pnpm).
+  Tests use Vitest.
+- MIT licence. No deployment yet (no Vercel, no Supabase until the first version is ready).
+- Work locally; push to GitHub (Makhare10x/headstart) only when the owner says so.
+
+## Commands
+
+```bash
+bun install
+bun run dev          # http://localhost:3000 (redirects to /ka or /en)
+bun run test         # Vitest in every package
+bun run typecheck    # tsc in every package; the web app runs `next typegen` first
+bun run check        # Biome; `bun run check:fix` to fix. CI runs `bunx biome ci .`
+bun run build        # production build of apps/web
+
+# One package, one file or one test
+bun --filter @headstart/engine test
+cd packages/engine && bunx vitest run test/git-branch.test.ts
+cd packages/engine && bunx vitest run -t "switches to an existing branch"
+```
+
+CI (`.github/workflows/ci.yml`) runs install with a frozen lockfile, `biome ci`, typecheck, test
+and build.
+
+## Architecture
+
+The flow from keypress to animation crosses all four workspaces:
+
+1. `packages/terminal` (`<Terminal>`) collects a line and calls `onSubmit`. It renders output
+   lines, using `spans` for colours (`hs-term-green` and so on).
+2. `apps/web/lib/game-store.ts` (a zustand store per game screen) calls
+   `execute(repo, line, { locale })`, keeps the terminal log, and keeps up to 50 earlier states
+   for Undo.
+3. `packages/engine`: `execute.ts` tokenizes the line (`tokenize.ts`, a small POSIX-like
+   tokenizer with `>`/`>>`) and dispatches to `commands/*`. Each command works on a deep-copied
+   state through the `Run` builder in `core.ts` (`out`, `err`, `lines` for coloured spans, `tip`,
+   `emit`, `done`/`fail`) and returns `{ state, output, events, exitCode }`.
+4. `apps/web/lib/scene.ts` turns `RepoState` into a `SceneModel`: commit columns, lanes per
+   branch, stable branch colours, file states, staged count. `describeEvents` turns the last
+   events into the caption above the graph.
+5. `components/visualizer/CommitGraph.tsx` (SVG + motion) and `components/files/FileTree.tsx`
+   draw the scene. React keys are commit hashes, branch names and paths, so motion animates
+   changes between states. In the sandbox, the file buttons type real shell commands into the
+   terminal (`lib/file-commands.ts`) instead of changing state directly.
+
+Engine facts that span files:
+
+- `RepoState` is plain JSON (worktree, `git` repo or `null` before `git init`, logical `clock`,
+  user). The clock advances on each commit, so hashes are deterministic in tests. Blob and commit
+  ids follow real Git's format; the tree hash is simplified.
+- Real Git commands that aren't supported yet are listed in `PLANNED_GIT_COMMANDS` in
+  `execute.ts`, so learners get an honest "not yet". Move a command out of that list when you add
+  it.
+- An output line's `text` must always equal its `spans` joined, so tests compare plain text.
+- A failed command must not leave a half-finished change.
+
+Levels (`packages/levels`): JSON files in `levels/`, imported in `src/index.ts` and validated by
+the Zod schema in `src/schema.ts`. `checkGoals` checks the resulting repository, never the commands
+typed. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
+`par` and require a complete Georgian translation.
+
+Internationalization (`apps/web`):
+
+- Every page lives under `app/[lang]` (only `ka` and `en`; `dynamicParams = false`).
+- `proxy.ts` redirects bare paths to the `hs-lang` cookie, else the browser language, else
+  Georgian.
+- Server pages call `getDictionary(lang)`; client components use `useI18n()` from
+  `i18n/I18nProvider.tsx`. Use `format()` for `{placeholders}`, `plural()` for English plurals,
+  and `<Rich>` to put elements such as `<code>` inside a sentence.
+- `i18n/dictionaries/en.ts` defines the shape and `ka.ts` must match it; `test/i18n.test.ts`
+  checks keys, placeholders, Georgian quotes and no long dashes.
+
+## Rules
+
+- `execute(state, line)` never mutates `state`.
+- Output matches real Git wording; add a `tip` when a message is hard for beginners. Tips are
+  `{ en, ka }` pairs, so the type forces a Georgian version.
+- Every visible change emits an event so the visualizer can animate it.
+- Every new command or flag needs tests.
+- Web tests in `apps/web/test` are `.ts` only (no JSX transform there), so keep testable logic in
+  `lib/` or `i18n/`, not in components.
+
+## Roadmap (MVP = worlds 0 to 3)
+
+Done: engine core (init, status, add, commit, log, branch, switch, checkout for branches, shell
+helpers, coloured output), terminal component, animated 2D graph and file tree, sandbox file
+actions, game screen, Georgian and English, levels 1.1 to 1.3.
+Next: diff and restore, checkout of commits (detached HEAD), merge (fast-forward, 3-way,
+conflicts), the rest of worlds 1 to 3, World 0 intro, stars and progress saved locally.

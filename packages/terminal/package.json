@@ -1,0 +1,32 @@
+{
+  "name": "@headstart/terminal",
+  "version": "0.1.0",
+  "private": true,
+  "description": "HEADstart's terminal: a React component plus command history and Tab completion.",
+  "license": "MIT",
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@headstart/engine": "workspace:*"
+  },
+  "devDependencies": {
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2",
+    "@types/react": "^19.3.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "@types/react-dom": "^19.3.0",
+    "@testing-library/react": "^16.3.3",
+    "happy-dom": "^21.0.4"
+  },
+  "peerDependencies": {
+    "react": "^19"
+  }
+}
