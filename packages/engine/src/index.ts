@@ -1,19 +1,19 @@
-export { execute, SUPPORTED_GIT_COMMANDS, SUPPORTED_SHELL_COMMANDS } from './execute';
+export { decorations, reachableCommits } from './commands/git-log';
 export {
+  type CreateStateOptions,
   createRepoState,
   DEFAULT_BRANCH,
   DEFAULT_CLOCK,
   DEFAULT_USER,
-  PROJECT_DIR,
   diffTrees,
   formatGitDate,
   hashBlob,
   headCommit,
+  PROJECT_DIR,
   shortHash,
-  type CreateStateOptions,
   type TreeChange,
 } from './core';
+export { execute, SUPPORTED_GIT_COMMANDS, SUPPORTED_SHELL_COMMANDS } from './execute';
 export { getStatus, isClean, type RepoStatus } from './status';
-export { reachableCommits, decorations } from './commands/git-log';
-export { tokenize, type Token, type TokenizeResult } from './tokenize';
+export { type Token, type TokenizeResult, tokenize } from './tokenize';
 export type * from './types';

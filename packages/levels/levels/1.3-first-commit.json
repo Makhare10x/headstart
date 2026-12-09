@@ -8,13 +8,26 @@
     "outro": "Your first commit! I'm standing on it now, because HEAD always points at where you are."
   },
   "start": {
-    "files": { "recipe.txt": "Khachapuri\n- cheese\n- dough\n" },
+    "files": {
+      "recipe.txt": "Khachapuri\n- cheese\n- dough\n"
+    },
     "setup": ["git init", "git add recipe.txt"]
   },
   "goals": [
-    { "type": "commit-count", "label": "There is at least one commit", "atLeast": 1 },
-    { "type": "file-committed", "label": "recipe.txt is in the commit", "path": "recipe.txt" },
-    { "type": "clean-worktree", "label": "Nothing is left to commit" }
+    {
+      "type": "commit-count",
+      "label": "There is at least one commit",
+      "atLeast": 1
+    },
+    {
+      "type": "file-committed",
+      "label": "recipe.txt is in the commit",
+      "path": "recipe.txt"
+    },
+    {
+      "type": "clean-worktree",
+      "label": "Nothing is left to commit"
+    }
   ],
   "hints": [
     "A commit needs a short message that says what changed.",
@@ -22,5 +35,25 @@
     "Type: git commit -m \"Add khachapuri recipe\""
   ],
   "par": 1,
-  "solution": ["git commit -m \"Add khachapuri recipe\""]
+  "solution": ["git commit -m \"Add khachapuri recipe\""],
+  "translations": {
+    "ka": {
+      "title": "პირველი კომიტი",
+      "goal": "შეინახე მომზადებული რეცეპტი პირველ კომიტად და დაურთე შეტყობინება.",
+      "story": {
+        "intro": "რეცეპტი მოსამზადებელ არეში გელოდება. კომიტი მას სნეპშოტად აქცევს, რომელსაც ყოველთვის შეგიძლია დაუბრუნდე.",
+        "outro": "შენი პირველი კომიტი! ახლა მასზე ვდგავარ, რადგან HEAD ყოველთვის იქ არის, სადაც შენ ხარ."
+      },
+      "goals": [
+        "არსებობს ერთი კომიტი მაინც",
+        "recipe.txt კომიტშია",
+        "დასაკომიტებელი აღარაფერი დარჩა"
+      ],
+      "hints": [
+        "კომიტს სჭირდება მოკლე შეტყობინება, რომელიც ამბობს, რა შეიცვალა.",
+        "გამოიყენე git commit, -m და შეტყობინება ბრჭყალებში.",
+        "აკრიფე: git commit -m \"Add khachapuri recipe\""
+      ]
+    }
+  }
 }

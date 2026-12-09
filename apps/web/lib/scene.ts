@@ -1,0 +1,234 @@
+import {
+  DEFAULT_BRANCH,
+  type EngineEvent,
+  getStatus,
+  type Hash,
+  hashBlob,
+  headCommit,
+  type RepoState,
+  reachableCommits,
+  shortHash,
+} from '@headstart/engine';
+import { en } from '@/i18n/dictionaries/en';
+import { format, plural } from '@/i18n/format';
+
+/** How the working copy of a file compares with the staging area. */
+export type WorkState = 'untracked' | 'modified' | 'deleted' | 'clean';
+/** What is staged for a file, compared with the last commit. */
+export type StagedState = 'added' | 'modified' | 'deleted' | null;
+
+export interface SceneFile {
+  path: string;
+  work: WorkState;
+  staged: StagedState;
+}
+
+export interface SceneCommit {
+  hash: Hash;
+  short: string;
+  subject: string;
+  parents: Hash[];
+  /** Column: 0 is the oldest commit. */
+  x: number;
+  /** Row: 0 is the main lane; other branches get their own lanes. */
+  lane: number;
+  /** Palette slot of the branch that owns this lane. */
+  color: number;
+}
+
+export interface SceneBranch {
+  name: string;
+  hash: Hash;
+  lane: number;
+  /** Palette slot; stable for a name, so a branch keeps its colour between commands. */
+  color: number;
+}
+
+export interface SceneModel {
+  initialized: boolean;
+  files: SceneFile[];
+  commits: SceneCommit[];
+  branches: SceneBranch[];
+  /** One row per lane, named after the branch that owns it. */
+  lanes: { name: string; color: number }[];
+  head: { branch: string | null; hash: Hash | null; detached: boolean };
+  /** Number of staged changes: these will become the next commit. */
+  stagedCount: number;
+}
+
+/** Number of branch colours in the palette. Slot 0 is reserved for the default branch. */
+export const PALETTE_SIZE = 6;
+
+/** Stable colour slot for a branch name. */
+export function branchColor(name: string): number {
+  if (name === DEFAULT_BRANCH) return 0;
+  let h = 0;
+  for (const ch of name) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return 1 + (h % (PALETTE_SIZE - 1));
+}
+
+function sceneFiles(state: RepoState): SceneFile[] {
+  const status = getStatus(state);
+  if (!status) {
+    return Object.keys(state.worktree)
+      .sort()
+      .map((path) => ({ path, work: 'untracked', staged: null }));
+  }
+  const repo = state.git!;
+  const files = new Map<string, SceneFile>();
+  const paths = new Set([
+    ...Object.keys(state.worktree),
+    ...Object.keys(repo.index),
+    ...Object.keys(headCommit(repo)?.files ?? {}),
+  ]);
+  for (const path of paths) {
+    const inWork = state.worktree[path];
+    const indexed = repo.index[path];
+    let work: WorkState = 'clean';
+    if (indexed === undefined) work = inWork === undefined ? 'clean' : 'untracked';
+    else if (inWork === undefined) work = 'deleted';
+    else if (hashBlob(inWork) !== indexed) work = 'modified';
+    files.set(path, { path, work, staged: null });
+  }
+  for (const c of status.staged) files.get(c.path)!.staged = c.change;
+  return [...files.values()].sort((a, b) => a.path.localeCompare(b.path));
+}
+
+/**
+ * Turns the repository into positions for the visualizer. Lanes stay stable between commands:
+ * the default branch keeps lane 0 and other branches keep the order of their names.
+ */
+export function buildScene(state: RepoState): SceneModel {
+  const repo = state.git;
+  const files = sceneFiles(state);
+  const stagedCount = files.filter((f) => f.staged !== null).length;
+  if (!repo) {
+    return {
+      initialized: false,
+      files,
+      commits: [],
+      branches: [],
+      lanes: [],
+      head: { branch: null, hash: null, detached: false },
+      stagedCount,
+    };
+  }
+
+  const head = headCommit(repo);
+  const tips = Object.values(repo.branches);
+  if (head) tips.push(head.hash);
+  const ordered = reachableCommits(repo, tips).reverse();
+
+  const branchNames = Object.keys(repo.branches).sort((a, b) =>
+    a === DEFAULT_BRANCH ? -1 : b === DEFAULT_BRANCH ? 1 : a.localeCompare(b),
+  );
+  const laneOf = new Map<Hash, number>();
+  const laneColor: number[] = [];
+  const laneName: string[] = [];
+  const branchLane = new Map<string, number>();
+  const walk = (tip: Hash, color: number, name: string): number => {
+    const existing = laneOf.get(tip);
+    if (existing !== undefined) return existing;
+    const lane = laneColor.length;
+    laneColor.push(color);
+    laneName.push(name);
+    let hash: Hash | undefined = tip;
+    while (hash && !laneOf.has(hash)) {
+      laneOf.set(hash, lane);
+      hash = repo.commits[hash]!.parents[0];
+    }
+    return lane;
+  };
+  for (const name of branchNames) {
+    branchLane.set(name, walk(repo.branches[name]!, branchColor(name), name));
+  }
+  if (head) walk(head.hash, PALETTE_SIZE, 'detached HEAD');
+
+  const commits = ordered.map((c, x) => {
+    const lane = laneOf.get(c.hash) ?? 0;
+    return {
+      hash: c.hash,
+      short: shortHash(c.hash),
+      subject: c.message.split('\n')[0]!,
+      parents: c.parents,
+      x,
+      lane,
+      color: laneColor[lane] ?? 0,
+    };
+  });
+
+  return {
+    initialized: true,
+    files,
+    commits,
+    branches: branchNames.map((name) => ({
+      name,
+      hash: repo.branches[name]!,
+      lane: branchLane.get(name)!,
+      color: branchColor(name),
+    })),
+    lanes:
+      laneName.length > 0
+        ? laneName.map((name, i) => ({ name, color: laneColor[i]! }))
+        : repo.head.kind === 'branch'
+          ? [{ name: repo.head.name, color: branchColor(repo.head.name) }]
+          : [],
+    head: {
+      branch: repo.head.kind === 'branch' ? repo.head.name : null,
+      hash: head?.hash ?? null,
+      detached: repo.head.kind === 'detached',
+    },
+    stagedCount,
+  };
+}
+
+/** A plain-language summary of the repository, for screen readers. */
+export function describeScene(scene: SceneModel, d = en.scene): string {
+  if (!scene.initialized) return d.notRepo;
+  const parts: string[] = [];
+  parts.push(
+    scene.head.detached
+      ? format(d.headDetached, { hash: scene.head.hash?.slice(0, 7) ?? '' })
+      : format(d.headOn, { branch: scene.head.branch ?? '' }),
+  );
+  parts.push(
+    scene.commits.length === 0
+      ? d.noCommits
+      : format(plural(scene.commits.length, d.commits), {
+          count: scene.commits.length,
+          subject: scene.commits[scene.commits.length - 1]!.subject,
+        }),
+  );
+  if (scene.branches.length > 1) {
+    parts.push(format(d.branches, { list: scene.branches.map((b) => b.name).join(', ') }));
+  }
+  const changed = scene.files.filter((f) => f.work !== 'clean').length;
+  parts.push(format(d.files, { changed, staged: scene.stagedCount }));
+  return parts.join(' ');
+}
+
+/** A short caption for what the last command did, shown over the graph. */
+export function describeEvents(events: EngineEvent[], d = en.events): string | null {
+  for (const e of events) {
+    if (e.type === 'branch-created' && events.some((x) => x.type === 'head-moved')) {
+      return format(d.branchAndSwitch, { name: e.name });
+    }
+  }
+  for (const e of [...events].reverse()) {
+    switch (e.type) {
+      case 'repo-initialized':
+        return e.reinitialized ? d.reinitialized : format(d.initialized, { branch: e.branch });
+      case 'commit-created':
+        return e.replaces
+          ? format(d.amended, { old: shortHash(e.replaces), hash: shortHash(e.hash) })
+          : format(d.commit, { hash: shortHash(e.hash) });
+      case 'branch-created':
+        return format(d.branch, { name: e.name, hash: shortHash(e.hash) });
+      case 'branch-deleted':
+        return format(d.branchDeleted, { name: e.name });
+      case 'head-moved':
+        return format(d.headMoved, { from: e.from, to: e.to });
+    }
+  }
+  return null;
+}

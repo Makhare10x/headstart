@@ -1,29 +1,32 @@
-import { Run, cloneState } from './core';
 import { gitAdd } from './commands/git-add';
+import { gitBranch } from './commands/git-branch';
 import { gitCommit } from './commands/git-commit';
 import { gitInit } from './commands/git-init';
 import { gitLog } from './commands/git-log';
 import { gitStatus } from './commands/git-status';
+import { gitCheckout, gitSwitch } from './commands/git-switch';
 import { cat, clear, echo, ls, pwd, rm, touch } from './commands/shell';
+import { cloneState, Run } from './core';
 import { tokenize } from './tokenize';
-import type { ExecResult, GitRepo, RepoState } from './types';
+import type { ExecResult, ExecuteOptions, GitRepo, RepoState } from './types';
 
 type GitHandler = (run: Run, repo: GitRepo, args: string[]) => ExecResult;
 
 /** Git commands HEADstart runs today. `init` is handled separately because it needs no repository. */
 const GIT_COMMANDS: Record<string, GitHandler> = {
   add: gitAdd,
+  branch: gitBranch,
+  checkout: gitCheckout,
   commit: gitCommit,
   log: gitLog,
   status: gitStatus,
+  switch: gitSwitch,
 };
 
 /** Real Git commands that later HEADstart levels will add, so learners get an honest "not yet". */
 const PLANNED_GIT_COMMANDS = new Set([
   'bisect',
   'blame',
-  'branch',
-  'checkout',
   'cherry-pick',
   'clone',
   'config',
@@ -42,7 +45,6 @@ const PLANNED_GIT_COMMANDS = new Set([
   'rm',
   'show',
   'stash',
-  'switch',
   'tag',
 ]);
 
@@ -58,12 +60,28 @@ export const SUPPORTED_SHELL_COMMANDS = [
   'touch',
 ];
 
+const HELP = {
+  en: {
+    title: 'HEADstart terminal',
+    git: 'Git commands:  ',
+    shell: 'Shell commands:',
+    file: 'Create a file: ',
+  },
+  ka: {
+    title: 'HEADstart-ის ტერმინალი',
+    git: 'Git ბრძანებები:',
+    shell: 'სხვა ბრძანებები:',
+    file: 'ფაილის შექმნა:',
+  },
+};
+
 function help(run: Run): ExecResult {
+  const t = HELP[run.locale];
   return run
-    .out('HEADstart terminal')
-    .out(`Git commands:   ${SUPPORTED_GIT_COMMANDS.map((c) => `git ${c}`).join(', ')}`)
-    .out(`Shell commands: ${SUPPORTED_SHELL_COMMANDS.join(', ')}`)
-    .out('Create a file:  echo "Hello" > hello.txt')
+    .out(t.title)
+    .out(`${t.git} ${SUPPORTED_GIT_COMMANDS.map((c) => `git ${c}`).join(', ')}`)
+    .out(`${t.shell} ${SUPPORTED_SHELL_COMMANDS.join(', ')}`)
+    .out(`${t.file} echo "Hello" > hello.txt`)
     .done();
 }
 
@@ -84,14 +102,18 @@ function git(run: Run, args: string[]): ExecResult {
     if (PLANNED_GIT_COMMANDS.has(sub)) {
       return run
         .err(`git: '${sub}' is a real Git command, but HEADstart does not support it yet.`)
-        .tip(
-          `It arrives in a later level. For now you can use: ${SUPPORTED_GIT_COMMANDS.join(', ')}.`,
-        )
+        .tip({
+          en: `It arrives in a later level. For now you can use: ${SUPPORTED_GIT_COMMANDS.join(', ')}.`,
+          ka: `ის მომდევნო დონეებში გამოჩნდება. ჯერჯერობით შეგიძლია გამოიყენო: ${SUPPORTED_GIT_COMMANDS.join(', ')}.`,
+        })
         .fail(1);
     }
     return run
       .err(`git: '${sub}' is not a git command. See 'git --help'.`)
-      .tip('Check the spelling. Type help to see every command you can use.')
+      .tip({
+        en: 'Check the spelling. Type help to see every command you can use.',
+        ka: 'შეამოწმე მართლწერა. ყველა ხელმისაწვდომი ბრძანების სანახავად აკრიფე help.',
+      })
       .fail(1);
   }
 
@@ -99,7 +121,10 @@ function git(run: Run, args: string[]): ExecResult {
   if (!repo) {
     return run
       .err('fatal: not a git repository (or any of the parent directories): .git')
-      .tip('This folder is not a repository yet. Run git init first.')
+      .tip({
+        en: 'This folder is not a repository yet. Run git init first.',
+        ka: 'ეს საქაღალდე ჯერ არ არის რეპოზიტორი. ჯერ გაუშვი git init.',
+      })
       .fail(128);
   }
   return handler(run, repo, rest);
@@ -108,18 +133,22 @@ function git(run: Run, args: string[]): ExecResult {
 /**
  * Runs one line typed in the terminal against `state`.
  *
- * Never mutates `state`; the returned `state` is a new object. Failed commands that would
+ * Never mutates `state`; the returned `state` is a new object. `options.locale` picks the
+ * language of HEADstart's tips; Git's own output stays English, as in a real terminal. Failed commands that would
  * leave a half-finished change return the original state instead.
  */
-export function execute(state: RepoState, input: string): ExecResult {
-  const run = new Run(cloneState(state));
+export function execute(state: RepoState, input: string, options: ExecuteOptions = {}): ExecResult {
+  const run = new Run(cloneState(state), options.locale);
   const line = input.trim();
   if (line === '') return run.done();
 
   const parsed = tokenize(line);
   if (!parsed.ok) {
     run.err(`bash: ${parsed.error}`);
-    run.tip('Every opening quote needs a closing quote, like "my message".');
+    run.tip({
+      en: 'Every opening quote needs a closing quote, like "my message".',
+      ka: 'ყოველ გამხსნელ ბრჭყალს დამხურავი სჭირდება, მაგალითად: "my message".',
+    });
     return { ...run.fail(2), state };
   }
   const tokens = parsed.tokens;
@@ -127,7 +156,10 @@ export function execute(state: RepoState, input: string): ExecResult {
   const hasRedirect = tokens.some((t) => !t.quoted && (t.value === '>' || t.value === '>>'));
   if (hasRedirect && command !== 'echo') {
     run.err(`bash: HEADstart only supports > with echo`);
-    run.tip('Create or change a file with echo, like: echo "Hello" > hello.txt');
+    run.tip({
+      en: 'Create or change a file with echo, like: echo "Hello" > hello.txt',
+      ka: 'ფაილი echo-თი შექმენი ან შეცვალე, მაგალითად: echo "Hello" > hello.txt',
+    });
     return { ...run.fail(2), state };
   }
   const args = tokens.slice(1).map((t) => t.value);
@@ -164,21 +196,28 @@ export function execute(state: RepoState, input: string): ExecResult {
     case 'cd':
       result = run
         .err('cd: HEADstart keeps you inside the project folder')
-        .tip('Use paths instead, like cat src/app.js')
+        .tip({
+          en: 'Use paths instead, like cat src/app.js',
+          ka: 'ამის ნაცვლად გზა მიუთითე, მაგალითად: cat src/app.js',
+        })
         .fail(1);
       break;
     case 'mkdir':
       result = run
         .err('mkdir: folders appear by themselves in HEADstart')
-        .tip(
-          'Create a file inside the folder, like touch src/app.js. Git never tracks empty folders anyway.',
-        )
+        .tip({
+          en: 'Create a file inside the folder, like touch src/app.js. Git never tracks empty folders anyway.',
+          ka: 'შექმენი ფაილი საქაღალდის შიგნით, მაგალითად: touch src/app.js. Git ცარიელ საქაღალდეებს მაინც არასდროს აკვირდება.',
+        })
         .fail(1);
       break;
     default:
       result = run
         .err(`bash: ${command}: command not found`)
-        .tip('Type help to see every command you can use.')
+        .tip({
+          en: 'Type help to see every command you can use.',
+          ka: 'ყველა ხელმისაწვდომი ბრძანების სანახავად აკრიფე help.',
+        })
         .fail(127);
   }
   return result;

@@ -1,0 +1,127 @@
+import { createRepoState, execute, type RepoState } from '@headstart/engine';
+import { describe, expect, it } from 'vitest';
+import { treeRows } from '../lib/file-tree';
+import { createGameStore } from '../lib/game-store';
+import { branchColor, buildScene, describeEvents, describeScene } from '../lib/scene';
+
+function run(lines: string[], state: RepoState = createRepoState()): RepoState {
+  for (const line of lines) state = execute(state, line).state;
+  return state;
+}
+
+const committed = () =>
+  run(['git init', 'echo 1 > a', 'git add .', 'git commit -m one'], createRepoState());
+
+describe('buildScene files', () => {
+  it('shows files as untracked before git init', () => {
+    const scene = buildScene(createRepoState({ files: { 'a.txt': 'hi\n' } }));
+    expect(scene.initialized).toBe(false);
+    expect(scene.files).toEqual([{ path: 'a.txt', work: 'untracked', staged: null }]);
+  });
+
+  it('tracks the working copy and the staging area separately', () => {
+    const start = createRepoState({ files: { 'a.txt': 'hi\n', 'b.txt': 'b\n' } });
+    const staged = buildScene(run(['git init', 'git add a.txt'], start));
+    expect(staged.files).toEqual([
+      { path: 'a.txt', work: 'clean', staged: 'added' },
+      { path: 'b.txt', work: 'untracked', staged: null },
+    ]);
+    expect(staged.stagedCount).toBe(1);
+    const edited = buildScene(
+      run(
+        [
+          'git init',
+          'git add a.txt',
+          'git commit -m one',
+          'echo x >> a.txt',
+          'git add a.txt',
+          'echo y >> a.txt',
+        ],
+        start,
+      ),
+    );
+    expect(edited.files[0]).toEqual({ path: 'a.txt', work: 'modified', staged: 'modified' });
+  });
+
+  it('keeps deleted files visible', () => {
+    const scene = buildScene(run(['rm a'], committed()));
+    expect(scene.files).toEqual([{ path: 'a', work: 'deleted', staged: null }]);
+  });
+
+  it('flattens paths into a folder tree', () => {
+    const rows = treeRows([
+      { path: 'z.txt', work: 'clean', staged: null },
+      { path: 'src/app.js', work: 'clean', staged: null },
+      { path: 'src/lib/x.js', work: 'clean', staged: null },
+    ]);
+    expect(rows.map((r) => `${r.depth}:${r.name}`)).toEqual([
+      '0:src',
+      '1:lib',
+      '2:x.js',
+      '1:app.js',
+      '0:z.txt',
+    ]);
+  });
+});
+
+describe('buildScene graph', () => {
+  it('lays commits out left to right on the main lane', () => {
+    const state = run(['echo 2 > a', 'git commit -am two'], committed());
+    const scene = buildScene(state);
+    expect(scene.commits.map((c) => [c.subject, c.x, c.lane])).toEqual([
+      ['one', 0, 0],
+      ['two', 1, 0],
+    ]);
+    expect(scene.branches).toEqual([
+      { name: 'main', hash: scene.commits[1]!.hash, lane: 0, color: 0 },
+    ]);
+    expect(scene.head).toEqual({ branch: 'main', hash: scene.commits[1]!.hash, detached: false });
+    expect(describeScene(scene)).toContain('HEAD is on branch main. 2 commits');
+  });
+
+  it('gives a branch its own lane and colour once it has its own commits', () => {
+    const fresh = buildScene(run(['git branch feature'], committed()));
+    expect(fresh.branches.map((b) => [b.name, b.lane])).toEqual([
+      ['main', 0],
+      ['feature', 0],
+    ]);
+    const grown = buildScene(
+      run(['git switch -c feature', 'echo f >> a', 'git commit -am f'], committed()),
+    );
+    const feature = grown.branches.find((b) => b.name === 'feature')!;
+    expect(feature.lane).toBe(1);
+    expect(feature.color).toBe(branchColor('feature'));
+    expect(grown.commits[1]).toMatchObject({ lane: 1, color: feature.color });
+    expect(grown.head.branch).toBe('feature');
+    expect(grown.lanes).toEqual([
+      { name: 'main', color: 0 },
+      { name: 'feature', color: feature.color },
+    ]);
+    expect(buildScene(run(['git init'])).lanes).toEqual([{ name: 'main', color: 0 }]);
+  });
+
+  it('captions what the last command did', () => {
+    const r = execute(committed(), 'git switch -c idea');
+    expect(describeEvents(r.events)).toBe('New branch idea, and HEAD moved onto it');
+    expect(describeEvents([])).toBeNull();
+  });
+});
+
+describe('game store', () => {
+  it('runs commands, keeps the terminal log and can undo', () => {
+    const store = createGameStore({ 'a.txt': 'hi\n' });
+    store.getState().run('git init');
+    store.getState().run('git status');
+    expect(store.getState().entries).toHaveLength(2);
+    expect(store.getState().past).toHaveLength(1);
+    store.getState().undo();
+    expect(store.getState().repo.git).toBeNull();
+  });
+
+  it('applies level setup on reset', () => {
+    const store = createGameStore({ 'a.txt': 'hi\n' }, ['git init']);
+    expect(store.getState().repo.git).not.toBeNull();
+    store.getState().run('clear');
+    expect(store.getState().entries).toEqual([]);
+  });
+});

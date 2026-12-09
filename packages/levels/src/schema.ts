@@ -34,9 +34,26 @@ export const levelSchema = z.object({
   hints: z.tuple([z.string(), z.string(), z.string()]),
   /** The ideal number of commands, for the second star. */
   par: z.number().int().min(1),
+  /**
+   * The same texts in other languages, keyed by language code ("ka"). `goals` holds the goal
+   * labels in the same order as `goals` above.
+   */
+  translations: z
+    .record(
+      z.string(),
+      z.object({
+        title: z.string().min(1),
+        goal: z.string().min(1),
+        story: z.object({ intro: z.string(), outro: z.string() }),
+        goals: z.array(z.string().min(1)),
+        hints: z.tuple([z.string(), z.string(), z.string()]),
+      }),
+    )
+    .default({}),
   /** A known solution; CI runs it to prove every level can be solved. */
   solution: z.array(z.string()).min(1),
 });
 
 export type Goal = z.infer<typeof goalSchema>;
+export type LevelTranslation = z.infer<typeof levelSchema>['translations'][string];
 export type Level = z.infer<typeof levelSchema>;

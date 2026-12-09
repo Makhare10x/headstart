@@ -1,7 +1,7 @@
+import { buildCommit, diffTrees, formatGitDate, headCommit, type Run, shortHash } from '../core';
 import { countLineChanges } from '../diff';
-import { buildCommit, diffTrees, formatGitDate, headCommit, shortHash, type Run } from '../core';
 import { getStatus } from '../status';
-import type { ExecResult, GitRepo } from '../types';
+import type { ExecResult, GitRepo, Localized } from '../types';
 import { stagePaths } from './git-add';
 import { longStatus } from './git-status';
 
@@ -15,7 +15,8 @@ interface CommitOptions {
 }
 
 type ParseResult =
-  { ok: true; options: CommitOptions } | { ok: false; error: string; tip?: string };
+  | { ok: true; options: CommitOptions }
+  | { ok: false; error: string; tip?: Localized };
 
 function parseCommitArgs(args: string[]): ParseResult {
   const options: CommitOptions = {
@@ -54,7 +55,10 @@ function parseCommitArgs(args: string[]): ParseResult {
             return {
               ok: false,
               error: "error: switch `m' requires a value",
-              tip: 'Put your message in quotes after -m, for example: git commit -m "Add homepage"',
+              tip: {
+                en: 'Put your message in quotes after -m, for example: git commit -m "Add homepage"',
+                ka: 'შეტყობინება -m-ის შემდეგ ბრჭყალებში ჩაწერე, მაგალითად: git commit -m "Add homepage"',
+              },
             };
           }
           options.messages.push(value);
@@ -65,7 +69,10 @@ function parseCommitArgs(args: string[]): ParseResult {
       return {
         ok: false,
         error: `error: pathspec '${arg}' did not match any file(s) known to git`,
-        tip: 'Wrap the message in quotes so Git reads it as one piece: git commit -m "Fix the title"',
+        tip: {
+          en: 'Wrap the message in quotes so Git reads it as one piece: git commit -m "Fix the title"',
+          ka: 'შეტყობინება ბრჭყალებში ჩასვი, რომ Git-მა ის ერთიანად წაიკითხოს: git commit -m "Fix the title"',
+        },
       };
     }
   }
@@ -97,7 +104,10 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
   if (options.amend && !previous) {
     return run
       .err('fatal: You have nothing to amend.')
-      .tip('--amend changes the latest commit, but this branch has no commits yet.')
+      .tip({
+        en: '--amend changes the latest commit, but this branch has no commits yet.',
+        ka: '--amend ბოლო კომიტს ცვლის, მაგრამ ამ ბრანჩზე კომიტები ჯერ არ არის.',
+      })
       .fail(128);
   }
 
@@ -115,13 +125,19 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
     previous &&
     diffTrees(previous.files, repo.index).length === 0
   ) {
-    run.out(longStatus(repo, getStatus(run.state)!).join('\n'));
-    run.tip('There is nothing staged. Use git add to choose the changes for your next commit.');
+    run.lines(longStatus(repo, getStatus(run.state)!));
+    run.tip({
+      en: 'There is nothing staged. Use git add to choose the changes for your next commit.',
+      ka: 'არაფერია მომზადებული. შემდეგი კომიტის ცვლილებები git add-ით აირჩიე.',
+    });
     return run.fail(1);
   }
   if (!options.amend && !options.allowEmpty && !previous && Object.keys(repo.index).length === 0) {
-    run.out(longStatus(repo, getStatus(run.state)!).join('\n'));
-    run.tip('There is nothing staged. Use git add to choose the files for your first commit.');
+    run.lines(longStatus(repo, getStatus(run.state)!));
+    run.tip({
+      en: 'There is nothing staged. Use git add to choose the files for your first commit.',
+      ka: 'არაფერია მომზადებული. პირველი კომიტის ფაილები git add-ით აირჩიე.',
+    });
     return run.fail(1);
   }
 
@@ -134,9 +150,10 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
   const message = cleanMessage(raw);
   if (message === '') {
     run.err('Aborting commit due to empty commit message.');
-    run.tip(
-      'HEADstart has no text editor for messages. Add one with -m, for example: git commit -m "Add homepage"',
-    );
+    run.tip({
+      en: 'HEADstart has no text editor for messages. Add one with -m, for example: git commit -m "Add homepage"',
+      ka: 'HEADstart-ში შეტყობინებისთვის ტექსტური რედაქტორი არ არის. შეტყობინება -m-ით დაამატე, მაგალითად: git commit -m "Add homepage"',
+    });
     return run.fail(1);
   }
 

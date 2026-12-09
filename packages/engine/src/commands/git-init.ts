@@ -1,4 +1,4 @@
-import { DEFAULT_BRANCH, PROJECT_DIR, emptyRepo, type Run } from '../core';
+import { DEFAULT_BRANCH, emptyRepo, PROJECT_DIR, type Run } from '../core';
 import type { ExecResult } from '../types';
 
 export function gitInit(run: Run, args: string[]): ExecResult {
@@ -18,7 +18,10 @@ export function gitInit(run: Run, args: string[]): ExecResult {
     else {
       return run
         .err(`fatal: HEADstart can only create a repository in the current folder`)
-        .tip('Run git init with no folder name; your project folder is already open.')
+        .tip({
+          en: 'Run git init with no folder name; your project folder is already open.',
+          ka: 'გაუშვი git init საქაღალდის სახელის გარეშე: შენი პროექტის საქაღალდე უკვე გახსნილია.',
+        })
         .fail(128);
     }
   }
@@ -27,7 +30,10 @@ export function gitInit(run: Run, args: string[]): ExecResult {
   if (reinitialized) {
     branch = run.state.git!.head.kind === 'branch' ? run.state.git!.head.name : branch;
     if (!quiet) run.out(`Reinitialized existing Git repository in ${PROJECT_DIR}/.git/`);
-    run.tip('This folder was already a repository. Nothing was lost; git init is safe to repeat.');
+    run.tip({
+      en: 'This folder was already a repository. Nothing was lost; git init is safe to repeat.',
+      ka: 'ეს საქაღალდე უკვე რეპოზიტორი იყო. არაფერი დაკარგულა: git init-ის გამეორება უსაფრთხოა.',
+    });
   } else {
     run.state.git = emptyRepo(branch);
     if (!quiet) run.out(`Initialized empty Git repository in ${PROJECT_DIR}/.git/`);

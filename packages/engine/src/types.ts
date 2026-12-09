@@ -60,10 +60,37 @@ export interface RepoState {
 
 export type OutputKind = 'out' | 'err' | 'tip';
 
+/** Languages HEADstart's own tips are written in. Git's output itself stays English. */
+export type Locale = 'en' | 'ka';
+
+/** A HEADstart tip in every supported language. */
+export type Localized = Record<Locale, string>;
+
+export interface ExecuteOptions {
+  /** Language for tips; defaults to English. */
+  locale?: Locale;
+}
+
+/** Terminal colours Git uses by default (`color.ui=auto`). */
+export type OutputColor = 'green' | 'red' | 'yellow' | 'cyan';
+
+/** A piece of a line with its colour; `bold` matches Git's bold branch names. */
+export interface OutputSpan {
+  text: string;
+  color?: OutputColor;
+  bold?: boolean;
+}
+
+/** One printed line: plain text, or coloured pieces. */
+export type StyledLine = string | OutputSpan[];
+
 export interface OutputLine {
   /** `out` and `err` mirror real Git; `tip` is HEADstart's friendly explanation. */
   kind: OutputKind;
+  /** The plain text, always equal to the spans joined together. */
   text: string;
+  /** Colours, when the line has any. */
+  spans?: OutputSpan[];
 }
 
 export type FileChange = 'added' | 'modified' | 'deleted';
@@ -85,6 +112,10 @@ export type EngineEvent =
       replaces?: Hash;
     }
   | { type: 'ref-moved'; ref: string; from: Hash | null; to: Hash }
+  | { type: 'branch-created'; name: string; hash: Hash }
+  | { type: 'branch-deleted'; name: string; hash: Hash }
+  /** HEAD moved to another branch (`git switch`, `git checkout`). */
+  | { type: 'head-moved'; from: string; to: string; hash: Hash | null }
   | { type: 'history-shown'; hashes: Hash[] }
   | { type: 'terminal-cleared' };
 

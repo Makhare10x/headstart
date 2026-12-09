@@ -1,4 +1,4 @@
-import { PROJECT_DIR, matchesPathspec, normalizePath, type Run } from '../core';
+import { matchesPathspec, normalizePath, PROJECT_DIR, type Run } from '../core';
 import type { Token } from '../tokenize';
 import type { ExecResult } from '../types';
 
@@ -34,7 +34,10 @@ export function echo(run: Run, tokens: Token[]): ExecResult {
   if (tokens.length > redirectAt + 2) {
     return run
       .err('bash: HEADstart supports one redirect at the end of the line')
-      .tip('Write it like this: echo "some text" > file.txt')
+      .tip({
+        en: 'Write it like this: echo "some text" > file.txt',
+        ka: 'დაწერე ასე: echo "some text" > file.txt',
+      })
       .fail(2);
   }
   const path = normalizePath(target.value);
@@ -73,7 +76,10 @@ export function cat(run: Run, args: string[]): ExecResult {
   if (args.length === 0) {
     return run
       .err('cat: missing file operand')
-      .tip('Name a file to show, like cat notes.txt')
+      .tip({
+        en: 'Name a file to show, like cat notes.txt',
+        ka: 'მიუთითე ფაილი, რომლის ნახვაც გინდა, მაგალითად: cat notes.txt',
+      })
       .fail(1);
   }
   let code = 0;
@@ -158,9 +164,10 @@ export function rm(run: Run, args: string[]): ExecResult {
     }
     if (path === '.git' || path.startsWith('.git/')) {
       run.err(`rm: cannot remove '${target}': HEADstart protects the .git folder`);
-      run.tip(
-        'Deleting .git would erase the whole history. Ask your teacher before ever doing that for real!',
-      );
+      run.tip({
+        en: 'Deleting .git would erase the whole history. Ask your teacher before ever doing that for real!',
+        ka: '.git-ის წაშლა მთელ ისტორიას გააქრობს. სანამ ამას ნამდვილ პროექტში გააკეთებ, ჯერ მასწავლებელს ჰკითხე!',
+      });
       code = 1;
       continue;
     }

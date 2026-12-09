@@ -7,9 +7,13 @@ import type {
   FileMap,
   GitRepo,
   Hash,
+  Locale,
+  Localized,
   OutputLine,
+  OutputSpan,
   Person,
   RepoState,
+  StyledLine,
   TreeMap,
 } from './types';
 
@@ -137,12 +141,19 @@ export function matchesPathspec(path: string, spec: string): boolean {
   return spec === '' || path === spec || path.startsWith(`${spec}/`);
 }
 
+/** Shorthand for a coloured span. */
+export const paint = (text: string, color: OutputSpan['color'], bold = false): OutputSpan =>
+  bold ? { text, color, bold } : { text, color };
+
 /** Collects output and events for one command, then builds the result. */
 export class Run {
   readonly output: OutputLine[] = [];
   readonly events: EngineEvent[] = [];
 
-  constructor(public state: RepoState) {}
+  constructor(
+    public state: RepoState,
+    readonly locale: Locale = 'en',
+  ) {}
 
   out(text: string): this {
     for (const line of text.split('\n')) this.output.push({ kind: 'out', text: line });
@@ -154,8 +165,18 @@ export class Run {
     return this;
   }
 
-  tip(text: string): this {
-    this.output.push({ kind: 'tip', text });
+  /** Prints lines that may carry colours, like Git's coloured status and log. */
+  lines(lines: StyledLine[]): this {
+    for (const line of lines) {
+      if (typeof line === 'string') this.output.push({ kind: 'out', text: line });
+      else this.output.push({ kind: 'out', text: line.map((s) => s.text).join(''), spans: line });
+    }
+    return this;
+  }
+
+  /** HEADstart's own explanation, in the learner's language. */
+  tip(text: Localized): this {
+    this.output.push({ kind: 'tip', text: text[this.locale] });
     return this;
   }
 

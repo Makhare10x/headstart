@@ -1,2 +1,10 @@
-export * from './history';
 export * from './complete';
+export * from './history';
+export {
+  Terminal,
+  type TerminalColor,
+  type TerminalEntry,
+  type TerminalLineKind,
+  type TerminalProps,
+  type TerminalSpan,
+} from './Terminal';

@@ -1,4 +1,4 @@
-import { createRepoState, execute, type ExecResult, type RepoState } from '../src/index';
+import { createRepoState, type ExecResult, execute, type RepoState } from '../src/index';
 
 /** Runs commands one after another and returns the final result. Throws if any command fails. */
 export function runAll(lines: string[], state: RepoState = createRepoState()): ExecResult {

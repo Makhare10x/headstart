@@ -1,5 +1,5 @@
-import { formatGitDate, headCommit, shortHash, type Run } from '../core';
-import type { Commit, ExecResult, GitRepo, Hash } from '../types';
+import { formatGitDate, headCommit, paint, type Run, shortHash } from '../core';
+import type { Commit, ExecResult, GitRepo, Hash, OutputSpan } from '../types';
 
 /** Commits reachable from `starts`, newest commit date first (Git's default log order). */
 export function reachableCommits(repo: GitRepo, starts: Hash[]): Commit[] {
@@ -12,6 +12,24 @@ export function reachableCommits(repo: GitRepo, starts: Hash[]): Commit[] {
     stack.push(...repo.commits[hash]!.parents);
   }
   return [...seen].map((h) => repo.commits[h]!).sort((a, b) => b.committedAt - a.committedAt);
+}
+
+/** The decoration in Git's colours: yellow brackets, cyan HEAD, green branches. */
+export function decorationSpans(names: string[]): OutputSpan[] {
+  if (names.length === 0) return [];
+  const spans: OutputSpan[] = [paint(' (', 'yellow')];
+  names.forEach((name, i) => {
+    if (i > 0) spans.push(paint(', ', 'yellow'));
+    if (name.startsWith('HEAD -> ')) {
+      spans.push(paint('HEAD -> ', 'cyan', true), paint(name.slice(8), 'green', true));
+    } else if (name === 'HEAD') {
+      spans.push(paint(name, 'cyan', true));
+    } else {
+      spans.push(paint(name, 'green', true));
+    }
+  });
+  spans.push(paint(')', 'yellow'));
+  return spans;
 }
 
 /** The `(HEAD -> main, feature)` part shown next to a commit. */
@@ -54,7 +72,10 @@ export function gitLog(run: Run, repo: GitRepo, args: string[]): ExecResult {
         .err(
           `fatal: ambiguous argument '${arg}': unknown revision or path not in the working tree.`,
         )
-        .tip('HEADstart supports git log with --oneline, --graph, --all and -n <number> for now.')
+        .tip({
+          en: 'HEADstart supports git log with --oneline, --graph, --all and -n <number> for now.',
+          ka: 'ჯერჯერობით HEADstart-ში git log მუშაობს --oneline, --graph, --all და -n <რიცხვი> პარამეტრებით.',
+        })
         .fail(128);
     }
     if (count !== undefined) {
@@ -68,7 +89,10 @@ export function gitLog(run: Run, repo: GitRepo, args: string[]): ExecResult {
     const branch = repo.head.kind === 'branch' ? repo.head.name : 'HEAD';
     return run
       .err(`fatal: your current branch '${branch}' does not have any commits yet`)
-      .tip('Make your first commit with git add and git commit, then the history will appear here.')
+      .tip({
+        en: 'Make your first commit with git add and git commit, then the history will appear here.',
+        ka: 'გააკეთე პირველი კომიტი git add-ითა და git commit-ით, შემდეგ ისტორია აქ გამოჩნდება.',
+      })
       .fail(128);
   }
 
@@ -79,14 +103,21 @@ export function gitLog(run: Run, repo: GitRepo, args: string[]): ExecResult {
   const indent = graph ? '| ' : '';
 
   commits.forEach((commit, i) => {
-    const decor = decorations(repo, commit.hash);
-    const decorText = decor.length > 0 ? ` (${decor.join(', ')})` : '';
+    const decor = decorationSpans(decorations(repo, commit.hash));
+    const start = prefix ? [paint('*', 'red'), { text: ' ' }] : [];
     if (oneline) {
-      run.out(`${prefix}${shortHash(commit.hash)}${decorText} ${commit.message.split('\n')[0]}`);
+      run.lines([
+        [
+          ...start,
+          paint(shortHash(commit.hash), 'yellow'),
+          ...decor,
+          { text: ` ${commit.message.split('\n')[0]}` },
+        ],
+      ]);
       return;
     }
     if (i > 0) run.out(graph ? '|' : '');
-    run.out(`${prefix}commit ${commit.hash}${decorText}`);
+    run.lines([[...start, paint(`commit ${commit.hash}`, 'yellow'), ...decor]]);
     run.out(`${indent}Author: ${commit.author.name} <${commit.author.email}>`);
     run.out(`${indent}Date:   ${formatGitDate(commit.authoredAt)}`);
     run.out(graph ? '|' : '');
