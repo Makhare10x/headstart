@@ -72,7 +72,7 @@ export interface ExecuteOptions {
 }
 
 /** Terminal colours Git uses by default (`color.ui=auto`). */
-export type OutputColor = 'green' | 'red' | 'yellow' | 'cyan';
+export type OutputColor = 'green' | 'red' | 'yellow' | 'blue' | 'magenta' | 'cyan';
 
 /** A piece of a line with its colour; `bold` matches Git's bold branch names. */
 export interface OutputSpan {
@@ -101,6 +101,10 @@ export type EngineEvent =
   | { type: 'file-written'; path: string; created: boolean }
   | { type: 'file-deleted'; path: string }
   | { type: 'file-staged'; path: string; change: FileChange }
+  /** `git restore --staged`: the staging area went back to the last commit for this path. */
+  | { type: 'file-unstaged'; path: string }
+  /** `git restore`: a working-directory file went back to its staged or committed version. */
+  | { type: 'file-restored'; path: string; created: boolean }
   | {
       type: 'commit-created';
       hash: Hash;
@@ -114,9 +118,14 @@ export type EngineEvent =
   | { type: 'ref-moved'; ref: string; from: Hash | null; to: Hash }
   | { type: 'branch-created'; name: string; hash: Hash }
   | { type: 'branch-deleted'; name: string; hash: Hash }
-  /** HEAD moved to another branch (`git switch`, `git checkout`). */
-  | { type: 'head-moved'; from: string; to: string; hash: Hash | null }
+  /**
+   * HEAD moved (`git switch`, `git checkout`). `from` and `to` are branch names, or short
+   * hashes when HEAD is detached; `detached` is set when HEAD now points straight at a commit.
+   */
+  | { type: 'head-moved'; from: string; to: string; hash: Hash | null; detached?: boolean }
   | { type: 'history-shown'; hashes: Hash[] }
+  /** `git diff` printed changes for these paths (none when nothing differs). */
+  | { type: 'diff-shown'; paths: string[] }
   | { type: 'terminal-cleared' };
 
 export interface ExecResult {

@@ -1,4 +1,4 @@
-import { headCommit, PROJECT_DIR, paint, type Run, shortHash } from '../core';
+import { headCommit, PROJECT_DIR, paint, type Run, resolveRevision, shortHash } from '../core';
 import type { ExecResult, GitRepo } from '../types';
 import { reachableCommits } from './git-log';
 
@@ -65,7 +65,7 @@ function create(run: Run, repo: GitRepo, name: string, start: string | undefined
         .fail(128);
     }
   } else {
-    hash = resolveCommit(repo, start);
+    hash = resolveRevision(repo, start) ?? undefined;
     if (!hash) return run.err(`fatal: not a valid object name: '${start}'`).fail(128);
   }
   repo.branches[name] = hash;
@@ -114,17 +114,6 @@ function remove(run: Run, repo: GitRepo, names: string[], force: boolean): ExecR
     run.emit({ type: 'branch-deleted', name, hash });
   }
   return run.done(failed ? 1 : 0);
-}
-
-/** Resolves a branch name or a (short) commit hash. */
-export function resolveCommit(repo: GitRepo, ref: string): string | undefined {
-  if (ref === 'HEAD') return headCommit(repo)?.hash;
-  if (repo.branches[ref] !== undefined) return repo.branches[ref];
-  if (/^[0-9a-f]{4,40}$/.test(ref)) {
-    const matches = Object.keys(repo.commits).filter((h) => h.startsWith(ref));
-    if (matches.length === 1) return matches[0];
-  }
-  return undefined;
 }
 
 export function gitBranch(run: Run, repo: GitRepo, args: string[]): ExecResult {

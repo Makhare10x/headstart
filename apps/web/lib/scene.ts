@@ -227,7 +227,13 @@ export function describeEvents(events: EngineEvent[], d = en.events): string | n
       case 'branch-deleted':
         return format(d.branchDeleted, { name: e.name });
       case 'head-moved':
-        return format(d.headMoved, { from: e.from, to: e.to });
+        return e.detached
+          ? format(d.headDetached, { hash: e.to })
+          : format(d.headMoved, { from: e.from, to: e.to });
+      case 'file-unstaged':
+        return format(d.unstaged, { path: e.path });
+      case 'file-restored':
+        return format(d.restored, { path: e.path });
     }
   }
   return null;

@@ -3,7 +3,7 @@ import { createHistory, historyDown, historyUp, pushHistory } from './history';
 
 export type TerminalLineKind = 'out' | 'err' | 'tip';
 
-export type TerminalColor = 'green' | 'red' | 'yellow' | 'cyan';
+export type TerminalColor = 'green' | 'red' | 'yellow' | 'blue' | 'magenta' | 'cyan';
 
 /** A coloured piece of a line. */
 export interface TerminalSpan {

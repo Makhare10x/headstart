@@ -30,3 +30,118 @@ export function countLineChanges(before: string, after: string): LineCounts {
   const common = lcsLength(a, b);
   return { insertions: b.length - common, deletions: a.length - common };
 }
+
+/** One line of a line diff: kept (` `), removed (`-`) or added (`+`). */
+export interface DiffOp {
+  kind: ' ' | '-' | '+';
+  /** The line with its newline, if it has one. */
+  line: string;
+}
+
+/** Lines with their newlines kept, so `x` and `x\n` differ, as they do for Git. */
+function rawLines(text: string): string[] {
+  return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
+}
+
+/**
+ * A shortest edit script from `a` to `b`. Inside each changed block the removed lines come
+ * before the added lines, the way `git diff` prints them.
+ */
+export function diffLines(a: string[], b: string[]): DiffOp[] {
+  // table[i][j]: longest common subsequence of a[i..] and b[j..].
+  const table = Array.from({ length: a.length + 1 }, () => new Uint32Array(b.length + 1));
+  for (let i = a.length - 1; i >= 0; i--) {
+    const row = table[i]!;
+    const next = table[i + 1]!;
+    for (let j = b.length - 1; j >= 0; j--) {
+      row[j] = a[i] === b[j] ? next[j + 1]! + 1 : Math.max(next[j]!, row[j + 1]!);
+    }
+  }
+
+  // Git picks between equally short diffs with extra heuristics; this walk agrees with it
+  // except where a repeated line could be matched in more than one place.
+  const ops: DiffOp[] = [];
+  let removed: DiffOp[] = [];
+  let added: DiffOp[] = [];
+  const flush = () => {
+    ops.push(...removed, ...added);
+    removed = [];
+    added = [];
+  };
+  let i = 0;
+  let j = 0;
+  while (i < a.length || j < b.length) {
+    if (i < a.length && j < b.length && a[i] === b[j]) {
+      flush();
+      ops.push({ kind: ' ', line: a[i]! });
+      i++;
+      j++;
+    } else if (j >= b.length || (i < a.length && table[i + 1]![j]! >= table[i]![j + 1]!)) {
+      removed.push({ kind: '-', line: a[i++]! });
+    } else {
+      added.push({ kind: '+', line: b[j++]! });
+    }
+  }
+  flush();
+  return ops;
+}
+
+export interface Hunk {
+  /** The `@@ -1,3 +1,4 @@` part. */
+  range: string;
+  /** The nearest earlier line that looks like a heading, shown after the range like Git does. */
+  context: string;
+  ops: DiffOp[];
+}
+
+const formatRange = (first: number, count: number): string =>
+  count === 1 ? `${first + 1}` : count === 0 ? `${first},0` : `${first + 1},${count}`;
+
+/** Git's default heading rule: a line that starts with a letter, `_` or `$`. */
+function headingBefore(lines: string[], index: number): string {
+  for (let i = index - 1; i >= 0; i--) {
+    const line = lines[i]!.replace(/\n$/, '');
+    if (/^[A-Za-z_$]/.test(line)) return line.slice(0, 80).trimEnd();
+  }
+  return '';
+}
+
+/** The hunks `git diff` prints, with `context` unchanged lines around each change. */
+export function buildHunks(before: string, after: string, context = 3): Hunk[] {
+  const oldLines = rawLines(before);
+  const ops = diffLines(oldLines, rawLines(after));
+
+  // Line numbers (0-based) in the old and new file at the start of each op.
+  const oldAt: number[] = [];
+  const newAt: number[] = [];
+  let o = 0;
+  let n = 0;
+  for (const op of ops) {
+    oldAt.push(o);
+    newAt.push(n);
+    if (op.kind !== '+') o++;
+    if (op.kind !== '-') n++;
+  }
+
+  const changes = ops.flatMap((op, i) => (op.kind === ' ' ? [] : [i]));
+  const hunks: Hunk[] = [];
+  let k = 0;
+  while (k < changes.length) {
+    const start = Math.max(0, changes[k]! - context);
+    let last = changes[k]!;
+    // Changes separated by at most 2 × context unchanged lines share one hunk.
+    while (k + 1 < changes.length && changes[k + 1]! - last - 1 <= context * 2)
+      last = changes[++k]!;
+    k++;
+    const end = Math.min(ops.length, last + context + 1);
+    const slice = ops.slice(start, end);
+    const oldCount = slice.filter((op) => op.kind !== '+').length;
+    const newCount = slice.filter((op) => op.kind !== '-').length;
+    hunks.push({
+      range: `@@ -${formatRange(oldAt[start]!, oldCount)} +${formatRange(newAt[start]!, newCount)} @@`,
+      context: headingBefore(oldLines, oldAt[start]!),
+      ops: slice,
+    });
+  }
+  return hunks;
+}

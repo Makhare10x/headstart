@@ -1,8 +1,10 @@
 import { gitAdd } from './commands/git-add';
 import { gitBranch } from './commands/git-branch';
 import { gitCommit } from './commands/git-commit';
+import { gitDiff } from './commands/git-diff';
 import { gitInit } from './commands/git-init';
 import { gitLog } from './commands/git-log';
+import { gitRestore } from './commands/git-restore';
 import { gitStatus } from './commands/git-status';
 import { gitCheckout, gitSwitch } from './commands/git-switch';
 import { cat, clear, echo, ls, pwd, rm, touch } from './commands/shell';
@@ -18,7 +20,9 @@ const GIT_COMMANDS: Record<string, GitHandler> = {
   branch: gitBranch,
   checkout: gitCheckout,
   commit: gitCommit,
+  diff: gitDiff,
   log: gitLog,
+  restore: gitRestore,
   status: gitStatus,
   switch: gitSwitch,
 };
@@ -30,7 +34,6 @@ const PLANNED_GIT_COMMANDS = new Set([
   'cherry-pick',
   'clone',
   'config',
-  'diff',
   'fetch',
   'merge',
   'mv',
@@ -40,7 +43,6 @@ const PLANNED_GIT_COMMANDS = new Set([
   'reflog',
   'remote',
   'reset',
-  'restore',
   'revert',
   'rm',
   'show',

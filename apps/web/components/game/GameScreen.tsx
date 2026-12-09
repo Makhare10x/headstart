@@ -38,17 +38,20 @@ const SANDBOX_FILES = { 'recipe.txt': 'Khachapuri\n- cheese\n- dough\n' };
 const CHIPS = [
   'git init',
   'git status',
+  'git diff',
   'git add .',
   'git commit -m ""',
+  'git log --oneline',
+  'git restore ',
   'git branch ',
   'git switch ',
-  'git log --oneline',
   'ls',
 ];
 
 /** The sandbox adds file commands, so there is always something new to commit. */
 const SANDBOX_CHIPS = [
   'git status',
+  'git diff',
   'git add .',
   'git commit -m ""',
   'echo "Hello" > notes.txt',
