@@ -11,12 +11,18 @@ export default function Home() {
         Learn Git by playing. Type real commands, watch your repository move, and level up from your
         first commit to rescuing a broken project.
       </p>
-      <div>
+      <div className="flex flex-wrap gap-6">
         <Link
-          href="/play"
+          href="/levels"
           className="inline-block rounded-sm bg-brand-red px-10 py-4 font-ui text-lg font-semibold tracking-tight uppercase shadow-hard transition-transform hover:-translate-y-0.5"
         >
-          Try the terminal
+          Start playing
+        </Link>
+        <Link
+          href="/play"
+          className="inline-block rounded-sm bg-bg-200 px-10 py-4 font-ui text-lg font-semibold tracking-tight uppercase transition-shadow hover:shadow-hard-sm"
+        >
+          Sandbox
         </Link>
       </div>
     </main>

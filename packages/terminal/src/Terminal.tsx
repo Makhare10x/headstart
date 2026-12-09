@@ -1,0 +1,153 @@
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { createHistory, historyDown, historyUp, pushHistory } from './history';
+
+export type TerminalLineKind = 'out' | 'err' | 'tip';
+
+export interface TerminalEntry {
+  id: number;
+  command: string;
+  output: { kind: TerminalLineKind; text: string }[];
+}
+
+export interface TerminalProps {
+  entries: TerminalEntry[];
+  /** Called with the typed line when the learner presses Enter. */
+  onSubmit: (line: string) => void;
+  /** Tab completion: returns the completed line. */
+  complete?: (line: string) => string;
+  /** Tappable suggestions above the input; essential on phones. */
+  chips?: string[];
+  /** Shown while the terminal is empty. */
+  placeholder?: ReactNode;
+  prompt?: string;
+  className?: string;
+}
+
+const KIND_CLASS: Record<TerminalLineKind, string> = {
+  out: 'hs-term-out',
+  err: 'hs-term-err',
+  tip: 'hs-term-tip',
+};
+
+/**
+ * A light terminal: a scrolling log and one native input. Using a real <input> keeps phone
+ * keyboards, screen readers and paste working, which a canvas terminal would not.
+ * Styling comes from the `hs-term-*` classes, so the app decides the look.
+ */
+export function Terminal({
+  entries,
+  onSubmit,
+  complete,
+  chips = [],
+  placeholder,
+  prompt = '$',
+  className = '',
+}: TerminalProps) {
+  const [line, setLine] = useState('');
+  const [history, setHistory] = useState(createHistory);
+  const inputRef = useRef<HTMLInputElement>(null);
+  const endRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    endRef.current?.scrollIntoView?.({ block: 'end' });
+  }, [entries]);
+
+  function submit() {
+    setHistory((h) => pushHistory(h, line));
+    onSubmit(line);
+    setLine('');
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
+    if (event.key === 'Enter') {
+      event.preventDefault();
+      submit();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      const [h, text] = historyUp(history, line);
+      setHistory(h);
+      setLine(text);
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      const [h, text] = historyDown(history, line);
+      setHistory(h);
+      setLine(text);
+    } else if (event.key === 'Tab' && complete) {
+      event.preventDefault();
+      setLine(complete(line));
+    }
+  }
+
+  function pickChip(chip: string) {
+    setLine(chip);
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus();
+    // Put the caret inside empty quotes, ready for a commit message.
+    const caret = chip.endsWith('""') ? chip.length - 1 : chip.length;
+    requestAnimationFrame(() => input.setSelectionRange(caret, caret));
+  }
+
+  return (
+    <section aria-label="Terminal" className={`hs-term ${className}`}>
+      <div
+        className="hs-term-log"
+        role="log"
+        aria-live="polite"
+        onClick={() => inputRef.current?.focus()}
+      >
+        {entries.length === 0 && placeholder && (
+          <div className="hs-term-placeholder">{placeholder}</div>
+        )}
+        {entries.map((entry) => (
+          <div key={entry.id} className="hs-term-entry">
+            <p className="hs-term-command">
+              <span className="hs-term-prompt" aria-hidden>
+                {prompt}
+              </span>{' '}
+              {entry.command}
+            </p>
+            {entry.output.map((out, i) => (
+              <p key={i} className={KIND_CLASS[out.kind]}>
+                {out.kind === 'tip' ? `→ ${out.text}` : out.text.replaceAll('\t', '        ')}
+              </p>
+            ))}
+          </div>
+        ))}
+        <div ref={endRef} />
+      </div>
+      {chips.length > 0 && (
+        <div className="hs-term-chips" aria-label="Command suggestions">
+          {chips.map((chip) => (
+            <button
+              key={chip}
+              type="button"
+              className="hs-term-chip"
+              onClick={() => pickChip(chip)}
+            >
+              {chip}
+            </button>
+          ))}
+        </div>
+      )}
+      <label className="hs-term-input-row">
+        <span className="hs-term-prompt" aria-hidden>
+          {prompt}
+        </span>
+        <input
+          ref={inputRef}
+          aria-label="Type a command"
+          value={line}
+          onChange={(e) => setLine(e.target.value)}
+          onKeyDown={onKeyDown}
+          autoCapitalize="off"
+          autoComplete="off"
+          autoCorrect="off"
+          spellCheck={false}
+          enterKeyHint="send"
+          className="hs-term-input"
+        />
+      </label>
+    </section>
+  );
+}
