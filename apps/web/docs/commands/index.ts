@@ -1,0 +1,36 @@
+import type { CommandDoc } from '../types';
+import {
+  git,
+  gitAdd,
+  gitCommit,
+  gitDiff,
+  gitInit,
+  gitLog,
+  gitRestore,
+  gitStatus,
+} from './git-basics';
+import { gitBranch, gitCheckout, gitSwitch } from './git-branching';
+import { cat, clear, echo, help, ls, pwd, rm, touch } from './shell';
+
+/** Every command the HEADstart terminal understands, Git first, in learning order. */
+export const commandDocs: CommandDoc[] = [
+  git,
+  gitInit,
+  gitStatus,
+  gitAdd,
+  gitCommit,
+  gitLog,
+  gitDiff,
+  gitRestore,
+  gitBranch,
+  gitSwitch,
+  gitCheckout,
+  ls,
+  cat,
+  echo,
+  touch,
+  rm,
+  pwd,
+  clear,
+  help,
+];

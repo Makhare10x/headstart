@@ -31,6 +31,12 @@ export default async function LevelsPage({ params }: PageProps<'/[lang]/levels'>
       <header className="flex flex-wrap items-center justify-between gap-3">
         <Logo href={`/${lang}`} />
         <div className="flex items-center gap-2">
+          <Link href={`/${lang}/docs`} className="hs-btn px-4 py-2 text-xs">
+            {dict.nav.docs}
+          </Link>
+          <Link href={`/${lang}/commands`} className="hs-btn px-4 py-2 text-xs">
+            {dict.nav.commands}
+          </Link>
           <Link href={`/${lang}/play`} className="hs-btn px-4 py-2 text-xs">
             {dict.nav.sandbox}
           </Link>
