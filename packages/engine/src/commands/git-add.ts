@@ -38,9 +38,10 @@ export function gitAdd(run: Run, repo: GitRepo, args: string[]): ExecResult {
   if (specs.length === 0 && !all) {
     run.out('Nothing specified, nothing added.');
     run.out("hint: Maybe you wanted to say 'git add .'?");
-    run.tip(
-      'Name the file to stage, like git add notes.txt, or use git add . to stage everything.',
-    );
+    run.tip({
+      en: 'Name the file to stage, like git add notes.txt, or use git add . to stage everything.',
+      ka: 'მიუთითე ფაილი, რომლის მომზადებაც გინდა, მაგალითად: git add notes.txt. ყველაფრის მოსამზადებლად გამოიყენე git add .',
+    });
     return run.done();
   }
 
@@ -65,9 +66,10 @@ export function gitAdd(run: Run, repo: GitRepo, args: string[]): ExecResult {
     const matches = known.filter((path) => matchesPathspec(path, spec));
     if (matches.length === 0) {
       run.err(`fatal: pathspec '${specs[i] ?? spec}' did not match any files`);
-      run.tip(
-        'Check the file name with ls. Git can only stage files that exist or that it already tracks.',
-      );
+      run.tip({
+        en: 'Check the file name with ls. Git can only stage files that exist or that it already tracks.',
+        ka: 'შეამოწმე ფაილის სახელი ls-ით. Git-ს მხოლოდ იმ ფაილების მომზადება შეუძლია, რომლებიც არსებობს ან რომლებსაც უკვე აკვირდება.',
+      });
       return run.fail(128);
     }
     for (const path of matches) selected.add(path);

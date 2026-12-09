@@ -1,6 +1,6 @@
 import { createRepoState, execute, type RepoState } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
-import { checkGoals, type Level, levelSchema, levels } from '../src/index';
+import { checkGoals, type Level, levelSchema, levels, localizeLevel } from '../src/index';
 
 function startState(level: Level): RepoState {
   let state = createRepoState({ files: level.start.files });
@@ -26,6 +26,16 @@ describe('level files', () => {
   describe.each(levels.map((l) => [l.id, l] as const))('level %s', (_id, level) => {
     it('is not already solved at the start', () => {
       expect(checkGoals(startState(level), level.goals).every(Boolean)).toBe(false);
+    });
+
+    it('has a complete Georgian translation', () => {
+      const ka = level.translations.ka;
+      expect(ka, 'missing translations.ka').toBeDefined();
+      expect(ka!.goals).toHaveLength(level.goals.length);
+      const localized = localizeLevel(level, 'ka');
+      expect(localized.title).toBe(ka!.title);
+      expect(localized.goals.map((g) => g.label)).toEqual(ka!.goals);
+      expect(localizeLevel(level, 'fr')).toBe(level);
     });
 
     it('is solved by its solution within par', () => {

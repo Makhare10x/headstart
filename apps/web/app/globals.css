@@ -1,59 +1,77 @@
 @import "tailwindcss";
 
 /*
- * 10x design system tokens (from the "10x" design system: black ground, white text,
- * brand-red for actions, near-square shapes, hard white offset shadows).
+ * HEADstart theme: a bright, playful take on the 10x design system.
+ * Warm paper ground, ink text and outlines, brand red (#ce2a4c) for actions, hard ink offset
+ * shadows, and the 10x accent colours for branches and file states. The terminal stays dark.
  * The real 10x Georgian fonts are licensed to the college and are not in this public repo;
  * Space Grotesk and Tektur, the open-source families they are based on, stand in for them.
+ * Noto Sans Georgian (SIL OFL) draws Georgian text, including Mtavruli for uppercase.
  */
 @theme {
-  --color-bg-000: #000000;
-  --color-bg-100: #232323;
-  --color-bg-200: #242424;
-  --color-bg-300: #2e2e2e;
-  --color-text-primary: #ffffff;
-  --color-text-secondary: #999999;
-  --color-text-soft: #cccccc;
-  --color-brand-red: #ce2a4c;
-  --color-brand-pink: #fc2456;
-  --color-brand-hot: #ff2257;
-  --color-magenta: #ed1e78;
+  --color-paper: #fff7ec;
+  --color-card: #ffffff;
+  --color-sunken: #f6eee2;
+  --color-ink: #1b1a1f;
+  --color-ink-soft: #4b4744;
+  --color-muted: #8a837a;
+  --color-line-soft: #e8dccb;
+
+  --color-brand: #ce2a4c;
+  --color-brand-dark: #a81f3c;
+  --color-brand-soft: #fde4ea;
+
+  --color-sky: #3d8ef0;
+  --color-sky-soft: #e1eefe;
+  --color-teal: #1f9d7c;
+  --color-teal-soft: #dcf4ec;
   --color-yellow: #fcd451;
-  --color-amber: #fcb750;
-  --color-orange: #fc8450;
-  --color-lemon: #f7fc51;
-  --color-neon-green: #33ff63;
-  --color-teal: #44b295;
-  --color-sky: #509ffc;
-  --color-periwinkle: #8193f8;
+  --color-yellow-soft: #fff4cc;
+  --color-orange: #ee7a2f;
+  --color-orange-soft: #fee9da;
   --color-violet: #7250fc;
+  --color-violet-soft: #ebe5ff;
+  --color-pink: #ed1e78;
+  --color-green: #1fa35a;
+  --color-green-soft: #dcf5e6;
 
-  /* Git file states, mapped onto the 10x accent palette. */
-  --color-state-untracked: #999999;
-  --color-state-modified: #fc8450;
-  --color-state-staged: #33ff63;
-  --color-state-committed: #509ffc;
+  /* The dark terminal card. */
+  --color-term: #1d1b22;
+  --color-term-raised: #2b2833;
+  --color-term-text: #f5f1ea;
+  --color-term-muted: #9a94a3;
+  --color-term-prompt: #5ee08a;
+  --color-term-err: #ff6b81;
+  --color-term-tip: #fcd451;
 
-  --font-body: "Space Grotesk", system-ui, sans-serif;
-  --font-ui: "Tektur", "Space Grotesk", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-body: "Space Grotesk", "Noto Sans Georgian", system-ui, sans-serif;
+  --font-ui: "Tektur", "Space Grotesk", "Noto Sans Georgian", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Noto Sans Georgian", ui-monospace, monospace;
 
-  --radius-sm: 2px;
-  --radius-md: 4px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
 
-  --shadow-hard: -6px 6px 0 0 #ffffff;
-  --shadow-hard-sm: 4px -4px 0 0 #ffffff;
-  --shadow-hard-accent: 4px -4px 0 0 #ce2a4c;
+  --shadow-pop: 4px 4px 0 0 #1b1a1f;
+  --shadow-pop-sm: 2px 2px 0 0 #1b1a1f;
+  --shadow-pop-lg: 6px 6px 0 0 #1b1a1f;
+  --shadow-pop-brand: 4px 4px 0 0 #ce2a4c;
 }
 
 html {
-  background: var(--color-bg-000);
-  color: var(--color-text-primary);
+  background: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-body);
 }
 
+body {
+  background-color: var(--color-paper);
+  background-image: radial-gradient(circle at 1px 1px, #e9dcc8 1px, transparent 0);
+  background-size: 22px 22px;
+}
+
 :focus-visible {
-  outline: 2px solid var(--color-text-primary);
+  outline: 3px solid var(--color-sky);
   outline-offset: 2px;
 }
 
@@ -68,13 +86,66 @@ html {
   }
 }
 
-/* Terminal (classes come from @headstart/terminal). It stays a real dark terminal. */
 @layer components {
+  /* A chunky button with a hard shadow that presses in on click. */
+  .hs-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-md);
+    background: var(--color-card);
+    color: var(--color-ink);
+    font-family: var(--font-ui);
+    font-weight: 600;
+    text-transform: uppercase;
+    box-shadow: var(--shadow-pop-sm);
+    transition:
+      transform 0.12s ease,
+      box-shadow 0.12s ease,
+      background-color 0.12s ease;
+  }
+  .hs-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+  .hs-btn:hover:not(:disabled) {
+    transform: translate(-1px, -1px);
+    box-shadow: 3px 3px 0 0 var(--color-ink);
+  }
+  .hs-btn:active:not(:disabled) {
+    transform: translate(2px, 2px);
+    box-shadow: 0 0 0 0 var(--color-ink);
+  }
+  .hs-btn-primary {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  .hs-btn-primary:hover:not(:disabled) {
+    background: var(--color-brand-dark);
+  }
+
+  .hs-card {
+    border: 2px solid var(--color-ink);
+    border-radius: var(--radius-lg);
+    background: var(--color-card);
+    box-shadow: var(--shadow-pop);
+  }
+
+  .hs-dots {
+    background-color: var(--color-card);
+    background-image: radial-gradient(circle at 1px 1px, #ece3d6 1.2px, transparent 0);
+    background-size: 20px 20px;
+  }
+
+  /* Terminal (classes come from @headstart/terminal). It stays a real dark terminal. */
   .hs-term {
     display: flex;
     flex-direction: column;
     min-height: 0;
-    background: var(--color-bg-100);
+    background: var(--color-term);
+    color: var(--color-term-text);
     font-family: var(--font-mono);
     font-size: 0.875rem;
     line-height: 1.6;
@@ -86,10 +157,11 @@ html {
     padding: 0.75rem 1rem;
   }
   .hs-term-placeholder {
-    color: var(--color-text-secondary);
+    color: var(--color-term-muted);
   }
   .hs-term-entry {
     margin-bottom: 0.5rem;
+    animation: hs-term-in 0.25s ease-out;
   }
   .hs-term-out,
   .hs-term-err,
@@ -98,46 +170,103 @@ html {
     overflow-wrap: anywhere;
   }
   .hs-term-err {
-    color: var(--color-brand-hot);
+    color: var(--color-term-err);
   }
   .hs-term-tip {
-    color: var(--color-yellow);
+    color: var(--color-term-tip);
     font-family: var(--font-body);
   }
+  /* Git's colours, tuned for the dark terminal. */
+  .hs-term-green {
+    color: #5ee08a;
+  }
+  .hs-term-red {
+    color: #ff6b81;
+  }
+  .hs-term-yellow {
+    color: #fcd451;
+  }
+  .hs-term-cyan {
+    color: #67d8ef;
+  }
+  .hs-term-bold {
+    font-weight: 700;
+  }
   .hs-term-prompt {
-    color: var(--color-neon-green);
+    color: var(--color-term-prompt);
   }
   .hs-term-chips {
     display: flex;
     gap: 0.5rem;
     overflow-x: auto;
     padding: 0.5rem 1rem;
-    border-top: 1px solid var(--color-bg-300);
+    border-top: 1px solid var(--color-term-raised);
   }
   .hs-term-chip {
     flex-shrink: 0;
-    border-radius: var(--radius-sm);
-    background: var(--color-bg-000);
+    border-radius: 999px;
+    background: var(--color-term-raised);
+    color: var(--color-term-text);
     padding: 0.25rem 0.75rem;
     font-size: 0.75rem;
-    transition: box-shadow 0.1s;
+    transition:
+      background-color 0.15s,
+      transform 0.15s;
   }
   .hs-term-chip:hover {
-    box-shadow: var(--shadow-hard-sm);
+    background: var(--color-brand);
+    transform: translateY(-1px);
   }
   .hs-term-input-row {
     display: flex;
     align-items: center;
     gap: 0.5rem;
     padding: 0.75rem 1rem;
-    border-top: 1px solid var(--color-bg-300);
+    border-top: 1px solid var(--color-term-raised);
   }
   .hs-term-input {
     flex: 1;
     min-width: 0;
     background: transparent;
+    color: var(--color-term-text);
     outline: none;
+    caret-color: var(--color-term-prompt);
     /* 16px stops iPhones from zooming into the input. */
     font-size: 1rem;
+  }
+}
+
+@keyframes hs-term-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Home page graph: the feature branch draws itself, then its commits pop in. */
+.hs-hero-branch {
+  stroke-dasharray: 240;
+  stroke-dashoffset: 240;
+  animation: hs-draw 0.9s 0.3s ease-out forwards;
+}
+.hs-hero-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: scale(0);
+  animation: hs-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@keyframes hs-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes hs-pop {
+  to {
+    transform: scale(1);
   }
 }

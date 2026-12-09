@@ -16,6 +16,25 @@ describe('<Terminal />', () => {
     expect(input().value).toBe('');
   });
 
+  it('paints coloured spans with hs-term classes', () => {
+    const entries: TerminalEntry[] = [
+      {
+        id: 0,
+        command: 'git status',
+        output: [
+          {
+            kind: 'out',
+            text: '\tmodified:   a.txt',
+            spans: [{ text: '\t' }, { text: 'modified:   a.txt', color: 'red' }],
+          },
+        ],
+      },
+    ];
+    render(<Terminal entries={entries} onSubmit={() => {}} />);
+    const span = screen.getByText('modified: a.txt', { normalizer: (t) => t.replace(/\s+/g, ' ') });
+    expect(span.className).toBe('hs-term-red');
+  });
+
   it('recalls earlier commands with the up arrow', () => {
     render(<Terminal entries={[]} onSubmit={() => {}} />);
     for (const cmd of ['git init', 'git status']) {

@@ -48,3 +48,21 @@ describe('execute', () => {
     expect(Object.keys(r.state.git!.commits)).toHaveLength(2);
   });
 });
+
+describe('Georgian tips', () => {
+  it('writes HEADstart tips in Georgian but keeps Git output English', () => {
+    const r = execute(createRepoState(), 'git status', { locale: 'ka' });
+    expect(r.output[0]).toEqual({
+      kind: 'err',
+      text: 'fatal: not a git repository (or any of the parent directories): .git',
+    });
+    expect(r.output[1]!.kind).toBe('tip');
+    expect(r.output[1]!.text).toMatch(/[ა-ჿ]/);
+    expect(execute(createRepoState(), 'git status').output[1]!.text).toMatch(/git init first/);
+  });
+
+  it('translates help', () => {
+    const r = execute(createRepoState(), 'help', { locale: 'ka' });
+    expect(r.output[0]!.text).toBe('HEADstart-ის ტერმინალი');
+  });
+});

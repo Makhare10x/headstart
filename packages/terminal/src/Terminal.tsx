@@ -3,10 +3,44 @@ import { createHistory, historyDown, historyUp, pushHistory } from './history';
 
 export type TerminalLineKind = 'out' | 'err' | 'tip';
 
+export type TerminalColor = 'green' | 'red' | 'yellow' | 'cyan';
+
+/** A coloured piece of a line. */
+export interface TerminalSpan {
+  text: string;
+  color?: TerminalColor;
+  bold?: boolean;
+}
+
 export interface TerminalEntry {
   id: number;
   command: string;
-  output: { kind: TerminalLineKind; text: string }[];
+  output: { kind: TerminalLineKind; text: string; spans?: TerminalSpan[] }[];
+}
+
+const expandTabs = (text: string) => text.replaceAll('\t', '        ');
+
+/** Renders coloured spans with `hs-term-<color>` classes, so the app picks the exact shades. */
+function Spans({ spans }: { spans: TerminalSpan[] }) {
+  return (
+    <>
+      {spans.map((span, i) => {
+        const classes = [
+          span.color ? `hs-term-${span.color}` : '',
+          span.bold ? 'hs-term-bold' : '',
+        ].join(' ');
+        const text = expandTabs(span.text);
+        return classes.trim() ? (
+          // biome-ignore lint/suspicious/noArrayIndexKey: spans never move or change
+          <span key={i} className={classes.trim()}>
+            {text}
+          </span>
+        ) : (
+          text
+        );
+      })}
+    </>
+  );
 }
 
 export interface TerminalProps {
@@ -21,6 +55,8 @@ export interface TerminalProps {
   placeholder?: ReactNode;
   prompt?: string;
   className?: string;
+  /** Accessible names, for other languages. */
+  labels?: { terminal?: string; input?: string };
 }
 
 const KIND_CLASS: Record<TerminalLineKind, string> = {
@@ -42,6 +78,7 @@ export function Terminal({
   placeholder,
   prompt = '$',
   className = '',
+  labels = {},
 }: TerminalProps) {
   const [line, setLine] = useState('');
   const [history, setHistory] = useState(createHistory);
@@ -90,7 +127,7 @@ export function Terminal({
   }
 
   return (
-    <section aria-label="Terminal" className={`hs-term ${className}`}>
+    <section aria-label={labels.terminal ?? 'Terminal'} className={`hs-term ${className}`}>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: clicking the log is a mouse shortcut; the input itself is keyboard reachable */}
       <div
         className="hs-term-log"
@@ -112,7 +149,13 @@ export function Terminal({
             {entry.output.map((out, i) => (
               // biome-ignore lint/suspicious/noArrayIndexKey: output lines never move or change
               <p key={i} className={KIND_CLASS[out.kind]}>
-                {out.kind === 'tip' ? `→ ${out.text}` : out.text.replaceAll('\t', '        ')}
+                {out.kind === 'tip' ? (
+                  `→ ${out.text}`
+                ) : out.spans ? (
+                  <Spans spans={out.spans} />
+                ) : (
+                  expandTabs(out.text)
+                )}
               </p>
             ))}
           </div>
@@ -139,7 +182,7 @@ export function Terminal({
         </span>
         <input
           ref={inputRef}
-          aria-label="Type a command"
+          aria-label={labels.input ?? 'Type a command'}
           value={line}
           onChange={(e) => setLine(e.target.value)}
           onKeyDown={onKeyDown}

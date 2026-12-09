@@ -13,6 +13,8 @@ export function completions(state: RepoState, line: string): string[] {
   let candidates: string[];
   if (before.length === 0) candidates = ['git', ...SUPPORTED_SHELL_COMMANDS];
   else if (before.length === 1 && before[0] === 'git') candidates = SUPPORTED_GIT_COMMANDS;
+  else if (before[0] === 'git' && ['switch', 'checkout', 'branch'].includes(before[1] ?? ''))
+    candidates = Object.keys(state.git?.branches ?? {}).sort();
   else candidates = Object.keys(state.worktree).sort();
 
   return candidates.filter((c) => c.startsWith(current) && c !== current);

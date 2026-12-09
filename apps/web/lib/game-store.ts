@@ -3,6 +3,7 @@ import {
   type EngineEvent,
   execute,
   type FileMap,
+  type Locale,
   type RepoState,
 } from '@headstart/engine';
 import type { TerminalEntry } from '@headstart/terminal';
@@ -30,7 +31,7 @@ function startState(files: FileMap = {}, setup: string[] = []): RepoState {
   return state;
 }
 
-export const createGameStore = (files?: FileMap, setup?: string[]) =>
+export const createGameStore = (files?: FileMap, setup?: string[], locale: Locale = 'en') =>
   create<GameState>()((set, get) => ({
     repo: startState(files, setup),
     entries: [],
@@ -41,7 +42,7 @@ export const createGameStore = (files?: FileMap, setup?: string[]) =>
     run: (line) => {
       const { repo, entries, past, nextId, commandCount } = get();
       if (line.trim() === '') return;
-      const result = execute(repo, line);
+      const result = execute(repo, line, { locale });
       const cleared = result.events.some((e) => e.type === 'terminal-cleared');
       const changed =
         result.state !== repo && JSON.stringify(result.state) !== JSON.stringify(repo);
@@ -68,7 +69,13 @@ export const createGameStore = (files?: FileMap, setup?: string[]) =>
           {
             id: nextId,
             command: '(undo)',
-            output: [{ kind: 'tip', text: 'Stepped back one command.' }],
+            output: [
+              {
+                kind: 'tip',
+                text:
+                  locale === 'ka' ? 'ერთი ბრძანებით უკან დაბრუნდი.' : 'Stepped back one command.',
+              },
+            ],
           },
         ],
       });

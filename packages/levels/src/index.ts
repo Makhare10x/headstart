@@ -4,6 +4,7 @@ import level13 from '../levels/1.3-first-commit.json';
 import { type Level, levelSchema } from './schema';
 
 export * from './check';
+export * from './localize';
 export * from './schema';
 
 /** Every level, validated when this module loads. */

@@ -8,14 +8,37 @@
     "outro": "A repository! Git now has a hidden .git folder where it will keep every version you save."
   },
   "start": {
-    "files": { "recipe.txt": "Khachapuri\n- cheese\n- dough\n" }
+    "files": {
+      "recipe.txt": "Khachapuri\n- cheese\n- dough\n"
+    }
   },
-  "goals": [{ "type": "repo-initialized", "label": "The folder is a Git repository" }],
+  "goals": [
+    {
+      "type": "repo-initialized",
+      "label": "The folder is a Git repository"
+    }
+  ],
   "hints": [
     "Git needs to be told that this folder is a project to watch. Which command starts that?",
     "The command that creates a new repository is git init.",
     "Type: git init"
   ],
   "par": 1,
-  "solution": ["git init"]
+  "solution": ["git init"],
+  "translations": {
+    "ka": {
+      "title": "გამარჯობა, რეპო",
+      "goal": "აქციე ეს საქაღალდე Git-ის რეპოზიტორად.",
+      "story": {
+        "intro": "გამარჯობა, მე ჰედი ვარ! ამ საქაღალდეში რეცეპტია, მაგრამ მის ისტორიას ჯერ არავინ ინახავს. ვთხოვოთ Git-ს, რომ თვალყური ადევნოს.",
+        "outro": "რეპოზიტორი მზადაა! Git-ს ახლა აქვს დამალული .git საქაღალდე, სადაც ის ყველა შენახულ ვერსიას მოათავსებს."
+      },
+      "goals": ["საქაღალდე Git-ის რეპოზიტორია"],
+      "hints": [
+        "Git-ს უნდა უთხრა, რომ ეს საქაღალდე პროექტია და თვალყური უნდა ადევნოს. რომელი ბრძანება იწყებს ამას?",
+        "ახალ რეპოზიტორს ქმნის ბრძანება git init.",
+        "აკრიფე: git init"
+      ]
+    }
+  }
 }
