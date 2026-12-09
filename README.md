@@ -4,29 +4,32 @@
 Git commands into a terminal, watch your repository change, and level up from your first commit to
 rescuing a broken project. It is made for the students of 10x college and is free and open source.
 
-> Status: early development. The Git engine core works and is tested; the 3D visualizer and the
-> levels come next.
+> Status: early development. The Git engine, terminal, 3D view and the first levels work; more
+> commands and levels come next.
 
 ## Try it locally
 
-You need Node.js 22 or newer and pnpm 10 (`corepack enable` sets pnpm up).
+You need [Bun](https://bun.sh) 1.3 or newer and Node.js 22 or newer (Next.js runs on Node).
 
 ```bash
-pnpm install
-pnpm dev          # http://localhost:3000, then open /play
-pnpm test         # all unit tests
+bun install
+bun run dev        # http://localhost:3000
+bun run test       # all unit tests
+bun run check      # Biome: lint and formatting
+bun run check:fix  # Biome: fix what it can
 ```
 
 ## How it is built
 
 | Folder              | What it is                                                                                                   |
 | ------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `apps/web`          | The Next.js 16 app (React 19, Tailwind CSS 4, 10x design tokens)                                             |
+| `apps/web`          | The Next.js 16 app (React 19, Tailwind CSS 4, 10x design tokens, 3D view with React Three Fiber)             |
 | `packages/engine`   | A simulated Git engine in plain TypeScript. Every command returns the new state, output and animation events |
-| `packages/terminal` | Terminal logic: command history and Tab completion (the React terminal component comes next)                 |
+| `packages/terminal` | The `<Terminal>` React component, command history and Tab completion                                         |
 | `packages/levels`   | Level files in JSON, the Zod schema that checks them, and the goal checker                                   |
 
-The engine and terminal do not depend on Next.js or React, so they are easy to test and reuse.
+The engine does not depend on Next.js or React, and the terminal only on React, so they are easy to
+test and reuse. Bun manages the workspace and Biome lints and formats the code.
 
 ### The engine in one example
 

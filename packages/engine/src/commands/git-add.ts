@@ -1,4 +1,4 @@
-import { PROJECT_DIR, hashBlob, matchesPathspec, normalizePath, type Run } from '../core';
+import { hashBlob, matchesPathspec, normalizePath, PROJECT_DIR, type Run } from '../core';
 import type { ExecResult, GitRepo } from '../types';
 
 /** Stages the given paths; shared by `git add` and `git commit -a`. Returns the number of files staged. */
@@ -70,7 +70,7 @@ export function gitAdd(run: Run, repo: GitRepo, args: string[]): ExecResult {
       );
       return run.fail(128);
     }
-    matches.forEach((path) => selected.add(path));
+    for (const path of matches) selected.add(path);
   }
 
   stagePaths(run, repo, [...selected].sort());

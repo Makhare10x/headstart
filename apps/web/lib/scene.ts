@@ -1,11 +1,11 @@
 import {
+  DEFAULT_BRANCH,
   getStatus,
+  type Hash,
   headCommit,
+  type RepoState,
   reachableCommits,
   shortHash,
-  DEFAULT_BRANCH,
-  type Hash,
-  type RepoState,
 } from '@headstart/engine';
 
 export type Zone = 'working' | 'staging' | 'repository';

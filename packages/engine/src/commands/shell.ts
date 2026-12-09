@@ -1,4 +1,4 @@
-import { PROJECT_DIR, matchesPathspec, normalizePath, type Run } from '../core';
+import { matchesPathspec, normalizePath, PROJECT_DIR, type Run } from '../core';
 import type { Token } from '../tokenize';
 import type { ExecResult } from '../types';
 

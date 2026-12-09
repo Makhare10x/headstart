@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { sha1 } from '../src/sha1';
 import { hashBlob } from '../src/index';
+import { sha1 } from '../src/sha1';
 
 describe('sha1', () => {
   it('matches the standard test vectors', () => {

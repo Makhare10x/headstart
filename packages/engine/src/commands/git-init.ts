@@ -1,4 +1,4 @@
-import { DEFAULT_BRANCH, PROJECT_DIR, emptyRepo, type Run } from '../core';
+import { DEFAULT_BRANCH, emptyRepo, PROJECT_DIR, type Run } from '../core';
 import type { ExecResult } from '../types';
 
 export function gitInit(run: Run, args: string[]): ExecResult {

@@ -1,6 +1,6 @@
 import { createRepoState, execute, type RepoState } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
-import { checkGoals, levels, levelSchema, type Level } from '../src/index';
+import { checkGoals, type Level, levelSchema, levels } from '../src/index';
 
 function startState(level: Level): RepoState {
   let state = createRepoState({ files: level.start.files });

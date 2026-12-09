@@ -1,4 +1,4 @@
-import { diffTrees, headFiles, worktreeTree, type TreeChange } from './core';
+import { diffTrees, headFiles, type TreeChange, worktreeTree } from './core';
 import type { RepoState } from './types';
 
 export interface RepoStatus {

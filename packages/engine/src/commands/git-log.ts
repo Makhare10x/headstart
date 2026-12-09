@@ -1,4 +1,4 @@
-import { formatGitDate, headCommit, shortHash, type Run } from '../core';
+import { formatGitDate, headCommit, type Run, shortHash } from '../core';
 import type { Commit, ExecResult, GitRepo, Hash } from '../types';
 
 /** Commits reachable from `starts`, newest commit date first (Git's default log order). */

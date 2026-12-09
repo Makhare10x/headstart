@@ -1,4 +1,4 @@
-import { headCommit, shortHash, type Run, type TreeChange } from '../core';
+import { headCommit, type Run, shortHash, type TreeChange } from '../core';
 import { getStatus, type RepoStatus } from '../status';
 import type { ExecResult, GitRepo } from '../types';
 

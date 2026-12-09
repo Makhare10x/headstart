@@ -1,13 +1,12 @@
 version: 2
 updates:
-  - package-ecosystem: npm
+  - package-ecosystem: bun
     directory: /
     schedule:
       interval: weekly
     groups:
       next-and-react:
-        patterns:
-          ['next', 'react', 'react-dom', '@types/react', '@types/react-dom', 'eslint-config-next']
+        patterns: ["next", "react", "react-dom", "@types/react", "@types/react-dom"]
   - package-ecosystem: github-actions
     directory: /
     schedule:

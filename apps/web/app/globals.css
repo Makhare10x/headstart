@@ -1,4 +1,4 @@
-@import 'tailwindcss';
+@import "tailwindcss";
 
 /*
  * 10x design system tokens (from the "10x" design system: black ground, white text,
@@ -34,9 +34,9 @@
   --color-state-staged: #33ff63;
   --color-state-committed: #509ffc;
 
-  --font-body: 'Space Grotesk', system-ui, sans-serif;
-  --font-ui: 'Tektur', 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-body: "Space Grotesk", system-ui, sans-serif;
+  --font-ui: "Tektur", "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --radius-sm: 2px;
   --radius-md: 4px;
@@ -61,7 +61,9 @@ html {
   *,
   *::before,
   *::after {
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat every animation */
     animation-duration: 0.01ms !important;
+    /* biome-ignore lint/complexity/noImportantStyles: reduced motion must beat every transition */
     transition-duration: 0.01ms !important;
   }
 }

@@ -1,7 +1,7 @@
 import { createRepoState, execute, type RepoState } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
-import { buildScene, describeScene } from '../lib/scene';
 import { createGameStore } from '../lib/game-store';
+import { buildScene, describeScene } from '../lib/scene';
 
 function run(lines: string[], state: RepoState = createRepoState()): RepoState {
   for (const line of lines) state = execute(state, line).state;

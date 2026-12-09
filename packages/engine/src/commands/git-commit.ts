@@ -1,5 +1,5 @@
+import { buildCommit, diffTrees, formatGitDate, headCommit, type Run, shortHash } from '../core';
 import { countLineChanges } from '../diff';
-import { buildCommit, diffTrees, formatGitDate, headCommit, shortHash, type Run } from '../core';
 import { getStatus } from '../status';
 import type { ExecResult, GitRepo } from '../types';
 import { stagePaths } from './git-add';
@@ -15,7 +15,8 @@ interface CommitOptions {
 }
 
 type ParseResult =
-  { ok: true; options: CommitOptions } | { ok: false; error: string; tip?: string };
+  | { ok: true; options: CommitOptions }
+  | { ok: false; error: string; tip?: string };
 
 function parseCommitArgs(args: string[]): ParseResult {
   const options: CommitOptions = {

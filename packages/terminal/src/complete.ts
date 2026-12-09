@@ -1,7 +1,7 @@
 import {
+  type RepoState,
   SUPPORTED_GIT_COMMANDS,
   SUPPORTED_SHELL_COMMANDS,
-  type RepoState,
 } from '@headstart/engine';
 
 /** Possible endings for the word being typed, for Tab completion and the tappable command chips. */

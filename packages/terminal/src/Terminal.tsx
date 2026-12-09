@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
 import { createHistory, historyDown, historyUp, pushHistory } from './history';
 
 export type TerminalLineKind = 'out' | 'err' | 'tip';
@@ -48,6 +48,7 @@ export function Terminal({
   const inputRef = useRef<HTMLInputElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: scroll to the newest line whenever entries change
   useEffect(() => {
     endRef.current?.scrollIntoView?.({ block: 'end' });
   }, [entries]);
@@ -90,6 +91,7 @@ export function Terminal({
 
   return (
     <section aria-label="Terminal" className={`hs-term ${className}`}>
+      {/* biome-ignore lint/a11y/useKeyWithClickEvents: clicking the log is a mouse shortcut; the input itself is keyboard reachable */}
       <div
         className="hs-term-log"
         role="log"
@@ -108,6 +110,7 @@ export function Terminal({
               {entry.command}
             </p>
             {entry.output.map((out, i) => (
+              // biome-ignore lint/suspicious/noArrayIndexKey: output lines never move or change
               <p key={i} className={KIND_CLASS[out.kind]}>
                 {out.kind === 'tip' ? `→ ${out.text}` : out.text.replaceAll('\t', '        ')}
               </p>
@@ -117,7 +120,7 @@ export function Terminal({
         <div ref={endRef} />
       </div>
       {chips.length > 0 && (
-        <div className="hs-term-chips" aria-label="Command suggestions">
+        <div className="hs-term-chips">
           {chips.map((chip) => (
             <button
               key={chip}

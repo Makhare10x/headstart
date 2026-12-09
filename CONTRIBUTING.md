@@ -4,14 +4,15 @@ Thanks for helping! Students and teachers are especially welcome.
 
 ## Setup
 
+Install [Bun](https://bun.sh) and Node.js 22, then:
+
 ```bash
-corepack enable
-pnpm install
-pnpm test
+bun install
+bun run test
 ```
 
-Before opening a pull request, run `pnpm format`, `pnpm typecheck`, `pnpm lint` and `pnpm test`.
-CI runs the same checks.
+Before opening a pull request, run `bun run check:fix`, `bun run typecheck` and `bun run test`.
+CI runs the same checks. Biome handles both linting and formatting; its editor plugins format on save.
 
 ## Adding a level
 
@@ -19,7 +20,7 @@ CI runs the same checks.
 2. Fill in the goal, Hedi's story lines, the start files, the goals, three hints (a nudge, the
    concept, the exact command), the par and a `solution`.
 3. Import it in `packages/levels/src/index.ts`.
-4. Run `pnpm test`. The tests check the file against the schema and play your solution to prove the
+4. Run `bun run test`. The tests check the file against the schema and play your solution to prove the
    level can be solved.
 
 ## Engine rules

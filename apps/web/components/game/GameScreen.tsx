@@ -1,14 +1,13 @@
 'use client';
 
-import { complete } from '@headstart/terminal';
-import { Terminal } from '@headstart/terminal';
 import { checkGoals, type Level } from '@headstart/levels';
+import { complete, Terminal } from '@headstart/terminal';
 import Link from 'next/link';
 import { useMemo, useState, useSyncExternalStore } from 'react';
 import { useStore } from 'zustand';
+import { type ViewMode, Visualizer } from '@/components/visualizer/Visualizer';
 import { createGameStore } from '@/lib/game-store';
 import { buildScene } from '@/lib/scene';
-import { Visualizer, type ViewMode } from '@/components/visualizer/Visualizer';
 
 type Tab = 'goal' | 'graph' | 'terminal';
 
@@ -212,6 +211,7 @@ export function GameScreen({ level }: { level?: Level }) {
             {(['goal', 'graph', 'terminal'] as const).map((t) => (
               <button
                 key={t}
+                type="button"
                 role="tab"
                 aria-selected={tab === t}
                 onClick={() => setTab(t)}

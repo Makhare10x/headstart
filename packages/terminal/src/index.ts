@@ -1,5 +1,5 @@
-export * from './history';
 export * from './complete';
+export * from './history';
 export {
   Terminal,
   type TerminalEntry,

@@ -212,7 +212,7 @@ describe('git commit', () => {
     );
     expect(commit.parents).toEqual([]);
     expect(commit.files).toEqual(r.state.git!.index);
-    expect(r.state.git!.branches['main']).toBe(commit.hash);
+    expect(r.state.git!.branches.main).toBe(commit.hash);
     expect(r.events).toEqual([
       {
         type: 'commit-created',

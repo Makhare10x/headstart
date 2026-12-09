@@ -74,11 +74,12 @@ function useGlide(target: Vec3, from?: Vec3, speed = 8) {
   const invalidate = useThree((s) => s.invalidate);
   const started = useRef(false);
 
+  // biome-ignore lint/correctness/useExhaustiveDependencies: restart the glide only when the target position changes
   useEffect(() => {
     if (!started.current && ref.current && from) ref.current.position.set(...from);
     started.current = true;
     invalidate();
-  }, [target[0], target[1], target[2]]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [target[0], target[1], target[2]]);
 
   useFrame((_, delta) => {
     const g = ref.current;

@@ -1,4 +1,4 @@
-import { getStatus, headCommit, reachableCommits, type RepoState } from '@headstart/engine';
+import { getStatus, headCommit, type RepoState, reachableCommits } from '@headstart/engine';
 import type { Goal } from './schema';
 
 /** Whether the repository meets one goal. Checks the result, never the exact commands typed. */
