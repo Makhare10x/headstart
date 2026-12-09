@@ -31,6 +31,13 @@
     "git add moves one file into the staging area. Give it the file name.",
     "Type: git add recipe.txt"
   ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git add .",
+      "text": "git add . stages every file, so notes.txt went in too. Press Undo (or Reset), then add only recipe.txt by its name."
+    }
+  ],
   "par": 2,
   "solution": ["git status", "git add recipe.txt"],
   "translations": {
@@ -46,6 +53,9 @@
         "ჯერ სცადე git status. რომელ ფაილებს ხედავს Git?",
         "git add ერთ ფაილს მოსამზადებელ არეში გადაიტანს. მიუთითე ფაილის სახელი.",
         "აკრიფე: git add recipe.txt"
+      ],
+      "mistakes": [
+        "git add . ყველა ფაილს ამზადებს, ამიტომ notes.txt-იც შევიდა. დააჭირე „უკან“ (ან „თავიდან“) ღილაკს და მერე მხოლოდ recipe.txt დაამატე, სახელით."
       ]
     }
   }

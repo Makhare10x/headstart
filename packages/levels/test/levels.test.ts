@@ -1,6 +1,13 @@
 import { createRepoState, execute, type RepoState } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
-import { checkGoals, type Level, levelSchema, levels, localizeLevel } from '../src/index';
+import {
+  checkGoals,
+  findMistake,
+  type Level,
+  levelSchema,
+  levels,
+  localizeLevel,
+} from '../src/index';
 
 function startState(level: Level): RepoState {
   let state = createRepoState({ files: level.start.files });
@@ -36,6 +43,20 @@ describe('level files', () => {
       expect(localized.title).toBe(ka!.title);
       expect(localized.goals.map((g) => g.label)).toEqual(ka!.goals);
       expect(localizeLevel(level, 'fr')).toBe(level);
+      expect(ka!.mistakes).toHaveLength(level.mistakes.length);
+    });
+
+    it.runIf(level.mistakes.length > 0)('explains its mistakes when they happen', () => {
+      const start = startState(level);
+      const atStart = checkGoals(start, level.goals);
+      expect(findMistake(level.mistakes, atStart, atStart)).toBeUndefined();
+      for (const mistake of level.mistakes) {
+        expect(level.goals[mistake.goal], 'mistake points at a missing goal').toBeDefined();
+        const after = execute(start, mistake.example);
+        expect(after.exitCode, `"${mistake.example}" failed`).toBe(0);
+        const now = checkGoals(after.state, level.goals);
+        expect(findMistake(level.mistakes, atStart, now)).toBe(mistake);
+      }
     });
 
     it('is solved by its solution within par', () => {

@@ -5,7 +5,7 @@ import {
   type RepoState,
   reachableCommits,
 } from '@headstart/engine';
-import type { Goal } from './schema';
+import type { Goal, Mistake } from './schema';
 
 /** Whether the repository meets one goal. Checks the result, never the exact commands typed. */
 export function checkGoal(state: RepoState, goal: Goal): boolean {
@@ -74,4 +74,16 @@ export function checkGoal(state: RepoState, goal: Goal): boolean {
 
 export function checkGoals(state: RepoState, goals: Goal[]): boolean[] {
   return goals.map((goal) => checkGoal(state, goal));
+}
+
+/**
+ * The mistake to explain now: the first one whose goal held at the start but is broken now.
+ * `atStart` and `now` are `checkGoals` results for the starting and the current repository.
+ */
+export function findMistake(
+  mistakes: Mistake[],
+  atStart: boolean[],
+  now: boolean[],
+): Mistake | undefined {
+  return mistakes.find((m) => atStart[m.goal] === true && now[m.goal] === false);
 }
