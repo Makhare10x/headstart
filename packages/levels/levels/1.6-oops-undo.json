@@ -1,0 +1,67 @@
+{
+  "id": "1.6",
+  "world": 1,
+  "title": "Oops, undo",
+  "goal": "Take passwords.txt out of the staging area without deleting it, and throw away the ketchup in recipe.txt.",
+  "story": {
+    "intro": "Two mistakes: you staged a file full of passwords, and somebody added ketchup to the khachapuri recipe. Git can undo both.",
+    "outro": "Both fixed. git restore --staged unstages a file and keeps your work. git restore without --staged throws changes away for good, so use it with care."
+  },
+  "start": {
+    "files": {
+      "recipe.txt": "Khachapuri\n- cheese\n- dough\n"
+    },
+    "setup": [
+      "git init",
+      "git add recipe.txt",
+      "git commit -m \"Add khachapuri recipe\"",
+      "echo \"- ketchup\" >> recipe.txt",
+      "echo \"wifi: cheese123\" > passwords.txt",
+      "git add passwords.txt"
+    ]
+  },
+  "goals": [
+    {
+      "type": "file-not-staged",
+      "label": "passwords.txt is not staged",
+      "path": "passwords.txt"
+    },
+    {
+      "type": "file-exists",
+      "label": "passwords.txt is still in the folder",
+      "path": "passwords.txt"
+    },
+    {
+      "type": "file-unchanged",
+      "label": "recipe.txt matches the last commit",
+      "path": "recipe.txt"
+    }
+  ],
+  "hints": [
+    "Run git status. Its hints in brackets say how to undo each kind of change.",
+    "git restore --staged <file> takes a file out of the staging area. git restore <file> throws away changes in the working directory.",
+    "Type git restore --staged passwords.txt, then: git restore recipe.txt"
+  ],
+  "par": 3,
+  "solution": ["git status", "git restore --staged passwords.txt", "git restore recipe.txt"],
+  "translations": {
+    "ka": {
+      "title": "უი, გააუქმე",
+      "goal": "ამოიღე passwords.txt მოსამზადებელი არიდან ისე, რომ არ წაშალო, და recipe.txt-დან კეტჩუპი მოაშორე.",
+      "story": {
+        "intro": "ორი შეცდომა: პაროლებით სავსე ფაილი მოამზადე, ხაჭაპურის რეცეპტს კი ვიღაცამ კეტჩუპი დაამატა. Git-ს ორივეს გაუქმება შეუძლია.",
+        "outro": "ორივე გამოსწორდა. git restore --staged ფაილს მოსამზადებელი არიდან იღებს და შენს ნამუშევარს ინახავს. git restore --staged-ის გარეშე ცვლილებებს სამუდამოდ შლის, ამიტომ ფრთხილად გამოიყენე."
+      },
+      "goals": [
+        "passwords.txt მომზადებული არ არის",
+        "passwords.txt ისევ საქაღალდეშია",
+        "recipe.txt ბოლო კომიტს ემთხვევა"
+      ],
+      "hints": [
+        "გაუშვი git status. მისი მინიშნებები ფრჩხილებში გეუბნება, როგორ გააუქმო თითოეული ცვლილება.",
+        "git restore --staged <ფაილი> ფაილს მოსამზადებელი არიდან იღებს. git restore <ფაილი> სამუშაო საქაღალდეში ცვლილებებს აუქმებს.",
+        "აკრიფე git restore --staged passwords.txt, მერე კი: git restore recipe.txt"
+      ]
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+  "id": "2.5",
+  "world": 2,
+  "title": "Clean up",
+  "goal": "Delete old-idea and bad-experiment. Keep wip: it has work that isn't on main yet.",
+  "story": {
+    "intro": "Old branches pile up like dirty dishes. git branch -d deletes a branch safely: it refuses when you would lose work.",
+    "outro": "Clean! -d is the safe delete. -D deletes anyway, so use it only when you're sure the work isn't needed."
+  },
+  "start": {
+    "files": {
+      "kitchen.txt": "Kitchen\n"
+    },
+    "setup": [
+      "git init",
+      "git add kitchen.txt",
+      "git commit -m \"Set up the kitchen\"",
+      "git branch old-idea",
+      "echo \"- clean the oven\" >> kitchen.txt",
+      "git commit -am \"Clean the oven\"",
+      "git switch -c bad-experiment",
+      "echo \"- cook in the dishwasher\" >> kitchen.txt",
+      "git commit -am \"Cook in the dishwasher\"",
+      "git switch main",
+      "git switch -c wip",
+      "echo \"- spice rack\" >> kitchen.txt",
+      "git commit -am \"Plan a spice rack\"",
+      "git switch main"
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-absent",
+      "label": "old-idea is deleted",
+      "branch": "old-idea"
+    },
+    {
+      "type": "branch-absent",
+      "label": "bad-experiment is deleted",
+      "branch": "bad-experiment"
+    },
+    {
+      "type": "branch-exists",
+      "label": "wip is still there",
+      "branch": "wip"
+    }
+  ],
+  "hints": [
+    "git branch lists every branch. Try git branch -d on the ones to delete.",
+    "-d refuses to delete a branch whose commits aren't on main. If you really want it gone, use -D.",
+    "Type: git branch -d old-idea, then: git branch -D bad-experiment"
+  ],
+  "par": 3,
+  "solution": ["git branch", "git branch -d old-idea", "git branch -D bad-experiment"],
+  "translations": {
+    "ka": {
+      "title": "დალაგება",
+      "goal": "წაშალე old-idea და bad-experiment. wip დატოვე: მასში ისეთი ნამუშევარია, რომელიც main-ზე ჯერ არ არის.",
+      "story": {
+        "intro": "ძველი ბრანჩები ჭუჭყიანი ჭურჭელივით გროვდება. git branch -d ბრანჩს უსაფრთხოდ შლის: უარს ამბობს, თუ ნამუშევარი დაიკარგება.",
+        "outro": "სუფთაა! -d უსაფრთხო წაშლაა. -D მაინც შლის, ამიტომ მხოლოდ მაშინ გამოიყენე, როცა დარწმუნებული ხარ, რომ ნამუშევარი აღარ გჭირდება."
+      },
+      "goals": ["old-idea წაშლილია", "bad-experiment წაშლილია", "wip ისევ არსებობს"],
+      "hints": [
+        "git branch ყველა ბრანჩს ჩამოთვლის. წასაშლელებზე სცადე git branch -d.",
+        "-d არ შლის ბრანჩს, რომლის კომიტებიც main-ზე არ არის. თუ ნამდვილად გინდა მისი წაშლა, გამოიყენე -D.",
+        "აკრიფე: git branch -d old-idea, მერე კი: git branch -D bad-experiment"
+      ]
+    }
+  }
+}

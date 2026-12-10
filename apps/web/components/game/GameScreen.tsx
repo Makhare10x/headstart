@@ -1,20 +1,31 @@
 'use client';
 
-import { checkGoals, type Level } from '@headstart/levels';
+import { checkGoals, findMistake, type Level } from '@headstart/levels';
 import { complete, Terminal } from '@headstart/terminal';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Link from 'next/link';
-import { useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useStore } from 'zustand';
 import { FileTree } from '@/components/files/FileTree';
+import { ArrowIcon, StarRow } from '@/components/ui/Icons';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 import { Logo } from '@/components/ui/Logo';
 import { CommitGraph } from '@/components/visualizer/CommitGraph';
 import { format, plural } from '@/i18n/format';
 import { useI18n } from '@/i18n/I18nProvider';
 import { Rich } from '@/i18n/Rich';
-import { createGameStore } from '@/lib/game-store';
+import { createGameStore, startState } from '@/lib/game-store';
+import {
+  clearSession,
+  isUnlocked,
+  loadSession,
+  saveResult,
+  saveSession,
+  sessionKey,
+  starsFor,
+} from '@/lib/progress';
 import { buildScene, describeEvents, describeScene } from '@/lib/scene';
+import { useProgress } from '@/lib/use-progress';
 
 type Tab = 'goal' | 'files' | 'graph' | 'terminal';
 
@@ -38,17 +49,20 @@ const SANDBOX_FILES = { 'recipe.txt': 'Khachapuri\n- cheese\n- dough\n' };
 const CHIPS = [
   'git init',
   'git status',
+  'git diff',
   'git add .',
   'git commit -m ""',
+  'git log --oneline',
+  'git restore ',
   'git branch ',
   'git switch ',
-  'git log --oneline',
   'ls',
 ];
 
 /** The sandbox adds file commands, so there is always something new to commit. */
 const SANDBOX_CHIPS = [
   'git status',
+  'git diff',
   'git add .',
   'git commit -m ""',
   'echo "Hello" > notes.txt',
@@ -92,7 +106,28 @@ function Panel({
   );
 }
 
-export function GameScreen({ level }: { level?: Level }) {
+/** A concept page that explains what a level practises. */
+export interface DocLink {
+  slug: string;
+  title: string;
+}
+
+/** Where a level sits on the road: every level id in order, and its neighbours. */
+export interface LevelPath {
+  ids: string[];
+  prev?: { id: string; title: string };
+  next?: { id: string; title: string };
+}
+
+export function GameScreen({
+  level,
+  docs = [],
+  path,
+}: {
+  level?: Level;
+  docs?: DocLink[];
+  path?: LevelPath;
+}) {
   const { locale, dict } = useI18n();
   const [store] = useState(() =>
     level
@@ -116,6 +151,46 @@ export function GameScreen({ level }: { level?: Level }) {
   const caption = describeEvents(lastEvents, dict.events);
   const results = level ? checkGoals(repo, level.goals) : [];
   const solved = level !== undefined && results.every(Boolean);
+  // Hedi explains a common slip, like `git add .` staging a file that had to stay out.
+  const atStart = useMemo(
+    () => (level ? checkGoals(startState(level.start.files, level.start.setup), level.goals) : []),
+    [level],
+  );
+  const mistake = level && !solved ? findMistake(level.mistakes, atStart, results) : undefined;
+  const stars = level ? starsFor(commandCount, level.par, hintsShown) : 1;
+  const progress = useProgress();
+  const nextOpen = path?.next ? isUnlocked(progress, path.ids, path.next.id) : false;
+  const [celebrate, setCelebrate] = useState(false);
+
+  // Pick up where the learner left off, then keep saving as they play.
+  const key = sessionKey(level?.id ?? 'sandbox');
+  const [loaded, setLoaded] = useState(false);
+  const wasSolved = useRef(false);
+  useEffect(() => {
+    const saved = loadSession(key);
+    if (saved) {
+      store.getState().restore(saved);
+      setHintsShown(saved.hintsShown);
+      wasSolved.current = level ? checkGoals(saved.repo, level.goals).every(Boolean) : false;
+    }
+    setLoaded(true);
+  }, [key, store, level]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    if (entries.length === 0 && commandCount === 0 && hintsShown === 0) clearSession(key);
+    else saveSession(key, { repo, entries, commandCount, hintsShown });
+  }, [loaded, key, repo, entries, commandCount, hintsShown]);
+
+  // Solving a level saves its stars and opens the way to the next one.
+  useEffect(() => {
+    if (!loaded || !level) return;
+    if (solved && !wasSolved.current) {
+      saveResult(level.id, { stars, best: commandCount });
+      setCelebrate(true);
+    }
+    wasSolved.current = solved;
+  }, [loaded, level, solved, stars, commandCount]);
 
   // On phones, jump to the panel where the change shows, so the animation is seen.
   function submit(line: string) {
@@ -129,26 +204,46 @@ export function GameScreen({ level }: { level?: Level }) {
   const goalPanel = (
     <div className="flex flex-col gap-4">
       <div>
-        <p className="font-mono text-xs text-muted">
-          {level ? format(t.level, { id: level.id }) : t.freePlay}
-        </p>
+        {level && path ? (
+          <nav aria-label={t.levelNav} className="flex items-center gap-2">
+            <NeighbourLink
+              to={path.prev && `/${locale}/level/${path.prev.id}`}
+              label={path.prev && format(t.prevLevel, { id: path.prev.id, title: path.prev.title })}
+              dir="left"
+            />
+            <p className="font-mono text-xs text-muted">{format(t.level, { id: level.id })}</p>
+            <NeighbourLink
+              to={path.next && nextOpen ? `/${locale}/level/${path.next.id}` : undefined}
+              label={
+                path.next && format(t.nextLevelOf, { id: path.next.id, title: path.next.title })
+              }
+              dir="right"
+            />
+          </nav>
+        ) : (
+          <p className="font-mono text-xs text-muted">
+            {level ? format(t.level, { id: level.id }) : t.freePlay}
+          </p>
+        )}
         <h1 className="font-ui text-xl font-semibold uppercase">
           {level ? level.title : t.sandboxTitle}
         </h1>
       </div>
       {level ? (
         <>
-          <div className="relative rounded-md border-2 border-ink bg-yellow-soft p-3 text-sm">
+          <div
+            className={`relative rounded-md border-2 border-ink p-3 text-sm transition-colors ${mistake ? 'bg-brand-soft' : 'bg-yellow-soft'}`}
+          >
             <span className="font-ui text-xs font-semibold text-brand uppercase">{t.hediSays}</span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
-                key={solved ? 'outro' : 'intro'}
+                key={solved ? 'outro' : mistake ? 'mistake' : 'intro'}
                 initial={{ opacity: 0, y: 6 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -6 }}
                 className="text-ink-soft"
               >
-                {solved ? level.story.outro : level.story.intro}
+                {solved ? level.story.outro : (mistake?.text ?? level.story.intro)}
               </motion.p>
             </AnimatePresence>
           </div>
@@ -177,19 +272,28 @@ export function GameScreen({ level }: { level?: Level }) {
           </ul>
           <AnimatePresence>
             {solved && (
-              <motion.p
+              <motion.div
                 role="status"
                 initial={{ opacity: 0, scale: 0.85, rotate: -2 }}
                 animate={{ opacity: 1, scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 300, damping: 15 }}
-                className="rounded-md border-2 border-ink bg-brand p-3 font-ui text-sm text-white uppercase shadow-pop"
+                className="flex flex-col gap-2 rounded-md border-2 border-ink bg-brand p-3 font-ui text-sm text-white uppercase shadow-pop"
               >
+                <StarRow count={stars} className="h-5 w-5" />
+                <span className="sr-only">{format(t.starsEarned, { n: stars })}</span>
                 {format(t.complete, {
                   count: commandCount,
                   commands: plural(commandCount, t.commands),
                   par: level.par,
                 })}
-              </motion.p>
+                <Link
+                  href={path?.next ? `/${locale}/level/${path.next.id}` : `/${locale}/levels`}
+                  className="hs-btn self-start px-4 py-2 text-xs"
+                >
+                  {path?.next ? t.nextLevel : t.backToMap}
+                  <ArrowIcon dir="right" className="h-4 w-4" />
+                </Link>
+              </motion.div>
             )}
           </AnimatePresence>
           <div className="flex flex-col gap-2">
@@ -216,6 +320,23 @@ export function GameScreen({ level }: { level?: Level }) {
               </button>
             )}
           </div>
+          {docs.length > 0 && (
+            <div className="flex flex-col gap-1.5 border-t-2 border-dashed border-ink/20 pt-3">
+              <p className="font-ui text-xs font-semibold text-muted uppercase">{t.learnMore}</p>
+              <ul className="flex flex-wrap gap-2">
+                {docs.map((doc) => (
+                  <li key={doc.slug}>
+                    <Link
+                      href={`/${locale}/docs/${doc.slug}`}
+                      className="inline-block rounded-sm border-2 border-ink bg-teal-soft px-2 py-0.5 text-xs font-medium hover:bg-teal hover:text-white"
+                    >
+                      {doc.title}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
         </>
       ) : (
         <p className="text-sm text-ink-soft">
@@ -327,12 +448,52 @@ export function GameScreen({ level }: { level?: Level }) {
         <span className="h-3 w-3 rounded-full bg-green" />
         <span className="ml-2 font-mono text-xs text-term-muted">learner@headstart: ~/project</span>
       </div>
+      <AnimatePresence initial={false}>
+        {mistake && (
+          <motion.div
+            role="status"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ type: 'spring', stiffness: 400, damping: 34 }}
+            className="shrink-0 overflow-hidden border-b-2 border-ink bg-yellow-soft"
+          >
+            <div className="flex items-start gap-3 px-4 py-2 text-sm">
+              <p className="min-w-0 flex-1">
+                <span className="mr-1.5 font-ui text-xs font-semibold text-brand uppercase">
+                  {t.hediSays}
+                </span>
+                {mistake.text}
+              </p>
+              {canUndo && (
+                <button type="button" onClick={undo} className="hs-btn shrink-0 px-3 py-1 text-xs">
+                  {t.undo}
+                </button>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
       <div className="min-h-0 flex-1">{terminal}</div>
     </div>
   );
 
   return (
     <MotionConfig reducedMotion="user">
+      <AnimatePresence>
+        {celebrate && level && (
+          <Celebration
+            stars={stars}
+            commandCount={commandCount}
+            par={level.par}
+            hintsShown={hintsShown}
+            outro={level.story.outro}
+            next={path?.next && { href: `/${locale}/level/${path.next.id}`, ...path.next }}
+            mapHref={`/${locale}/levels`}
+            onClose={() => setCelebrate(false)}
+          />
+        )}
+      </AnimatePresence>
       <div className="flex h-dvh flex-col">
         <header className="flex items-center justify-between gap-3 px-4 pt-3 pb-1">
           <Logo href={`/${locale}`} />
@@ -345,6 +506,18 @@ export function GameScreen({ level }: { level?: Level }) {
               className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
             >
               {dict.nav.sandbox}
+            </Link>
+            <Link
+              href={`/${locale}/docs`}
+              className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
+            >
+              {dict.nav.docs}
+            </Link>
+            <Link
+              href={`/${locale}/commands`}
+              className="hs-btn hidden px-3 py-1.5 text-xs md:inline-flex"
+            >
+              {dict.nav.commands}
             </Link>
             <LanguageSwitch />
           </nav>
@@ -418,5 +591,163 @@ export function GameScreen({ level }: { level?: Level }) {
         )}
       </div>
     </MotionConfig>
+  );
+}
+
+function NeighbourLink({
+  to,
+  label,
+  dir,
+}: {
+  to: string | undefined;
+  label: string | undefined;
+  dir: 'left' | 'right';
+}) {
+  const className =
+    'flex h-6 w-6 items-center justify-center rounded-sm border-2 border-ink bg-card shadow-pop-sm';
+  if (!label) return null;
+  if (!to) {
+    return (
+      <span aria-disabled title={label} className={`${className} opacity-35`}>
+        <ArrowIcon dir={dir} className="h-3.5 w-3.5" />
+        <span className="sr-only">{label}</span>
+      </span>
+    );
+  }
+  return (
+    <Link href={to} title={label} className={`${className} hover:bg-yellow-soft`}>
+      <ArrowIcon dir={dir} className="h-3.5 w-3.5" />
+      <span className="sr-only">{label}</span>
+    </Link>
+  );
+}
+
+/** The level-complete moment: stars pop in one by one, then the road leads on. */
+function Celebration({
+  stars,
+  commandCount,
+  par,
+  hintsShown,
+  outro,
+  next,
+  mapHref,
+  onClose,
+}: {
+  stars: number;
+  commandCount: number;
+  par: number;
+  hintsShown: number;
+  outro: string;
+  next?: { href: string; id: string; title: string };
+  mapHref: string;
+  onClose: () => void;
+}) {
+  const { dict } = useI18n();
+  const t = dict.game;
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
+  const rules = [
+    { label: t.starSolved, met: true },
+    { label: format(t.starPar, { par }), met: commandCount <= par },
+    { label: t.starNoHints, met: hintsShown === 0 },
+  ];
+
+  return (
+    <motion.div
+      className="fixed inset-0 z-50 flex items-center justify-center bg-ink/40 p-4"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="celebration-title"
+        initial={{ scale: 0.8, y: 30, rotate: -2 }}
+        animate={{ scale: 1, y: 0, rotate: 0 }}
+        exit={{ scale: 0.9, y: 20, opacity: 0 }}
+        transition={{ type: 'spring', stiffness: 320, damping: 20 }}
+        onClick={(event) => event.stopPropagation()}
+        className="hs-card flex w-full max-w-sm flex-col items-center gap-4 p-6 text-center"
+      >
+        <h2 id="celebration-title" className="font-ui text-2xl font-semibold uppercase">
+          {t.solvedTitle}
+        </h2>
+        <div
+          className="flex items-end gap-2"
+          role="img"
+          aria-label={format(t.starsEarned, { n: stars })}
+        >
+          {[1, 2, 3].map((n) => (
+            <motion.svg
+              key={n}
+              viewBox="0 0 24 24"
+              className={n === 2 ? 'h-16 w-16' : 'h-12 w-12'}
+              initial={{ scale: 0, rotate: -40 }}
+              animate={{ scale: 1, rotate: 0 }}
+              transition={{ type: 'spring', stiffness: 380, damping: 12, delay: 0.2 + n * 0.22 }}
+              aria-hidden
+            >
+              <path
+                d="M12 2.8l2.75 5.6 6.15.9-4.45 4.33 1.05 6.12L12 16.87l-5.5 2.88 1.05-6.12L3.1 9.3l6.15-.9z"
+                fill={n <= stars ? 'var(--color-yellow)' : 'var(--color-sunken)'}
+                stroke="var(--color-ink)"
+                strokeWidth="1.6"
+                strokeLinejoin="round"
+              />
+            </motion.svg>
+          ))}
+        </div>
+        <ul className="flex w-full flex-col gap-1.5 text-left text-sm">
+          {rules.map((rule) => (
+            <li key={rule.label} className="flex items-center gap-2">
+              <span
+                aria-hidden
+                className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-sm border-2 border-ink text-[11px] font-bold ${rule.met ? 'bg-green text-white' : 'bg-card'}`}
+              >
+                {rule.met ? '✓' : ''}
+              </span>
+              <span className={rule.met ? 'text-ink' : 'text-muted'}>
+                {rule.label}
+                <span className="sr-only">{` ${rule.met ? t.done : t.notDone}`}</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+        <p className="rounded-md border-2 border-ink bg-yellow-soft p-3 text-left text-sm text-ink-soft">
+          <span className="block font-ui text-xs font-semibold text-brand uppercase">
+            {t.hediSays}
+          </span>
+          {outro}
+        </p>
+        {next ? (
+          <Link
+            href={next.href}
+            autoFocus
+            className="hs-btn hs-btn-primary w-full px-6 py-3 text-sm"
+          >
+            {format(t.nextLevelOf, { id: next.id, title: next.title })}
+            <ArrowIcon dir="right" className="h-4 w-4" />
+          </Link>
+        ) : (
+          <p className="text-sm font-medium">{t.lastLevel}</p>
+        )}
+        <div className="flex w-full gap-2">
+          <Link href={mapHref} className="hs-btn flex-1 px-3 py-2 text-xs">
+            {t.backToMap}
+          </Link>
+          <button type="button" onClick={onClose} className="hs-btn flex-1 px-3 py-2 text-xs">
+            {t.stay}
+          </button>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }

@@ -198,23 +198,33 @@ function HeadMarker({ at, detached }: { at: Point; detached: boolean }) {
       transition={spring}
       aria-hidden
     >
-      <Pill text="HEAD" width={HEAD_W} fill={BRAND} color="#fff" stroke={INK} />
-      {/* Arrow towards the branch (or down to the commit when detached). */}
-      {detached ? (
-        <path
-          d={`M -6 ${PILL_H / 2 + 2} L 6 ${PILL_H / 2 + 2} L 0 ${PILL_H / 2 + 10} Z`}
-          fill={BRAND}
-          stroke={INK}
-          strokeWidth={1.5}
-        />
-      ) : (
-        <path
-          d={`M ${HEAD_W / 2 + 2} -6 L ${HEAD_W / 2 + 10} 0 L ${HEAD_W / 2 + 2} 6 Z`}
-          fill={BRAND}
-          stroke={INK}
-          strokeWidth={1.5}
-        />
-      )}
+      {/* Detached, HEAD floats loose with a small worried wobble. MotionConfig's
+          reducedMotion="user" turns this transform animation off for those who ask. */}
+      <motion.g
+        key={detached ? 'loose' : 'attached'}
+        animate={detached ? { y: [0, -4, 0], rotate: [-4, 4, -4] } : { y: 0, rotate: 0 }}
+        transition={
+          detached ? { duration: 2.4, repeat: Number.POSITIVE_INFINITY, ease: 'easeInOut' } : spring
+        }
+      >
+        <Pill text="HEAD" width={HEAD_W} fill={BRAND} color="#fff" stroke={INK} />
+        {/* Arrow towards the branch (or down to the commit when detached). */}
+        {detached ? (
+          <path
+            d={`M -6 ${PILL_H / 2 + 2} L 6 ${PILL_H / 2 + 2} L 0 ${PILL_H / 2 + 10} Z`}
+            fill={BRAND}
+            stroke={INK}
+            strokeWidth={1.5}
+          />
+        ) : (
+          <path
+            d={`M ${HEAD_W / 2 + 2} -6 L ${HEAD_W / 2 + 10} 0 L ${HEAD_W / 2 + 2} 6 Z`}
+            fill={BRAND}
+            stroke={INK}
+            strokeWidth={1.5}
+          />
+        )}
+      </motion.g>
     </motion.g>
   );
 }
@@ -248,10 +258,11 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
   const headCommit = scene.commits.find((c) => c.hash === scene.head.hash);
   const headAt = scene.head.hash ? pos.get(scene.head.hash) : undefined;
 
-  // The commit that `git commit` would make next, while something is staged.
+  // The commit that `git commit` would make next, while something is staged or a merge waits.
+  const mergeAt = scene.merge ? pos.get(scene.merge.hash) : undefined;
   const ghost: Point | null = unborn
     ? { x: LEFT, y: top }
-    : scene.stagedCount > 0 && headAt && headCommit
+    : (scene.stagedCount > 0 || scene.merge) && headAt && headCommit
       ? { x: LEFT + scene.commits.length * STEP, y: headAt.y }
       : null;
 
@@ -433,6 +444,18 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
                   strokeDasharray="5 5"
                 />
               )}
+              {/* A waiting merge commit gets a second parent: the commit being merged in. */}
+              {!unborn && mergeAt && (
+                <line
+                  x1={mergeAt.x - ghost.x + R}
+                  y1={mergeAt.y - ghost.y}
+                  x2={-R}
+                  y2={0}
+                  stroke={BRAND}
+                  strokeWidth={3}
+                  strokeDasharray="5 5"
+                />
+              )}
               <motion.circle
                 r={R}
                 fill="#fff"
@@ -449,7 +472,7 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
                 fill="#8a837a"
                 fontFamily="var(--font-body)"
               >
-                {unborn ? g.firstCommit : g.nextCommit}
+                {unborn ? g.firstCommit : mergeAt ? g.mergeCommit : g.nextCommit}
               </text>
             </motion.g>
           )}

@@ -86,6 +86,35 @@ export function headCommit(repo: GitRepo): Commit | null {
   return hash ? (repo.commits[hash] ?? null) : null;
 }
 
+/**
+ * The commit a name points at: `HEAD` (or `@`), a branch, or a full or abbreviated hash
+ * (4 or more characters, unique), followed by any number of `~n` (n first parents back) and
+ * `^n` (the n-th parent) steps, like `HEAD~2` or `main^`. `null` when nothing matches.
+ */
+export function resolveRevision(repo: GitRepo, name: string): Hash | null {
+  const match = /^([^~^]+)((?:[~^]\d*)*)$/.exec(name);
+  if (!match) return null;
+  const [, base, steps] = match as unknown as [string, string, string];
+  let hash: Hash | null;
+  if (base === 'HEAD' || base === '@') hash = headCommit(repo)?.hash ?? null;
+  else if (repo.branches[base]) hash = repo.branches[base]!;
+  else if (/^[0-9a-f]{4,40}$/.test(base)) {
+    const matches = Object.keys(repo.commits).filter((h) => h.startsWith(base));
+    hash = matches.length === 1 ? matches[0]! : null;
+  } else hash = null;
+
+  for (const [, op, digits] of steps.matchAll(/([~^])(\d*)/g)) {
+    if (!hash) return null;
+    const n = digits === '' ? 1 : Number(digits);
+    if (op === '~') {
+      for (let i = 0; i < n && hash; i++) hash = repo.commits[hash]!.parents[0] ?? null;
+    } else if (n > 0) {
+      hash = repo.commits[hash]!.parents[n - 1] ?? null;
+    }
+  }
+  return hash;
+}
+
 export function headFiles(repo: GitRepo): TreeMap {
   return headCommit(repo)?.files ?? {};
 }
@@ -168,8 +197,15 @@ export class Run {
   /** Prints lines that may carry colours, like Git's coloured status and log. */
   lines(lines: StyledLine[]): this {
     for (const line of lines) {
-      if (typeof line === 'string') this.output.push({ kind: 'out', text: line });
-      else this.output.push({ kind: 'out', text: line.map((s) => s.text).join(''), spans: line });
+      if (typeof line === 'string') {
+        this.output.push({ kind: 'out', text: line });
+        continue;
+      }
+      const text = line.map((s) => s.text).join('');
+      // Lines without any colour stay plain text.
+      if (line.every((s) => s.color === undefined && !s.bold))
+        this.output.push({ kind: 'out', text });
+      else this.output.push({ kind: 'out', text, spans: line });
     }
     return this;
   }

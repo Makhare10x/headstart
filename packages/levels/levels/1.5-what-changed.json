@@ -1,0 +1,68 @@
+{
+  "id": "1.5",
+  "world": 1,
+  "title": "What changed?",
+  "goal": "Stage only your real change. Leave the cat's change unstaged.",
+  "story": {
+    "intro": "You changed one file. Then the cat walked across the keyboard and changed another. git status shows which files changed, but not how.",
+    "outro": "git diff shows unstaged changes line by line. After git add, you see them with git diff --staged."
+  },
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n- khachapuri\n- lobiani\n",
+      "prices.txt": "Prices\n- khachapuri 12\n- lobiani 8\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Add menu and prices\"",
+      "echo \"- mtsvadi\" >> menu.txt",
+      "echo \"jjjjjjkkkkkkkk;;;;\" >> prices.txt"
+    ]
+  },
+  "goals": [
+    {
+      "type": "file-staged",
+      "label": "Your change is staged",
+      "path": "menu.txt"
+    },
+    {
+      "type": "change-not-staged",
+      "label": "The cat's change is not staged",
+      "path": "prices.txt"
+    }
+  ],
+  "hints": [
+    "git status shows which files changed. Another command shows the lines.",
+    "git diff shows the changed lines: red lines were removed, green lines were added.",
+    "Type git diff, then: git add menu.txt"
+  ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git add .",
+      "text": "git add . staged the cat's change in prices.txt too. Press Undo (or Reset), then add only menu.txt by its name."
+    }
+  ],
+  "par": 3,
+  "solution": ["git diff", "git add menu.txt", "git diff --staged"],
+  "translations": {
+    "ka": {
+      "title": "რა შეიცვალა?",
+      "goal": "მოამზადე მხოლოდ შენი ნამდვილი ცვლილება. კატის ცვლილება მოუმზადებელი დატოვე.",
+      "story": {
+        "intro": "შენ ერთი ფაილი შეცვალე, მერე კი კატამ კლავიატურაზე გაიარა და მეორე შეცვალა. git status გაჩვენებს, რომელი ფაილები შეიცვალა, მაგრამ არა იმას, თუ როგორ.",
+        "outro": "git diff მოუმზადებელ ცვლილებებს ხაზ-ხაზ გაჩვენებს. git add-ის შემდეგ მათ git diff --staged-ით ნახავ."
+      },
+      "goals": ["შენი ცვლილება მომზადებულია", "კატის ცვლილება მოუმზადებელია"],
+      "hints": [
+        "git status გაჩვენებს, რომელი ფაილები შეიცვალა. ხაზებს სხვა ბრძანება გაჩვენებს.",
+        "git diff შეცვლილ ხაზებს აჩვენებს: წითელი ხაზები წაიშალა, მწვანე ხაზები დაემატა.",
+        "აკრიფე git diff, მერე კი: git add menu.txt"
+      ],
+      "mistakes": [
+        "git add . კატის ცვლილებაც მოამზადა prices.txt-ში. დააჭირე „უკან“ (ან „თავიდან“) ღილაკს და მერე მხოლოდ menu.txt დაამატე, სახელით."
+      ]
+    }
+  }
+}

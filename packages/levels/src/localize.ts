@@ -11,5 +11,6 @@ export function localizeLevel(level: Level, locale: string): Level {
     story: t.story,
     hints: t.hints,
     goals: level.goals.map((goal, i) => ({ ...goal, label: t.goals[i] ?? goal.label })),
+    mistakes: level.mistakes.map((m, i) => ({ ...m, text: t.mistakes[i] ?? m.text })),
   };
 }

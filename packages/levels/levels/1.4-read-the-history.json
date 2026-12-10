@@ -1,0 +1,57 @@
+{
+  "id": "1.4",
+  "world": 1,
+  "title": "Read the history",
+  "goal": "Find the commit that added cheese to the recipe and write its short hash into answer.txt.",
+  "story": {
+    "intro": "Every commit remembers who made it, when and why. Somebody added cheese to the recipe. Which commit was it?",
+    "outro": "Found it! Every commit has its own hash, like a name. Seven characters are usually enough to point at it."
+  },
+  "start": {
+    "files": {
+      "recipe.txt": "Khachapuri\n- dough\n"
+    },
+    "setup": [
+      "git init",
+      "git add recipe.txt",
+      "git commit -m \"Start khachapuri recipe\"",
+      "echo \"- cheese\" >> recipe.txt",
+      "git commit -am \"Add cheese\"",
+      "echo \"- egg\" >> recipe.txt",
+      "git commit -am \"Add egg\"",
+      "echo \"- butter\" >> recipe.txt",
+      "git commit -am \"Add butter\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "file-names-commit",
+      "label": "answer.txt names the commit that added cheese",
+      "path": "answer.txt",
+      "message": "Add cheese"
+    }
+  ],
+  "hints": [
+    "git log shows the history, newest commit first.",
+    "git log --oneline shows one commit per line: its short hash, then its message.",
+    "Type git log --oneline and find \"Add cheese\". Then type echo with that hash, like: echo 1a2b3c4 > answer.txt"
+  ],
+  "par": 2,
+  "solution": ["git log --oneline", "echo 9f19296 > answer.txt"],
+  "translations": {
+    "ka": {
+      "title": "ისტორიის კითხვა",
+      "goal": "იპოვე კომიტი, რომელმაც რეცეპტს ყველი დაამატა, და მისი მოკლე ჰეში answer.txt ფაილში ჩაწერე.",
+      "story": {
+        "intro": "ყველა კომიტს ახსოვს, ვინ შექმნა ის, როდის და რატომ. ვიღაცამ რეცეპტს ყველი დაამატა. რომელ კომიტში მოხდა ეს?",
+        "outro": "იპოვე! ყველა კომიტს საკუთარი ჰეში აქვს, როგორც სახელი. მასზე მისათითებლად, ჩვეულებრივ, შვიდი სიმბოლოც საკმარისია."
+      },
+      "goals": ["answer.txt-ში იმ კომიტის ჰეშია, რომელმაც ყველი დაამატა"],
+      "hints": [
+        "git log ისტორიას გაჩვენებს, ყველაზე ახალი კომიტით დაწყებული.",
+        "git log --oneline თითო კომიტს ერთ ხაზზე აჩვენებს: ჯერ მოკლე ჰეშს, მერე შეტყობინებას.",
+        "აკრიფე git log --oneline და იპოვე „Add cheese“. მერე ის ჰეში echo-თი ჩაწერე, მაგალითად: echo 1a2b3c4 > answer.txt"
+      ]
+    }
+  }
+}

@@ -88,8 +88,28 @@ Engine facts that span files:
 
 Levels (`packages/levels`): JSON files in `levels/`, imported in `src/index.ts` and validated by
 the Zod schema in `src/schema.ts`. `checkGoals` checks the resulting repository, never the commands
-typed. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
-`par` and require a complete Georgian translation.
+typed. A level's optional `mistakes` explain common slips (such as `git add .` staging a file
+that had to stay out): Hedi shows one while its goal is broken though it held at the start
+(`findMistake`), and a test runs each mistake's `example` to prove it triggers. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
+`par` and require a complete Georgian translation. Setup, solution and mistake commands must
+succeed, except a `git merge` that stops on a conflict (so a level can start mid-merge, like 3.4).
+
+Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
+`Concept` per file in `docs/concepts/`, listed in reading order in `docs/index.ts`. Each holds
+`en` and `ka` texts with the same blocks in the same order (`h`, `p`, `list`, `note`, `table`,
+`example`); text uses the small inline markup in `lib/inline.ts` (`` `code` ``, `**bold**`,
+`[text](concept-slug)`, or `[text](/commands/git-add)` for another page). Examples are commands, not pasted output: `lib/doc-example.ts` runs them
+through the engine when the page is built, so the output always matches the game. Mark a command
+that is meant to fail as `{ cmd, fails: true }`. `concept.levels` links pages to levels both ways.
+`test/docs.test.ts` checks matching block shapes, links, Georgian punctuation, and that every
+example runs. Add a page with each new command (merge with World 3).
+
+Commands reference (`apps/web/docs/commands`, pages at `/[lang]/commands` and
+`/[lang]/commands/[slug]`): one `CommandDoc` per command the terminal understands (plus `git` itself), with its forms,
+every supported option (`{ en, ka }` texts), examples and linked concepts. A test fails unless the
+pages match `SUPPORTED_GIT_COMMANDS` and `SUPPORTED_SHELL_COMMANDS` exactly. Both page kinds render
+their bodies with `components/docs/DocBlocks.tsx`. `docs/glossary.ts` pairs English and Georgian
+Git terms for the docs index.
 
 Internationalization (`apps/web`):
 
@@ -108,14 +128,32 @@ Internationalization (`apps/web`):
 - Output matches real Git wording; add a `tip` when a message is hard for beginners. Tips are
   `{ en, ka }` pairs, so the type forces a Georgian version.
 - Every visible change emits an event so the visualizer can animate it.
-- Every new command or flag needs tests.
+- Every new command or flag needs tests, and an entry in the commands reference.
 - Web tests in `apps/web/test` are `.ts` only (no JSX transform there), so keep testable logic in
   `lib/` or `i18n/`, not in components.
 
 ## Roadmap (MVP = worlds 0 to 3)
 
-Done: engine core (init, status, add, commit, log, branch, switch, checkout for branches, shell
-helpers, coloured output), terminal component, animated 2D graph and file tree, sandbox file
-actions, game screen, Georgian and English, levels 1.1 to 1.3.
-Next: diff and restore, checkout of commits (detached HEAD), merge (fast-forward, 3-way,
-conflicts), the rest of worlds 1 to 3, World 0 intro, stars and progress saved locally.
+Done: engine core (init, status, add, commit, log, branch, switch, checkout, shell helpers,
+coloured output), diff (worktree, `--staged`, `HEAD`, two commits, paths), restore (`--staged`,
+`--worktree`, `--source`), detached HEAD (`checkout <commit>`, `switch --detach`, `switch -`,
+revisions like `HEAD~2` and `main^`), `log --graph` with real branch lines, terminal component,
+animated 2D graph and file tree, sandbox file actions, game screen, Georgian and English, levels
+1.1 to 2.5 (worlds 1 and 2), concept docs for every command so far.
+Level map with stars and progress saved locally (`lib/progress.ts`: one star for solving, one
+for par, one for no hints; each level opens when the one before is done; work in progress on each
+level and in the sandbox is saved in `localStorage` and restored).
+Merge (World 3): fast-forward, 3-way merge commits, conflicts (markers, unmerged status,
+`diff --cc`, finish with `add` + `commit`), `--abort`, `--continue`, `--no-ff`, `--ff-only`, `-m`;
+levels 3.1 to 3.4 and the merging concept page.
+Next: World 0 intro, then playtesting with beginners and polish.
+
+`packages/engine/src/merge3.ts` is a line-based 3-way merge checked against `git merge-file`
+(changes on neighbouring lines conflict, as in Git). While a merge waits, `repo.merge` holds
+`MERGE_HEAD`, `ORIG_HEAD`, the prepared message and the unmerged paths; the staging area keeps
+"our" version of each unmerged path instead of Git's three stages.
+
+`buildHunks` in `packages/engine/src/diff.ts` matches real Git except where a repeated line can
+be placed in more than one spot (Git's slider heuristics decide those). `packages/engine/src/graph.ts`
+is a port of Git's `graph.c` (two-parent merges) and was checked line by line, colours included,
+against real Git on fork, merge and criss-cross histories; keep it that way when changing it.

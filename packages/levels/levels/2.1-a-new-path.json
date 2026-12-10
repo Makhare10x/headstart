@@ -1,0 +1,51 @@
+{
+  "id": "2.1",
+  "world": 2,
+  "title": "A new path",
+  "goal": "Create a branch called dessert and switch to it.",
+  "story": {
+    "intro": "A branch is a name that points at a commit. Making one is cheap, so you can try ideas without touching main.",
+    "outro": "You're on dessert now. New commits will move this branch forward and leave main where it was."
+  },
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n- khachapuri\n"
+    },
+    "setup": ["git init", "git add menu.txt", "git commit -m \"Start the menu\""]
+  },
+  "goals": [
+    {
+      "type": "branch-exists",
+      "label": "The branch dessert exists",
+      "branch": "dessert"
+    },
+    {
+      "type": "head-on-branch",
+      "label": "HEAD is on dessert",
+      "branch": "dessert"
+    }
+  ],
+  "hints": [
+    "git branch <name> creates a branch. git switch <name> moves you onto it.",
+    "git switch -c <name> does both in one step.",
+    "Type: git switch -c dessert"
+  ],
+  "par": 2,
+  "solution": ["git switch -c dessert"],
+  "translations": {
+    "ka": {
+      "title": "ახალი გზა",
+      "goal": "შექმენი ბრანჩი dessert და გადადი მასზე.",
+      "story": {
+        "intro": "ბრანჩი არის სახელი, რომელიც კომიტზე მიუთითებს. მისი შექმნა იოლია, ამიტომ იდეები ისე შეგიძლია სცადო, რომ main-ს არ შეეხო.",
+        "outro": "ახლა dessert-ზე ხარ. ახალი კომიტები ამ ბრანჩს წინ წაწევს, main კი თავის ადგილზე დარჩება."
+      },
+      "goals": ["ბრანჩი dessert არსებობს", "HEAD dessert-ზეა"],
+      "hints": [
+        "git branch <სახელი> ბრანჩს ქმნის. git switch <სახელი> მასზე გადაგიყვანს.",
+        "git switch -c <სახელი> ორივეს ერთად აკეთებს.",
+        "აკრიფე: git switch -c dessert"
+      ]
+    }
+  }
+}

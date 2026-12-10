@@ -1,0 +1,70 @@
+{
+  "id": "2.2",
+  "world": 2,
+  "title": "Parallel work",
+  "goal": "Add a salad on the salads branch and a soup on main, so the history splits in two.",
+  "story": {
+    "intro": "Two cooks, two ideas, one recipe book. Each branch can grow on its own.",
+    "outro": "Look at the graph: two lines grow from one commit. That's a split history, and in World 3 you'll join it back together."
+  },
+  "start": {
+    "files": {
+      "salads.txt": "Salads\n",
+      "soups.txt": "Soups\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the recipe book\"",
+      "git branch salads"
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-ahead",
+      "label": "salads has a commit that main doesn't",
+      "branch": "salads",
+      "of": "main"
+    },
+    {
+      "type": "branch-ahead",
+      "label": "main has a commit that salads doesn't",
+      "branch": "main",
+      "of": "salads"
+    }
+  ],
+  "hints": [
+    "Switch to salads, change salads.txt and commit. Then do the same with soups.txt on main.",
+    "echo \"- tomato salad\" >> salads.txt adds a line. git commit -am \"...\" stages a changed file and commits it in one go.",
+    "Type: git switch salads, echo \"- tomato salad\" >> salads.txt, git commit -am \"Add salad\", git switch main, echo \"- kharcho\" >> soups.txt, git commit -am \"Add kharcho\""
+  ],
+  "par": 7,
+  "solution": [
+    "git switch salads",
+    "echo \"- tomato salad\" >> salads.txt",
+    "git commit -am \"Add tomato salad\"",
+    "git switch main",
+    "echo \"- kharcho\" >> soups.txt",
+    "git commit -am \"Add kharcho\"",
+    "git log --graph --oneline --all"
+  ],
+  "translations": {
+    "ka": {
+      "title": "პარალელური მუშაობა",
+      "goal": "დაამატე სალათი salads ბრანჩზე და წვნიანი main-ზე, რომ ისტორია ორად გაიყოს.",
+      "story": {
+        "intro": "ორი მზარეული, ორი იდეა, ერთი რეცეპტების წიგნი. თითოეულ ბრანჩს დამოუკიდებლად შეუძლია ზრდა.",
+        "outro": "შეხედე გრაფს: ერთი კომიტიდან ორი ხაზი იზრდება. ეს გაყოფილი ისტორიაა, მესამე სამყაროში კი მას ისევ გააერთიანებ."
+      },
+      "goals": [
+        "salads-ზე არის კომიტი, რომელიც main-ზე არ არის",
+        "main-ზე არის კომიტი, რომელიც salads-ზე არ არის"
+      ],
+      "hints": [
+        "გადადი salads-ზე, შეცვალე salads.txt და დაკომიტე. მერე იგივე გააკეთე soups.txt-ით main-ზე.",
+        "echo \"- tomato salad\" >> salads.txt ხაზს ამატებს. git commit -am \"...\" შეცვლილ ფაილს ერთი ნაბიჯით ამზადებს და აკომიტებს.",
+        "აკრიფე: git switch salads, echo \"- tomato salad\" >> salads.txt, git commit -am \"Add salad\", git switch main, echo \"- kharcho\" >> soups.txt, git commit -am \"Add kharcho\""
+      ]
+    }
+  }
+}

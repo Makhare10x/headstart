@@ -13,7 +13,7 @@ import { en } from '@/i18n/dictionaries/en';
 import { format, plural } from '@/i18n/format';
 
 /** How the working copy of a file compares with the staging area. */
-export type WorkState = 'untracked' | 'modified' | 'deleted' | 'clean';
+export type WorkState = 'untracked' | 'modified' | 'deleted' | 'conflict' | 'clean';
 /** What is staged for a file, compared with the last commit. */
 export type StagedState = 'added' | 'modified' | 'deleted' | null;
 
@@ -54,6 +54,8 @@ export interface SceneModel {
   head: { branch: string | null; hash: Hash | null; detached: boolean };
   /** Number of staged changes: these will become the next commit. */
   stagedCount: number;
+  /** A merge waiting for `git commit`: the commit being merged in and the paths still in conflict. */
+  merge: { hash: Hash; conflicts: string[] } | null;
 }
 
 /** Number of branch colours in the palette. Slot 0 is reserved for the default branch. */
@@ -91,6 +93,9 @@ function sceneFiles(state: RepoState): SceneFile[] {
     files.set(path, { path, work, staged: null });
   }
   for (const c of status.staged) files.get(c.path)!.staged = c.change;
+  for (const u of status.unmerged) {
+    files.set(u.path, { path: u.path, work: 'conflict', staged: null });
+  }
   return [...files.values()].sort((a, b) => a.path.localeCompare(b.path));
 }
 
@@ -111,6 +116,7 @@ export function buildScene(state: RepoState): SceneModel {
       lanes: [],
       head: { branch: null, hash: null, detached: false },
       stagedCount,
+      merge: null,
     };
   }
 
@@ -179,6 +185,9 @@ export function buildScene(state: RepoState): SceneModel {
       detached: repo.head.kind === 'detached',
     },
     stagedCount,
+    merge: repo.merge
+      ? { hash: repo.merge.head, conflicts: Object.keys(repo.merge.conflicts).sort() }
+      : null,
   };
 }
 
@@ -204,6 +213,10 @@ export function describeScene(scene: SceneModel, d = en.scene): string {
   }
   const changed = scene.files.filter((f) => f.work !== 'clean').length;
   parts.push(format(d.files, { changed, staged: scene.stagedCount }));
+  if (scene.merge && scene.merge.conflicts.length > 0) {
+    const count = scene.merge.conflicts.length;
+    parts.push(format(plural(count, d.merging), { count }));
+  }
   return parts.join(' ');
 }
 
@@ -218,7 +231,19 @@ export function describeEvents(events: EngineEvent[], d = en.events): string | n
     switch (e.type) {
       case 'repo-initialized':
         return e.reinitialized ? d.reinitialized : format(d.initialized, { branch: e.branch });
+      case 'merge-fast-forward':
+        return format(d.fastForward, { branch: e.branch ?? 'HEAD', hash: shortHash(e.to) });
+      case 'merge-conflict':
+        return format(plural(e.paths.length, d.conflict), {
+          name: e.merged,
+          count: e.paths.length,
+        });
+      case 'conflict-resolved':
+        return format(d.resolved, { path: e.path });
+      case 'merge-aborted':
+        return d.mergeAborted;
       case 'commit-created':
+        if (e.parents.length > 1) return format(d.mergeCommit, { hash: shortHash(e.hash) });
         return e.replaces
           ? format(d.amended, { old: shortHash(e.replaces), hash: shortHash(e.hash) })
           : format(d.commit, { hash: shortHash(e.hash) });
@@ -227,7 +252,13 @@ export function describeEvents(events: EngineEvent[], d = en.events): string | n
       case 'branch-deleted':
         return format(d.branchDeleted, { name: e.name });
       case 'head-moved':
-        return format(d.headMoved, { from: e.from, to: e.to });
+        return e.detached
+          ? format(d.headDetached, { hash: e.to })
+          : format(d.headMoved, { from: e.from, to: e.to });
+      case 'file-unstaged':
+        return format(d.unstaged, { path: e.path });
+      case 'file-restored':
+        return format(d.restored, { path: e.path });
     }
   }
   return null;

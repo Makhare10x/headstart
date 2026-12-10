@@ -1,5 +1,5 @@
 import { diffTrees, headFiles, type TreeChange, worktreeTree } from './core';
-import type { RepoState } from './types';
+import type { ConflictKind, RepoState } from './types';
 
 export interface RepoStatus {
   /** Changes between the last commit and the staging area ("Changes to be committed"). */
@@ -8,25 +8,35 @@ export interface RepoStatus {
   unstaged: TreeChange[];
   /** Files in the working directory that Git does not track yet. */
   untracked: string[];
+  /** Paths a merge left in conflict, sorted; they appear in no other list. */
+  unmerged: { path: string; kind: ConflictKind }[];
 }
 
 /** The three-way comparison behind `git status`. Returns `null` outside a repository. */
 export function getStatus(state: RepoState): RepoStatus | null {
   const repo = state.git;
   if (!repo) return null;
+  const conflicts = repo.merge?.conflicts ?? {};
+  const settled = (c: TreeChange) => conflicts[c.path] === undefined;
   const work = worktreeTree(state.worktree);
-  const staged = diffTrees(headFiles(repo), repo.index);
+  const staged = diffTrees(headFiles(repo), repo.index).filter(settled);
   const unstaged: TreeChange[] = [];
   const untracked: string[] = [];
-  for (const change of diffTrees(repo.index, work)) {
+  for (const change of diffTrees(repo.index, work).filter(settled)) {
     if (change.change === 'added') untracked.push(change.path);
     else unstaged.push(change);
   }
-  return { staged, unstaged, untracked };
+  const unmerged = Object.keys(conflicts)
+    .sort()
+    .map((path) => ({ path, kind: conflicts[path]! }));
+  return { staged, unstaged, untracked, unmerged };
 }
 
 export function isClean(status: RepoStatus): boolean {
   return (
-    status.staged.length === 0 && status.unstaged.length === 0 && status.untracked.length === 0
+    status.staged.length === 0 &&
+    status.unstaged.length === 0 &&
+    status.untracked.length === 0 &&
+    status.unmerged.length === 0
   );
 }

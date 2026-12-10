@@ -186,6 +186,12 @@ body {
   .hs-term-yellow {
     color: #fcd451;
   }
+  .hs-term-blue {
+    color: #7ea8ff;
+  }
+  .hs-term-magenta {
+    color: #e08cff;
+  }
   .hs-term-cyan {
     color: #67d8ef;
   }

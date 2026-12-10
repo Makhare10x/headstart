@@ -1,0 +1,76 @@
+{
+  "id": "2.4",
+  "world": 2,
+  "title": "Lost in time",
+  "goal": "Go back to the pizza before the pineapple, add olives there, and keep that version on a new branch called classic.",
+  "story": {
+    "intro": "Someone put pineapple on the pizza. main keeps it, but you can travel back to any commit. Without a branch, though, HEAD floats loose: that's called a detached HEAD.",
+    "outro": "classic keeps your olive pizza safe. Commits made on a detached HEAD need a branch, or they get lost when you leave."
+  },
+  "start": {
+    "files": {
+      "pizza.txt": "Pizza\n- dough\n"
+    },
+    "setup": [
+      "git init",
+      "git add pizza.txt",
+      "git commit -m \"Start pizza\"",
+      "echo \"- cheese\" >> pizza.txt",
+      "git commit -am \"Add cheese\"",
+      "echo \"- pineapple\" >> pizza.txt",
+      "git commit -am \"Add pineapple\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-contains",
+      "label": "classic has the cheese",
+      "branch": "classic",
+      "message": "Add cheese"
+    },
+    {
+      "type": "branch-lacks",
+      "label": "classic has no pineapple",
+      "branch": "classic",
+      "message": "Add pineapple"
+    },
+    {
+      "type": "branch-ahead",
+      "label": "classic has a new commit that main doesn't",
+      "branch": "classic",
+      "of": "main"
+    }
+  ],
+  "hints": [
+    "Find the commit before \"Add pineapple\" with git log --oneline, then move HEAD there with git checkout.",
+    "git checkout HEAD~1 moves HEAD one commit back. Commit your change there, then git switch -c classic gives that commit a branch.",
+    "Type: git checkout HEAD~1, echo \"- olives\" >> pizza.txt, git commit -am \"Add olives\", git switch -c classic"
+  ],
+  "par": 5,
+  "solution": [
+    "git checkout HEAD~1",
+    "echo \"- olives\" >> pizza.txt",
+    "git commit -am \"Add olives\"",
+    "git switch -c classic"
+  ],
+  "translations": {
+    "ka": {
+      "title": "დროში დაკარგული",
+      "goal": "დაბრუნდი იმ კომიტზე, სადაც პიცაზე ჯერ ანანასი არ იყო, დაამატე იქ ზეთისხილი და ეს ვერსია ახალ ბრანჩზე, classic-ზე შეინახე.",
+      "story": {
+        "intro": "ვიღაცამ პიცაზე ანანასი დადო. main მას ინახავს, მაგრამ შენ ნებისმიერ კომიტზე შეგიძლია დაბრუნდე. ბრანჩის გარეშე კი HEAD ჰაერში ეკიდება: ამას detached HEAD ჰქვია.",
+        "outro": "classic შენს ზეთისხილიან პიცას იცავს. detached HEAD-ზე გაკეთებულ კომიტებს ბრანჩი სჭირდება, თორემ იქიდან წასვლისას დაიკარგება."
+      },
+      "goals": [
+        "classic-ში ყველია",
+        "classic-ში ანანასი არ არის",
+        "classic-ზე არის ახალი კომიტი, რომელიც main-ზე არ არის"
+      ],
+      "hints": [
+        "git log --oneline-ით იპოვე კომიტი „Add pineapple“-მდე და HEAD იქ git checkout-ით გადაიტანე.",
+        "git checkout HEAD~1 HEAD-ს ერთი კომიტით უკან გადაიტანს. იქ ცვლილება დაკომიტე, მერე კი git switch -c classic ამ კომიტს ბრანჩს მისცემს.",
+        "აკრიფე: git checkout HEAD~1, echo \"- olives\" >> pizza.txt, git commit -am \"Add olives\", git switch -c classic"
+      ]
+    }
+  }
+}

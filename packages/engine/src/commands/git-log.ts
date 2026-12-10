@@ -1,4 +1,5 @@
 import { formatGitDate, headCommit, paint, type Run, shortHash } from '../core';
+import { graphOrder, LogGraph } from '../graph';
 import type { Commit, ExecResult, GitRepo, Hash, OutputSpan } from '../types';
 
 /** Commits reachable from `starts`, newest commit date first (Git's default log order). */
@@ -98,30 +99,30 @@ export function gitLog(run: Run, repo: GitRepo, args: string[]): ExecResult {
 
   const starts = all ? Object.values(repo.branches) : [];
   if (head) starts.push(head.hash);
-  const commits = reachableCommits(repo, starts).slice(0, limit);
-  const prefix = graph ? '* ' : '';
-  const indent = graph ? '| ' : '';
+  const byDate = reachableCommits(repo, starts);
+  const commits = (graph ? graphOrder(repo, byDate) : byDate).slice(0, limit);
+  const drawing = graph ? new LogGraph(repo) : null;
 
   commits.forEach((commit, i) => {
+    drawing?.update(commit);
     const decor = decorationSpans(decorations(repo, commit.hash));
-    const start = prefix ? [paint('*', 'red'), { text: ' ' }] : [];
-    if (oneline) {
-      run.lines([
-        [
-          ...start,
-          paint(shortHash(commit.hash), 'yellow'),
-          ...decor,
-          { text: ` ${commit.message.split('\n')[0]}` },
-        ],
-      ]);
-      return;
-    }
-    if (i > 0) run.out(graph ? '|' : '');
-    run.lines([[...start, paint(`commit ${commit.hash}`, 'yellow'), ...decor]]);
-    run.out(`${indent}Author: ${commit.author.name} <${commit.author.email}>`);
-    run.out(`${indent}Date:   ${formatGitDate(commit.authoredAt)}`);
-    run.out(graph ? '|' : '');
-    for (const line of commit.message.split('\n')) run.out(`${indent}    ${line}`.trimEnd());
+    const subject = commit.message.split('\n')[0]!;
+    const body: OutputSpan[][] = oneline
+      ? [[paint(shortHash(commit.hash), 'yellow'), ...decor, { text: ` ${subject}` }]]
+      : [
+          [paint(`commit ${commit.hash}`, 'yellow'), ...decor],
+          ...(commit.parents.length > 1
+            ? [[{ text: `Merge: ${commit.parents.map(shortHash).join(' ')}` }]]
+            : []),
+          [{ text: `Author: ${commit.author.name} <${commit.author.email}>` }],
+          [{ text: `Date:   ${formatGitDate(commit.authoredAt)}` }],
+          [],
+          ...commit.message.split('\n').map((line) => (line ? [{ text: `    ${line}` }] : [])),
+        ];
+    if (!oneline && i > 0) run.lines([drawing ? drawing.separatorLine() : []]);
+    for (const spans of body) run.lines([[...(drawing?.nextLine() ?? []), ...spans]]);
+    // A merge or a joining branch may need a few more graph lines of its own.
+    while (drawing && !drawing.isFinished()) run.lines([drawing.nextLine()]);
   });
   run.emit({ type: 'history-shown', hashes: commits.map((c) => c.hash) });
   return run.done();
