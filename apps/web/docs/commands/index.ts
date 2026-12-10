@@ -9,7 +9,7 @@ import {
   gitRestore,
   gitStatus,
 } from './git-basics';
-import { gitBranch, gitCheckout, gitSwitch } from './git-branching';
+import { gitBranch, gitCheckout, gitMerge, gitSwitch } from './git-branching';
 import { cat, clear, echo, help, ls, pwd, rm, touch } from './shell';
 
 /** Every command the HEADstart terminal understands, Git first, in learning order. */
@@ -25,6 +25,7 @@ export const commandDocs: CommandDoc[] = [
   gitBranch,
   gitSwitch,
   gitCheckout,
+  gitMerge,
   ls,
   cat,
   echo,

@@ -44,6 +44,10 @@ export const ka: Dictionary = {
         title: 'ბრანჩების ტყე',
         text: 'გაზარდე ისტორიის ახალი ხაზები, იმოგზაურე წარსულში და ბოლოს ყველაფერი დაალაგე.',
       },
+      3: {
+        title: 'გაერთიანების მდინარე',
+        text: 'ბრანჩები ისევ გააერთიანე, კონფლიქტები მოაგვარე და ისწავლე, როდის სჯობს უკან დახევა.',
+      },
     },
     start: 'დაიწყე: დონე {id}',
     continue: 'გააგრძელე: დონე {id}',
@@ -169,7 +173,7 @@ export const ka: Dictionary = {
     replace: 'მთლიანად შეცვლა',
     delete: 'წაშლა',
     saved: 'შენახულია ბოლო კომიტში',
-    work: { untracked: 'ახალი', modified: 'შეცვლილი', deleted: 'წაშლილი' },
+    work: { untracked: 'ახალი', modified: 'შეცვლილი', deleted: 'წაშლილი', conflict: 'კონფლიქტი' },
     staged: {
       added: 'მომზადებული, ახალი',
       modified: 'მომზადებული',
@@ -182,6 +186,7 @@ export const ka: Dictionary = {
     noRepoText: 'Git ამ საქაღალდეს ჯერ არ აკვირდება. დასაწყებად აკრიფე {cmd}.',
     firstCommit: 'პირველი კომიტი',
     nextCommit: 'შემდეგი კომიტი',
+    mergeCommit: 'გაერთიანების კომიტი',
     older: 'ძველი',
     newer: 'ახალი',
   },
@@ -196,6 +201,10 @@ export const ka: Dictionary = {
     },
     branches: 'ბრანჩები: {list}.',
     files: 'სამუშაო საქაღალდეში შეცვლილია {changed} ფაილი, მომზადებულია {staged}.',
+    merging: {
+      one: 'გაერთიანება დაუსრულებელია; კონფლიქტშია {count} ფაილი.',
+      other: 'გაერთიანება დაუსრულებელია; კონფლიქტშია {count} ფაილი.',
+    },
   },
   events: {
     branchAndSwitch: 'ახალი ბრანჩი {name}, HEAD მასზე გადავიდა',
@@ -209,5 +218,14 @@ export const ka: Dictionary = {
     headDetached: 'HEAD ბრანჩს მოწყდა და პირდაპირ კომიტზე {hash} დგას',
     unstaged: '{path} მოსამზადებელი არიდან გამოვიდა',
     restored: '{path} შენახულ ვერსიას დაუბრუნდა',
+    fastForward:
+      '{branch} წინ გადაიწია {hash} კომიტამდე: ეს fast-forward-ია, გაერთიანების კომიტი არ დასჭირდა',
+    mergeCommit: 'გაერთიანების კომიტი {hash} ორ ბრანჩს აერთებს',
+    conflict: {
+      one: '{name} თავისით ვერ გაერთიანდა: კონფლიქტშია {count} ფაილი',
+      other: '{name} თავისით ვერ გაერთიანდა: კონფლიქტშია {count} ფაილი',
+    },
+    resolved: '{path}-ის კონფლიქტი გადაწყვეტილად მოინიშნა',
+    mergeAborted: 'გაერთიანება გაუქმდა: ყველაფერი ისე დაბრუნდა, როგორც იყო',
   },
 };

@@ -274,3 +274,128 @@ export const gitCheckout: CommandDoc = {
     },
   },
 };
+
+export const gitMerge: CommandDoc = {
+  slug: 'git-merge',
+  name: 'git merge',
+  group: 'git',
+  forms: [
+    {
+      syntax: 'git merge <branch>',
+      text: {
+        en: 'Bring the commits of another branch (or a commit) into the branch you are on.',
+        ka: 'სხვა ბრანჩის (ან კომიტის) კომიტებს იმ ბრანჩში გადმოიტანს, რომელზეც დგახარ.',
+      },
+    },
+    {
+      syntax: 'git merge --abort',
+      text: {
+        en: 'Cancel a merge that stopped on conflicts and go back to how things were.',
+        ka: 'აუქმებს კონფლიქტზე გაჩერებულ გაერთიანებას და ყველაფერს წინა მდგომარეობას უბრუნებს.',
+      },
+    },
+    {
+      syntax: 'git merge --continue',
+      text: {
+        en: 'Finish a merge once every conflict is resolved, the same as `git commit`.',
+        ka: 'ასრულებს გაერთიანებას, როცა ყველა კონფლიქტი გადაწყვეტილია, ისევე როგორც `git commit`.',
+      },
+    },
+  ],
+  options: [
+    {
+      flag: '--no-ff',
+      text: {
+        en: 'Always make a merge commit, even when a fast-forward is possible.',
+        ka: 'გაერთიანების კომიტს ყოველთვის ქმნის, მაშინაც, როცა fast-forward შესაძლებელია.',
+      },
+    },
+    {
+      flag: '--ff-only',
+      text: {
+        en: 'Only fast-forward. If both branches have new commits, stop instead of merging.',
+        ka: 'მხოლოდ fast-forward. თუ ორივე ბრანჩზე ახალი კომიტებია, გაერთიანების ნაცვლად ჩერდება.',
+      },
+    },
+    {
+      flag: '--ff',
+      text: {
+        en: 'Fast-forward when possible, otherwise make a merge commit (the default).',
+        ka: 'როცა შესაძლებელია, fast-forward-ს აკეთებს, თუ არა და, გაერთიანების კომიტს ქმნის (ნაგულისხმევი).',
+      },
+    },
+    {
+      flag: '-m, --message <message>',
+      text: {
+        en: "The merge commit's message instead of Git's `Merge branch '...'`.",
+        ka: "გაერთიანების კომიტის შეტყობინება Git-ის `Merge branch '...'`-ის ნაცვლად.",
+      },
+    },
+    {
+      flag: '--abort',
+      text: {
+        en: 'Cancel the waiting merge.',
+        ka: 'აუქმებს დაუსრულებელ გაერთიანებას.',
+      },
+    },
+    {
+      flag: '--continue',
+      text: {
+        en: 'Commit the waiting merge after the conflicts are resolved.',
+        ka: 'კონფლიქტების გადაწყვეტის შემდეგ დაუსრულებელ გაერთიანებას აკომიტებს.',
+      },
+    },
+  ],
+  concepts: ['merging', 'branches'],
+  examples: {
+    noFf: {
+      files: RECIPE,
+      setup: [
+        ...TWO_COMMITS,
+        'git switch -c spicy',
+        'echo "- pepper" >> recipe.txt',
+        'git commit -am "Add pepper"',
+        'git switch main',
+      ],
+      commands: [
+        'git merge --no-ff -m "Bring in the spicy version" spicy',
+        'git log --oneline --graph',
+      ],
+      graph: true,
+    },
+  },
+  text: {
+    en: {
+      summary:
+        'Joins another branch into the one you are on: a fast-forward when your branch has nothing new, otherwise a merge commit. A conflict stops it until you choose.',
+      body: [
+        {
+          type: 'example',
+          example: 'noFf',
+          caption: 'A fast-forward was possible, but --no-ff makes a merge commit anyway.',
+        },
+        {
+          type: 'note',
+          tone: 'tip',
+          text: 'Fast-forwards, merge commits and conflicts are explained step by step in [Merging](merging).',
+        },
+      ],
+    },
+    ka: {
+      summary:
+        'სხვა ბრანჩს იმ ბრანჩს უერთებს, რომელზეც დგახარ: თუ შენს ბრანჩზე ახალი არაფერია, fast-forward-ს აკეთებს, თუ არა და, გაერთიანების კომიტს ქმნის. კონფლიქტისას ჩერდება, სანამ არჩევანს არ გააკეთებ.',
+      body: [
+        {
+          type: 'example',
+          example: 'noFf',
+          caption: 'fast-forward შესაძლებელი იყო, მაგრამ --no-ff მაინც ქმნის გაერთიანების კომიტს.',
+        },
+        {
+          type: 'note',
+          tone: 'tip',
+          text: 'fast-forward, გაერთიანების კომიტი და კონფლიქტები ნაბიჯ-ნაბიჯ ახსნილია გვერდზე [გაერთიანება](merging).',
+        },
+      ],
+    },
+  },
+};

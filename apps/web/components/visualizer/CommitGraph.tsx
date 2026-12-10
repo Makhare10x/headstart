@@ -258,10 +258,11 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
   const headCommit = scene.commits.find((c) => c.hash === scene.head.hash);
   const headAt = scene.head.hash ? pos.get(scene.head.hash) : undefined;
 
-  // The commit that `git commit` would make next, while something is staged.
+  // The commit that `git commit` would make next, while something is staged or a merge waits.
+  const mergeAt = scene.merge ? pos.get(scene.merge.hash) : undefined;
   const ghost: Point | null = unborn
     ? { x: LEFT, y: top }
-    : scene.stagedCount > 0 && headAt && headCommit
+    : (scene.stagedCount > 0 || scene.merge) && headAt && headCommit
       ? { x: LEFT + scene.commits.length * STEP, y: headAt.y }
       : null;
 
@@ -443,6 +444,18 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
                   strokeDasharray="5 5"
                 />
               )}
+              {/* A waiting merge commit gets a second parent: the commit being merged in. */}
+              {!unborn && mergeAt && (
+                <line
+                  x1={mergeAt.x - ghost.x + R}
+                  y1={mergeAt.y - ghost.y}
+                  x2={-R}
+                  y2={0}
+                  stroke={BRAND}
+                  strokeWidth={3}
+                  strokeDasharray="5 5"
+                />
+              )}
               <motion.circle
                 r={R}
                 fill="#fff"
@@ -459,7 +472,7 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
                 fill="#8a837a"
                 fontFamily="var(--font-body)"
               >
-                {unborn ? g.firstCommit : g.nextCommit}
+                {unborn ? g.firstCommit : mergeAt ? g.mergeCommit : g.nextCommit}
               </text>
             </motion.g>
           )}

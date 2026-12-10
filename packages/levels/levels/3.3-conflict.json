@@ -1,0 +1,94 @@
+{
+  "id": "3.3",
+  "world": 3,
+  "title": "Conflict!",
+  "goal": "Merge rename into main. Both branches changed the book's title, so you pick the final one.",
+  "story": {
+    "intro": "Two cooks renamed the recipe book at the same time, each in their own way. Git can't guess which title wins. That's a conflict, and it's your call.",
+    "outro": "Conflict solved! Git marks the clash, you choose the text, then git add and git commit finish the merge. Nothing scary about it."
+  },
+  "start": {
+    "files": {
+      "title.txt": "Recipes from grandma\n",
+      "soups.txt": "Soups\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the recipe book\"",
+      "git switch -c rename",
+      "echo \"Best recipes in Tbilisi\" > title.txt",
+      "echo \"- kharcho\" >> soups.txt",
+      "git commit -am \"Rename the book\"",
+      "git switch main",
+      "echo \"Our family recipes\" > title.txt",
+      "git commit -am \"Pick a family title\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "no-conflict-markers",
+      "label": "title.txt has no conflict markers",
+      "path": "title.txt"
+    },
+    {
+      "type": "branch-contains",
+      "label": "main has the rename commit",
+      "branch": "main",
+      "message": "Rename the book"
+    },
+    {
+      "type": "merge-commit",
+      "label": "main ends with a merge commit",
+      "branch": "main"
+    },
+    {
+      "type": "clean-worktree",
+      "label": "Nothing is left to commit"
+    }
+  ],
+  "hints": [
+    "Run git merge rename and read what Git says. Then look inside the file with cat title.txt.",
+    "Git put both titles in title.txt between <<<<<<<, ======= and >>>>>>>. Replace the whole file with one title, then git add it and git commit.",
+    "Type: git merge rename, echo \"Our family recipes\" > title.txt, git add title.txt, git commit"
+  ],
+  "mistakes": [
+    {
+      "goal": 0,
+      "example": "git merge rename",
+      "text": "That's the conflict! title.txt now holds both titles between the markers. Write one final title over the whole file, like echo \"Our family recipes\" > title.txt, then git add title.txt and git commit."
+    }
+  ],
+  "par": 6,
+  "solution": [
+    "git merge rename",
+    "cat title.txt",
+    "echo \"Our family recipes from Tbilisi\" > title.txt",
+    "git add title.txt",
+    "git commit"
+  ],
+  "translations": {
+    "ka": {
+      "title": "კონფლიქტი!",
+      "goal": "rename main-ში გააერთიანე. ორივე ბრანჩმა წიგნის სათაური შეცვალა, ამიტომ საბოლოო სათაურს შენ აირჩევ.",
+      "story": {
+        "intro": "ორმა მზარეულმა რეცეპტების წიგნს ერთდროულად, თავისებურად გადაარქვა სახელი. Git ვერ გამოიცნობს, რომელი სათაური უნდა დარჩეს. ეს კონფლიქტია და გადაწყვეტილება შენზეა.",
+        "outro": "კონფლიქტი მოგვარებულია! Git შეჯახებას მონიშნავს, ტექსტს შენ ირჩევ, git add და git commit კი გაერთიანებას ასრულებს. საშიში არაფერია."
+      },
+      "goals": [
+        "title.txt-ში კონფლიქტის ნიშნები არ არის",
+        "main-ში არის სახელის გადარქმევის კომიტი",
+        "main გაერთიანების კომიტით მთავრდება",
+        "დასაკომიტებელი აღარაფერი დარჩა"
+      ],
+      "hints": [
+        "გაუშვი git merge rename და წაიკითხე, რას ამბობს Git. მერე ფაილის შიგთავსი cat title.txt-ით ნახე.",
+        "Git-მა ორივე სათაური title.txt-ში <<<<<<<, ======= და >>>>>>> ნიშნებს შორის ჩაწერა. მთელი ფაილი ერთი სათაურით ჩაანაცვლე, მერე git add-ით მოამზადე და გაუშვი git commit.",
+        "აკრიფე: git merge rename, echo \"Our family recipes\" > title.txt, git add title.txt, git commit"
+      ],
+      "mistakes": [
+        "აი, კონფლიქტიც! title.txt-ში ახლა ორივე სათაურია ნიშნებს შორის. მთელ ფაილში ერთი საბოლოო სათაური ჩაწერე, მაგალითად: echo \"Our family recipes\" > title.txt, მერე გაუშვი git add title.txt და git commit."
+      ]
+    }
+  }
+}

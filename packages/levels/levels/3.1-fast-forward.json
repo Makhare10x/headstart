@@ -1,0 +1,82 @@
+{
+  "id": "3.1",
+  "world": 3,
+  "title": "Fast-forward",
+  "goal": "Bring the two desserts from the desserts branch into main.",
+  "story": {
+    "intro": "The pastry chef finished two desserts on their own branch. Nobody touched main in the meantime, so joining them should be easy.",
+    "outro": "That was a fast-forward: main had nothing new, so Git just slid it forward to where desserts was. No merge commit needed."
+  },
+  "start": {
+    "files": {
+      "desserts.txt": "Desserts\n"
+    },
+    "setup": [
+      "git init",
+      "git add desserts.txt",
+      "git commit -m \"Start the dessert page\"",
+      "git switch -c desserts",
+      "echo \"- honey cake\" >> desserts.txt",
+      "git commit -am \"Add honey cake\"",
+      "echo \"- churchkhela\" >> desserts.txt",
+      "git commit -am \"Add churchkhela\"",
+      "git switch main"
+    ]
+  },
+  "goals": [
+    {
+      "type": "head-on-branch",
+      "label": "You are on main",
+      "branch": "main"
+    },
+    {
+      "type": "branch-contains",
+      "label": "main has the churchkhela commit",
+      "branch": "main",
+      "message": "Add churchkhela"
+    },
+    {
+      "type": "branch-at",
+      "label": "main and desserts point at the same commit",
+      "branch": "main",
+      "of": "desserts"
+    }
+  ],
+  "hints": [
+    "Look at the graph with git log --oneline --graph --all. desserts is simply ahead of main.",
+    "git merge <branch> brings another branch into the branch you are on. Stay on main.",
+    "Type: git merge desserts"
+  ],
+  "mistakes": [
+    {
+      "goal": 0,
+      "example": "git switch desserts",
+      "text": "You moved onto desserts. git merge pulls another branch into the one you are on, so go back with git switch main and merge from there."
+    }
+  ],
+  "par": 2,
+  "solution": ["git log --oneline --graph --all", "git merge desserts"],
+  "translations": {
+    "ka": {
+      "title": "წინ გადაწევა",
+      "goal": "desserts ბრანჩიდან ორი დესერტი main-ში გადმოიტანე.",
+      "story": {
+        "intro": "საკონდიტრო შეფმა ორი დესერტი საკუთარ ბრანჩზე დაასრულა. ამასობაში main-ს არავინ შეხებია, ამიტომ მათი გაერთიანება ადვილი უნდა იყოს.",
+        "outro": "ეს იყო fast-forward: main-ზე ახალი არაფერი იყო, ამიტომ Git-მა ის უბრალოდ წინ, desserts-ის კომიტამდე გადაწია. გაერთიანების კომიტი არ დასჭირდა."
+      },
+      "goals": [
+        "main-ზე დგახარ",
+        "main-ში არის ჩურჩხელის კომიტი",
+        "main და desserts ერთსა და იმავე კომიტზე მიუთითებს"
+      ],
+      "hints": [
+        "გრაფი git log --oneline --graph --all-ით ნახე. desserts უბრალოდ main-ზე წინ არის.",
+        "git merge <ბრანჩი> სხვა ბრანჩს იმ ბრანჩში გადმოიტანს, რომელზეც დგახარ. main-ზე დარჩი.",
+        "აკრიფე: git merge desserts"
+      ],
+      "mistakes": [
+        "desserts-ზე გადახვედი. git merge სხვა ბრანჩს იმ ბრანჩში გადმოიტანს, რომელზეც დგახარ, ამიტომ git switch main-ით დაბრუნდი და გაერთიანება იქიდან გააკეთე."
+      ]
+    }
+  }
+}

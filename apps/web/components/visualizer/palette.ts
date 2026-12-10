@@ -32,4 +32,5 @@ export const WORK_BADGE_CLASS: Record<Exclude<WorkState, 'clean'>, string> = {
   untracked: 'bg-sunken text-ink-soft',
   modified: 'bg-orange-soft text-orange',
   deleted: 'bg-brand-soft text-brand',
+  conflict: 'bg-brand text-white',
 };

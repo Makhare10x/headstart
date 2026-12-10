@@ -46,6 +46,26 @@ export interface GitRepo {
   index: TreeMap;
   /** Where HEAD has been, newest last. */
   reflog: ReflogEntry[];
+  /** Set while a merge has stopped to let the learner fix conflicts (Git's `MERGE_HEAD`). */
+  merge?: MergeInProgress;
+}
+
+/** How a path ended up unmerged, as `git status` names it. */
+export type ConflictKind = 'both-modified' | 'both-added' | 'deleted-by-us' | 'deleted-by-them';
+
+/** A merge waiting for `git commit` or `git merge --abort`. */
+export interface MergeInProgress {
+  /** The commit being merged in (`MERGE_HEAD`). */
+  head: Hash;
+  /** Where HEAD was before the merge (`ORIG_HEAD`), for `--abort`. */
+  origHead: Hash;
+  /** The commit message waiting in `MERGE_MSG`. */
+  message: string;
+  /**
+   * Paths still unmerged, with the conflict kind. The staging area keeps "our" version of each
+   * (real Git keeps three stages); `git add` resolves a path and removes it from here.
+   */
+  conflicts: Record<string, ConflictKind>;
 }
 
 export interface RepoState {
@@ -124,6 +144,14 @@ export type EngineEvent =
    */
   | { type: 'head-moved'; from: string; to: string; hash: Hash | null; detached?: boolean }
   | { type: 'history-shown'; hashes: Hash[] }
+  /** `git merge` moved the branch forward without a merge commit. */
+  | { type: 'merge-fast-forward'; branch: string | null; from: Hash; to: Hash; merged: string }
+  /** `git merge` stopped with conflicts in these paths; the merge waits for `git commit`. */
+  | { type: 'merge-conflict'; paths: string[]; merged: string; hash: Hash }
+  /** `git add` marked a conflicted path as resolved. */
+  | { type: 'conflict-resolved'; path: string }
+  /** `git merge --abort` put HEAD, the staging area and the files back as they were. */
+  | { type: 'merge-aborted'; hash: Hash }
   /** `git diff` printed changes for these paths (none when nothing differs). */
   | { type: 'diff-shown'; paths: string[] }
   | { type: 'terminal-cleared' };

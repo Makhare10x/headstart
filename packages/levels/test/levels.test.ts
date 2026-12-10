@@ -1,4 +1,4 @@
-import { createRepoState, execute, type RepoState } from '@headstart/engine';
+import { createRepoState, type ExecResult, execute, type RepoState } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
 import {
   checkGoals,
@@ -9,11 +9,15 @@ import {
   localizeLevel,
 } from '../src/index';
 
+/** A command worked: it exited 0, or it is a `git merge` that stopped to let you fix conflicts. */
+const worked = (line: string, result: ExecResult) =>
+  result.exitCode === 0 || (line.startsWith('git merge') && result.state.git?.merge !== undefined);
+
 function startState(level: Level): RepoState {
   let state = createRepoState({ files: level.start.files });
   for (const line of level.start.setup) {
     const result = execute(state, line);
-    if (result.exitCode !== 0) throw new Error(`Level ${level.id} setup failed at "${line}"`);
+    if (!worked(line, result)) throw new Error(`Level ${level.id} setup failed at "${line}"`);
     state = result.state;
   }
   return state;
@@ -53,7 +57,7 @@ describe('level files', () => {
       for (const mistake of level.mistakes) {
         expect(level.goals[mistake.goal], 'mistake points at a missing goal').toBeDefined();
         const after = execute(start, mistake.example);
-        expect(after.exitCode, `"${mistake.example}" failed`).toBe(0);
+        expect(worked(mistake.example, after), `"${mistake.example}" failed`).toBe(true);
         const now = checkGoals(after.state, level.goals);
         expect(findMistake(level.mistakes, atStart, now)).toBe(mistake);
       }
@@ -63,7 +67,7 @@ describe('level files', () => {
       let state = startState(level);
       for (const line of level.solution) {
         const result = execute(state, line);
-        expect(result.exitCode, `"${line}" failed`).toBe(0);
+        expect(worked(line, result), `"${line}" failed`).toBe(true);
         state = result.state;
       }
       expect(checkGoals(state, level.goals)).toEqual(level.goals.map(() => true));
@@ -89,6 +93,21 @@ describe('goal checks', () => {
     expect(answer(egg.hash.slice(0, 7))).toBe(false);
     expect(answer(cheese.hash.slice(0, 3))).toBe(false);
     expect(answer('Add cheese')).toBe(false);
+  });
+
+  it('tells a fast-forward from a merge commit', () => {
+    const l = level('3.1');
+    expect(checkGoals(play(startState(l), ['git merge --no-ff desserts']), l.goals)).toEqual([
+      true,
+      true,
+      false,
+    ]);
+  });
+
+  it('does not accept a conflict committed with its markers', () => {
+    const l = level('3.3');
+    const sloppy = play(startState(l), ['git merge rename', 'git commit -am "Merge"']);
+    expect(checkGoals(sloppy, l.goals)).toEqual([false, true, true, true]);
   });
 
   it('does not count a staged cat change, or a deleted file, as undone', () => {

@@ -5,6 +5,7 @@ import { commits } from './concepts/commits';
 import { diff } from './concepts/diff';
 import { head } from './concepts/head';
 import { history } from './concepts/history';
+import { merging } from './concepts/merging';
 import { repository } from './concepts/repository';
 import { staging } from './concepts/staging';
 import { switching } from './concepts/switching';
@@ -28,6 +29,7 @@ export const concepts: Concept[] = [
   branches,
   switching,
   head,
+  merging,
 ];
 
 export const findConcept = (slug: string): Concept | undefined =>

@@ -1,0 +1,82 @@
+{
+  "id": "3.4",
+  "world": 3,
+  "title": "Abort mission",
+  "goal": "Someone started merging the experiment branch and hit a conflict. Cancel the merge so main is back as it was.",
+  "story": {
+    "intro": "Ice cream soup on the menu? The experiment branch was a bad idea, and merging it ran into a conflict. You don't have to fix it: you can back out.",
+    "outro": "Phew. git merge --abort puts HEAD, the staging area and your files back to how they were before the merge, as if it never happened."
+  },
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n- soup of the day\n"
+    },
+    "setup": [
+      "git init",
+      "git add menu.txt",
+      "git commit -m \"Write the menu\"",
+      "git switch -c experiment",
+      "echo \"Menu\" > menu.txt",
+      "echo \"- ice cream soup\" >> menu.txt",
+      "git commit -am \"Try ice cream soup\"",
+      "git switch main",
+      "echo \"Menu\" > menu.txt",
+      "echo \"- kharcho\" >> menu.txt",
+      "git commit -am \"Serve kharcho\"",
+      "git merge experiment"
+    ]
+  },
+  "goals": [
+    {
+      "type": "no-merge-in-progress",
+      "label": "No merge is waiting"
+    },
+    {
+      "type": "branch-lacks",
+      "label": "main does not have the ice cream soup",
+      "branch": "main",
+      "message": "Try ice cream soup"
+    },
+    {
+      "type": "clean-worktree",
+      "label": "Nothing is left to commit"
+    }
+  ],
+  "hints": [
+    "Run git status. Git says what is going on and how to get out.",
+    "You don't have to finish a merge. git merge has an option that cancels it.",
+    "Type: git merge --abort"
+  ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git commit -am \"Merge experiment\"",
+      "text": "That finished the merge, so the ice cream soup is on main now. Press Undo and try git merge --abort instead."
+    }
+  ],
+  "par": 2,
+  "solution": ["git status", "git merge --abort"],
+  "translations": {
+    "ka": {
+      "title": "მისია გაუქმებულია",
+      "goal": "ვიღაცამ experiment ბრანჩის გაერთიანება დაიწყო და კონფლიქტს წააწყდა. გააუქმე გაერთიანება, რომ main ისეთი გახდეს, როგორიც იყო.",
+      "story": {
+        "intro": "ნაყინის წვნიანი მენიუში? experiment ბრანჩი ცუდი იდეა იყო და მისი გაერთიანება კონფლიქტს წააწყდა. მისი გასწორება აუცილებელი არ არის: შეგიძლია უკან დაიხიო.",
+        "outro": "უფ! git merge --abort HEAD-ს, მოსამზადებელ არეს და ფაილებს გაერთიანებამდე არსებულ მდგომარეობას უბრუნებს, თითქოს არაფერი მომხდარა."
+      },
+      "goals": [
+        "დაუსრულებელი გაერთიანება აღარ არის",
+        "main-ში ნაყინის წვნიანი არ არის",
+        "დასაკომიტებელი აღარაფერი დარჩა"
+      ],
+      "hints": [
+        "გაუშვი git status. Git გეტყვის, რა ხდება და როგორ გამოხვიდე ამ მდგომარეობიდან.",
+        "გაერთიანების დასრულება აუცილებელი არ არის. git merge-ს აქვს პარამეტრი, რომელიც მას აუქმებს.",
+        "აკრიფე: git merge --abort"
+      ],
+      "mistakes": [
+        "ამით გაერთიანება დასრულდა და ნაყინის წვნიანი ახლა main-შია. დააჭირე „უკან“ და ამის ნაცვლად სცადე git merge --abort."
+      ]
+    }
+  }
+}

@@ -39,7 +39,7 @@ export interface DiffOp {
 }
 
 /** Lines with their newlines kept, so `x` and `x\n` differ, as they do for Git. */
-function rawLines(text: string): string[] {
+export function rawLines(text: string): string[] {
   return text.match(/[^\n]*\n|[^\n]+$/g) ?? [];
 }
 
@@ -144,4 +144,52 @@ export function buildHunks(before: string, after: string, context = 3): Hunk[] {
     });
   }
   return hunks;
+}
+
+const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+
+/** Git's summary line, like ` 2 files changed, 3 insertions(+), 1 deletion(-)`. */
+export function changeSummary(files: number, counts: LineCounts): string {
+  let summary = ` ${plural(files, 'file')} changed`;
+  if (files === 0) return summary;
+  const { insertions, deletions } = counts;
+  if (insertions > 0 || deletions === 0) summary += `, ${plural(insertions, 'insertion')}(+)`;
+  if (deletions > 0 || insertions === 0) summary += `, ${plural(deletions, 'deletion')}(-)`;
+  return summary;
+}
+
+export interface StatEntry extends LineCounts {
+  path: string;
+}
+
+/**
+ * The `--stat` rows `git merge` prints, like ` notes.txt | 3 ++-`, for an 80-column
+ * terminal; `changeSummary` gives the line after them. Bars shrink the way Git's do when
+ * they would not fit.
+ */
+export function diffStat(entries: StatEntry[]): { text: string; plus: string; minus: string }[] {
+  const width = 80;
+  const nameWidth = Math.max(0, ...entries.map((e) => e.path.length));
+  const maxChange = Math.max(0, ...entries.map((e) => e.insertions + e.deletions));
+  const numberWidth = String(maxChange).length;
+  let graphWidth = maxChange;
+  if (nameWidth + numberWidth + 6 + graphWidth > width) {
+    const limit = Math.floor((width * 3) / 8) - numberWidth - 6;
+    if (graphWidth > limit) graphWidth = Math.max(6, limit);
+  }
+  const scale = (n: number) =>
+    maxChange > graphWidth && n > 0 ? 1 + Math.floor((n * (graphWidth - 1)) / maxChange) : n;
+  return entries.map((e) => {
+    const total = e.insertions + e.deletions;
+    let plus = scale(e.insertions);
+    let minus = scale(e.deletions);
+    if (maxChange > graphWidth) {
+      // Git scales the total first and splits it, so bars never exceed the graph width.
+      const scaledTotal = scale(total);
+      plus = Math.min(plus, scaledTotal);
+      minus = scaledTotal - plus;
+    }
+    const text = ` ${e.path.padEnd(nameWidth)} | ${String(total).padStart(numberWidth)}${total > 0 ? ' ' : ''}`;
+    return { text, plus: '+'.repeat(plus), minus: '-'.repeat(minus) };
+  });
 }
