@@ -41,6 +41,10 @@ export const en = {
         title: 'Branch Forest',
         text: 'Grow new lines of history, travel back in time and tidy up when you are done.',
       },
+      3: {
+        title: 'Merge River',
+        text: 'Bring branches back together, sort out conflicts and know when to back out.',
+      },
     } as Record<number, { title: string; text: string }>,
     start: 'Start: level {id}',
     continue: 'Continue: level {id}',
@@ -166,7 +170,7 @@ export const en = {
     replace: 'Replace all',
     delete: 'Delete',
     saved: 'Saved in the last commit',
-    work: { untracked: 'new', modified: 'modified', deleted: 'deleted' },
+    work: { untracked: 'new', modified: 'modified', deleted: 'deleted', conflict: 'conflict' },
     staged: { added: 'staged new', modified: 'staged', deleted: 'staged delete' },
   },
   graph: {
@@ -175,6 +179,7 @@ export const en = {
     noRepoText: 'This folder is not tracked by Git. Type {cmd} to start one.',
     firstCommit: 'first commit',
     nextCommit: 'next commit',
+    mergeCommit: 'merge commit',
     older: 'older',
     newer: 'newer',
   },
@@ -189,6 +194,10 @@ export const en = {
     },
     branches: 'Branches: {list}.',
     files: '{changed} file(s) changed in the working directory, {staged} staged.',
+    merging: {
+      one: 'A merge is waiting to be finished; {count} file is in conflict.',
+      other: 'A merge is waiting to be finished; {count} files are in conflict.',
+    },
   },
   events: {
     branchAndSwitch: 'New branch {name}, and HEAD moved onto it',
@@ -202,6 +211,14 @@ export const en = {
     headDetached: 'HEAD detached at {hash}: it points at a commit, not a branch',
     unstaged: '{path} left the staging area',
     restored: '{path} is back to its saved version',
+    fastForward: '{branch} moved forward to {hash}: a fast-forward, no merge commit needed',
+    mergeCommit: 'Merge commit {hash} joins two branches',
+    conflict: {
+      one: '{name} could not be merged by itself: {count} file has a conflict',
+      other: '{name} could not be merged by itself: {count} files have conflicts',
+    },
+    resolved: 'Conflict in {path} marked as resolved',
+    mergeAborted: 'Merge aborted: everything is back as it was',
   },
 };
 

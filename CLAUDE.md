@@ -91,7 +91,8 @@ the Zod schema in `src/schema.ts`. `checkGoals` checks the resulting repository,
 typed. A level's optional `mistakes` explain common slips (such as `git add .` staging a file
 that had to stay out): Hedi shows one while its goal is broken though it held at the start
 (`findMistake`), and a test runs each mistake's `example` to prove it triggers. `localizeLevel` applies `translations.ka`. Tests play every level's `solution` within
-`par` and require a complete Georgian translation.
+`par` and require a complete Georgian translation. Setup, solution and mistake commands must
+succeed, except a `git merge` that stops on a conflict (so a level can start mid-merge, like 3.4).
 
 Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
 `Concept` per file in `docs/concepts/`, listed in reading order in `docs/index.ts`. Each holds
@@ -142,7 +143,15 @@ animated 2D graph and file tree, sandbox file actions, game screen, Georgian and
 Level map with stars and progress saved locally (`lib/progress.ts`: one star for solving, one
 for par, one for no hints; each level opens when the one before is done; work in progress on each
 level and in the sandbox is saved in `localStorage` and restored).
-Next: merge (fast-forward, 3-way, conflicts, `--abort`) and levels 3.1 to 3.4; World 0 intro.
+Merge (World 3): fast-forward, 3-way merge commits, conflicts (markers, unmerged status,
+`diff --cc`, finish with `add` + `commit`), `--abort`, `--continue`, `--no-ff`, `--ff-only`, `-m`;
+levels 3.1 to 3.4 and the merging concept page.
+Next: World 0 intro, then playtesting with beginners and polish.
+
+`packages/engine/src/merge3.ts` is a line-based 3-way merge checked against `git merge-file`
+(changes on neighbouring lines conflict, as in Git). While a merge waits, `repo.merge` holds
+`MERGE_HEAD`, `ORIG_HEAD`, the prepared message and the unmerged paths; the staging area keeps
+"our" version of each unmerged path instead of Git's three stages.
 
 `buildHunks` in `packages/engine/src/diff.ts` matches real Git except where a repeated line can
 be placed in more than one spot (Git's slider heuristics decide those). `packages/engine/src/graph.ts`

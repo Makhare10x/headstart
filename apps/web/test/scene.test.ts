@@ -146,3 +146,60 @@ describe('game store', () => {
     expect(store.getState().entries).toEqual([]);
   });
 });
+
+describe('merges in the scene', () => {
+  const split = () =>
+    run(
+      [
+        'git switch -c side',
+        'echo side > a',
+        'git commit -am side',
+        'git switch main',
+        'echo main > a',
+        'git commit -am main',
+      ],
+      committed(),
+    );
+
+  it('marks conflicted files and the waiting merge', () => {
+    const before = split();
+    const r = execute(before, 'git merge side');
+    expect(describeEvents(r.events)).toBe(
+      'side could not be merged by itself: 1 file has a conflict',
+    );
+    const scene = buildScene(r.state);
+    expect(scene.files).toEqual([{ path: 'a', work: 'conflict', staged: null }]);
+    expect(scene.merge).toEqual({ hash: before.git!.branches.side, conflicts: ['a'] });
+    expect(describeScene(scene)).toContain('1 file is in conflict');
+
+    const resolved = execute(run(['echo both > a'], r.state), 'git add a');
+    expect(describeEvents(resolved.events)).toBe('Conflict in a marked as resolved');
+    expect(buildScene(resolved.state).merge).toEqual({
+      hash: before.git!.branches.side,
+      conflicts: [],
+    });
+    const done = execute(resolved.state, 'git commit');
+    expect(describeEvents(done.events)).toMatch(/^Merge commit [0-9a-f]{7} joins two branches$/);
+    expect(buildScene(done.state).merge).toBeNull();
+    expect(describeEvents(execute(r.state, 'git merge --abort').events)).toBe(
+      'Merge aborted: everything is back as it was',
+    );
+  });
+
+  it('describes a fast-forward', () => {
+    const state = run(
+      [
+        'git branch ahead',
+        'git switch ahead',
+        'echo 2 >> a',
+        'git commit -am two',
+        'git switch main',
+      ],
+      committed(),
+    );
+    const r = execute(state, 'git merge ahead');
+    expect(describeEvents(r.events)).toBe(
+      `main moved forward to ${state.git!.branches.ahead!.slice(0, 7)}: a fast-forward, no merge commit needed`,
+    );
+  });
+});

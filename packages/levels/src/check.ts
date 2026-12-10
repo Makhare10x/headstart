@@ -1,5 +1,6 @@
 import {
   getStatus,
+  hasConflictMarkers,
   hashBlob,
   headCommit,
   type RepoState,
@@ -28,7 +29,13 @@ export function checkGoal(state: RepoState, goal: Goal): boolean {
       return head?.files[goal.path] !== undefined;
     case 'clean-worktree': {
       const status = getStatus(state)!;
-      return status.staged.length + status.unstaged.length + status.untracked.length === 0;
+      return (
+        status.staged.length +
+          status.unstaged.length +
+          status.untracked.length +
+          status.unmerged.length ===
+        0
+      );
     }
     case 'change-not-staged':
       return !getStatus(state)!.staged.some((c) => c.path === goal.path);
@@ -68,6 +75,21 @@ export function checkGoal(state: RepoState, goal: Goal): boolean {
       if (!tip || !other) return false;
       const theirs = new Set(reachableCommits(repo, [other]).map((c) => c.hash));
       return reachableCommits(repo, [tip]).some((c) => !theirs.has(c.hash));
+    }
+    case 'branch-at': {
+      const tip = repo.branches[goal.branch];
+      return tip !== undefined && tip === repo.branches[goal.of];
+    }
+    case 'merge-commit': {
+      const tip = repo.branches[goal.branch];
+      return tip !== undefined && repo.commits[tip]!.parents.length === 2;
+    }
+    case 'no-merge-in-progress':
+      return repo.merge === undefined;
+    case 'no-conflict-markers': {
+      const blob = head?.files[goal.path];
+      const committed = blob === undefined ? '' : (repo.blobs[blob] ?? '');
+      return !hasConflictMarkers(state.worktree[goal.path] ?? '') && !hasConflictMarkers(committed);
     }
   }
 }

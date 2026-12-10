@@ -4,6 +4,7 @@ import { gitCommit } from './commands/git-commit';
 import { gitDiff } from './commands/git-diff';
 import { gitInit } from './commands/git-init';
 import { gitLog } from './commands/git-log';
+import { gitMerge } from './commands/git-merge';
 import { gitRestore } from './commands/git-restore';
 import { gitStatus } from './commands/git-status';
 import { gitCheckout, gitSwitch } from './commands/git-switch';
@@ -22,6 +23,7 @@ const GIT_COMMANDS: Record<string, GitHandler> = {
   commit: gitCommit,
   diff: gitDiff,
   log: gitLog,
+  merge: gitMerge,
   restore: gitRestore,
   status: gitStatus,
   switch: gitSwitch,
@@ -35,7 +37,6 @@ const PLANNED_GIT_COMMANDS = new Set([
   'clone',
   'config',
   'fetch',
-  'merge',
   'mv',
   'pull',
   'push',

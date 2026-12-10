@@ -1,0 +1,82 @@
+{
+  "id": "3.2",
+  "world": 3,
+  "title": "Two become one",
+  "goal": "Merge salads into main, so main has both the salad and the soup.",
+  "story": {
+    "intro": "Remember the split history from World 2? Both lines grew: main got a soup, salads got a salad. Time to join them.",
+    "outro": "See the merge commit in the graph? It has two parents, one from each branch. That's how Git ties two histories back together."
+  },
+  "start": {
+    "files": {
+      "salads.txt": "Salads\n",
+      "soups.txt": "Soups\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the recipe book\"",
+      "git switch -c salads",
+      "echo \"- tomato salad\" >> salads.txt",
+      "git commit -am \"Add tomato salad\"",
+      "git switch main",
+      "echo \"- kharcho\" >> soups.txt",
+      "git commit -am \"Add kharcho\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "head-on-branch",
+      "label": "You are on main",
+      "branch": "main"
+    },
+    {
+      "type": "branch-contains",
+      "label": "main has the tomato salad",
+      "branch": "main",
+      "message": "Add tomato salad"
+    },
+    {
+      "type": "merge-commit",
+      "label": "main ends with a merge commit",
+      "branch": "main"
+    }
+  ],
+  "hints": [
+    "Both branches have a commit the other doesn't. Look with git log --oneline --graph --all.",
+    "When both sides moved on, git merge makes a new merge commit with two parents. Merge from main.",
+    "Type: git merge salads"
+  ],
+  "mistakes": [
+    {
+      "goal": 0,
+      "example": "git switch salads",
+      "text": "You moved onto salads. This time main should receive the salad, so go back with git switch main and run git merge salads there."
+    }
+  ],
+  "par": 3,
+  "solution": ["git merge salads", "git log --oneline --graph --all"],
+  "translations": {
+    "ka": {
+      "title": "ორიდან ერთი",
+      "goal": "salads main-ში გააერთიანე, რომ main-ში სალათიც იყოს და წვნიანიც.",
+      "story": {
+        "intro": "გახსოვს გაყოფილი ისტორია მეორე სამყაროდან? ორივე ხაზი გაიზარდა: main-ს წვნიანი დაემატა, salads-ს კი სალათი. დროა, ისინი გავაერთიანოთ.",
+        "outro": "ხედავ გრაფში გაერთიანების კომიტს? მას ორი მშობელი ჰყავს, თითო თითოეული ბრანჩიდან. ასე აკავშირებს Git ორ ისტორიას ერთმანეთთან."
+      },
+      "goals": [
+        "main-ზე დგახარ",
+        "main-ში არის პომიდვრის სალათი",
+        "main გაერთიანების კომიტით მთავრდება"
+      ],
+      "hints": [
+        "ორივე ბრანჩს აქვს კომიტი, რომელიც მეორეს არ აქვს. ნახე git log --oneline --graph --all-ით.",
+        "როცა ორივე მხარე წინ წავიდა, git merge ქმნის გაერთიანების ახალ კომიტს ორი მშობლით. გაერთიანება main-იდან გააკეთე.",
+        "აკრიფე: git merge salads"
+      ],
+      "mistakes": [
+        "salads-ზე გადახვედი. ამჯერად სალათი main-ს უნდა დაემატოს, ამიტომ git switch main-ით დაბრუნდი და იქ გაუშვი git merge salads."
+      ]
+    }
+  }
+}

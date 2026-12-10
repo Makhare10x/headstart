@@ -1,4 +1,12 @@
-import { hashBlob, matchesPathspec, normalizePath, PROJECT_DIR, type Run } from '../core';
+import {
+  hashBlob,
+  headFiles,
+  matchesPathspec,
+  normalizePath,
+  PROJECT_DIR,
+  type Run,
+} from '../core';
+import { hasConflictMarkers } from '../merge3';
 import type { ExecResult, GitRepo } from '../types';
 
 /** Stages the given paths; shared by `git add` and `git commit -a`. Returns the number of files staged. */
@@ -7,6 +15,25 @@ export function stagePaths(run: Run, repo: GitRepo, paths: string[]): number {
   for (const path of paths) {
     const content = run.state.worktree[path];
     const indexed = repo.index[path];
+    if (repo.merge?.conflicts[path] !== undefined) {
+      // Staging a conflicted file marks it as resolved, whatever its content.
+      delete repo.merge.conflicts[path];
+      const head = headFiles(repo)[path];
+      if (content === undefined) delete repo.index[path];
+      else {
+        const blob = hashBlob(content);
+        repo.blobs[blob] = content;
+        repo.index[path] = blob;
+      }
+      run.emit({ type: 'conflict-resolved', path });
+      const now = repo.index[path];
+      if (now !== head) {
+        const change = head === undefined ? 'added' : now === undefined ? 'deleted' : 'modified';
+        run.emit({ type: 'file-staged', path, change });
+      }
+      count++;
+      continue;
+    }
     if (content === undefined) {
       if (indexed === undefined) continue;
       delete repo.index[path];
@@ -58,7 +85,11 @@ export function gitAdd(run: Run, repo: GitRepo, args: string[]): ExecResult {
   if (all && normalized.length === 0) normalized.push('');
 
   const known = [
-    ...new Set([...Object.keys(run.state.worktree), ...Object.keys(repo.index)]),
+    ...new Set([
+      ...Object.keys(run.state.worktree),
+      ...Object.keys(repo.index),
+      ...Object.keys(repo.merge?.conflicts ?? {}),
+    ]),
   ].sort();
   const selected = new Set<string>();
   for (let i = 0; i < normalized.length; i++) {
@@ -75,6 +106,19 @@ export function gitAdd(run: Run, repo: GitRepo, args: string[]): ExecResult {
     for (const path of matches) selected.add(path);
   }
 
+  const wasConflicted = [...selected].filter((p) => repo.merge?.conflicts[p] !== undefined);
   stagePaths(run, repo, [...selected].sort());
+  const marked = wasConflicted.filter((p) => hasConflictMarkers(run.state.worktree[p] ?? ''));
+  if (marked.length > 0) {
+    run.tip({
+      en: `${marked[0]} still has conflict markers (<<<<<<<, =======, >>>>>>>). Git staged it anyway. Fix the file and git add it again before you commit.`,
+      ka: `${marked[0]}-ში კონფლიქტის ნიშნები (<<<<<<<, =======, >>>>>>>) ისევ დარჩა. Git-მა ფაილი მაინც მოამზადა. დაკომიტებამდე ფაილი გაასწორე და ისევ git add გაუშვი.`,
+    });
+  } else if (wasConflicted.length > 0 && Object.keys(repo.merge?.conflicts ?? {}).length === 0) {
+    run.tip({
+      en: 'Every conflict is resolved. Run git commit to finish the merge.',
+      ka: 'ყველა კონფლიქტი გადაწყვეტილია. გაერთიანების დასასრულებლად გაუშვი git commit.',
+    });
+  }
   return run.done();
 }

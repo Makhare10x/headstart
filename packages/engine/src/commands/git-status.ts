@@ -30,6 +30,20 @@ export function collapseUntracked(untracked: string[], repo: GitRepo): string[] 
   return [...shown].sort();
 }
 
+const UNMERGED_LABELS = {
+  'both-modified': 'both modified:',
+  'both-added': 'both added:',
+  'deleted-by-us': 'deleted by us:',
+  'deleted-by-them': 'deleted by them:',
+} as const;
+
+const UNMERGED_CODES = {
+  'both-modified': 'UU',
+  'both-added': 'AA',
+  'deleted-by-us': 'DU',
+  'deleted-by-them': 'UD',
+} as const;
+
 export function branchLine(repo: GitRepo): string {
   return repo.head.kind === 'branch'
     ? `On branch ${repo.head.name}`
@@ -41,6 +55,22 @@ export function longStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
   const lines: StyledLine[] = [branchLine(repo)];
   const unborn = headCommit(repo) === null;
   if (unborn) lines.push('', 'No commits yet', '');
+  if (repo.merge) {
+    if (status.unmerged.length > 0) {
+      lines.push(
+        'You have unmerged paths.',
+        '  (fix conflicts and run "git commit")',
+        '  (use "git merge --abort" to abort the merge)',
+        '',
+      );
+    } else {
+      lines.push(
+        'All conflicts fixed but you are still merging.',
+        '  (use "git commit" to conclude merge)',
+        '',
+      );
+    }
+  }
 
   // Each section ends with a blank line, exactly like Git's output.
   // Staged entries are green, everything not staged yet is red, like Git in a colour terminal.
@@ -57,13 +87,29 @@ export function longStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
   if (status.staged.length > 0) {
     section(
       'Changes to be committed:',
-      [
-        unborn
-          ? 'use "git rm --cached <file>..." to unstage'
-          : 'use "git restore --staged <file>..." to unstage',
-      ],
+      // Git gives no unstage advice in the middle of a merge.
+      repo.merge
+        ? []
+        : [
+            unborn
+              ? 'use "git rm --cached <file>..." to unstage'
+              : 'use "git restore --staged <file>..." to unstage',
+          ],
       describe(status.staged),
       'green',
+    );
+  }
+  if (status.unmerged.length > 0) {
+    const onlyBoth = status.unmerged.every((u) => u.kind.startsWith('both-'));
+    section(
+      'Unmerged paths:',
+      [
+        onlyBoth
+          ? 'use "git add <file>..." to mark resolution'
+          : 'use "git add/rm <file>..." as appropriate to mark resolution',
+      ],
+      status.unmerged.map((u) => `${UNMERGED_LABELS[u.kind].padEnd(17)}${u.path}`),
+      'red',
     );
   }
   if (status.unstaged.length > 0) {
@@ -88,7 +134,10 @@ export function longStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
     );
   }
 
-  if (status.staged.length === 0) {
+  if (repo.merge) {
+    // Git prints no closing advice while a merge is waiting.
+    if (lines[lines.length - 1] === '') lines.pop();
+  } else if (status.staged.length === 0) {
     if (status.unstaged.length > 0) {
       lines.push('no changes added to commit (use "git add" and/or "git commit -a")');
     } else if (untracked.length > 0) {
@@ -113,8 +162,11 @@ export function shortStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
     entry[1] = letter[c.change];
     codes.set(c.path, entry);
   }
+  for (const u of status.unmerged) codes.set(u.path, [UNMERGED_CODES[u.kind], '']);
   const lines: StyledLine[] = [...codes.keys()].sort().map((path) => {
     const [x, y] = codes.get(path)!;
+    // Both letters of an unmerged entry are red.
+    if (y === '') return [paint(x, 'red'), { text: ` ${path}` }];
     return [paint(x, 'green'), paint(y, 'red'), { text: ` ${path}` }];
   });
   for (const path of collapseUntracked(status.untracked, repo)) {

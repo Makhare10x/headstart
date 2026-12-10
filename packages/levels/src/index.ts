@@ -9,6 +9,10 @@ import level22 from '../levels/2.2-parallel-work.json';
 import level23 from '../levels/2.3-where-am-i.json';
 import level24 from '../levels/2.4-lost-in-time.json';
 import level25 from '../levels/2.5-clean-up.json';
+import level31 from '../levels/3.1-fast-forward.json';
+import level32 from '../levels/3.2-two-become-one.json';
+import level33 from '../levels/3.3-conflict.json';
+import level34 from '../levels/3.4-abort-mission.json';
 import { type Level, levelSchema } from './schema';
 
 export * from './check';
@@ -28,4 +32,8 @@ export const levels: Level[] = [
   level23,
   level24,
   level25,
+  level31,
+  level32,
+  level33,
+  level34,
 ].map((raw) => levelSchema.parse(raw));

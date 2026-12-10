@@ -10,7 +10,7 @@ import {
   resolveRevision,
   shortHash,
 } from '../core';
-import { buildHunks } from '../diff';
+import { buildHunks, diffLines, rawLines } from '../diff';
 import { getStatus } from '../status';
 import type { ExecResult, GitRepo, Hash, StyledLine, TreeMap } from '../types';
 
@@ -54,6 +54,64 @@ export function fileDiff(
       else lines.push(text);
       if (!op.line.endsWith('\n')) lines.push('\\ No newline at end of file');
     }
+  }
+  return lines;
+}
+
+/**
+ * `diff --cc` for a conflicted file: the working copy against "our" and "their" versions, one
+ * column of `+`/`-` per side. HEADstart prints the whole file as one hunk; real Git trims
+ * unchanged stretches of long files, which never happens in the small files of the levels.
+ */
+function combinedDiff(run: Run, repo: GitRepo, path: string): StyledLine[] {
+  const merge = repo.merge!;
+  const oursBlob = headFiles(repo)[path];
+  const theirsBlob = repo.commits[merge.head]!.files[path];
+  const work = rawLines(run.state.worktree[path] ?? '');
+  const parents = [oursBlob, theirsBlob].map((blob) =>
+    rawLines(blob === undefined ? '' : repo.blobs[blob]!),
+  );
+  const meta = (text: string): StyledLine => [{ text, bold: true }];
+  const lines: StyledLine[] = [
+    meta(`diff --cc ${path}`),
+    meta(
+      `index ${[oursBlob, theirsBlob].map((b) => (b ? shortHash(b) : NO_HASH)).join(',')}..${NO_HASH}`,
+    ),
+    meta(`--- a/${path}`),
+    meta(`+++ b/${path}`),
+  ];
+  const range = (n: number) => `${n === 0 ? 0 : 1},${n}`;
+  lines.push([
+    paint(
+      `@@@ -${range(parents[0]!.length)} -${range(parents[1]!.length)} +${range(work.length)} @@@`,
+      'cyan',
+    ),
+  ]);
+
+  // For each parent: which working lines it lacks, and its removed lines before each working line.
+  const added = parents.map(() => new Array<boolean>(work.length).fill(false));
+  const removed = parents.map(() => Array.from({ length: work.length + 1 }, () => [] as string[]));
+  parents.forEach((lines, p) => {
+    let j = 0;
+    for (const op of diffLines(lines, work)) {
+      if (op.kind === '-') removed[p]![j]!.push(op.line);
+      else {
+        if (op.kind === '+') added[p]![j] = true;
+        j++;
+      }
+    }
+  });
+  const show = (cols: string, line: string): StyledLine => {
+    const text = `${cols}${line.replace(/\n$/, '')}`;
+    if (cols.includes('-')) return [paint(text, 'red')];
+    if (cols.includes('+')) return [paint(text, 'green')];
+    return text;
+  };
+  for (let j = 0; j <= work.length; j++) {
+    for (const line of removed[0]![j]!) lines.push(show('- ', line));
+    for (const line of removed[1]![j]!) lines.push(show(' -', line));
+    if (j === work.length) break;
+    lines.push(show(`${added[0]![j] ? '+' : ' '}${added[1]![j] ? '+' : ' '}`, work[j]!));
   }
   return lines;
 }
@@ -154,10 +212,21 @@ export function gitDiff(run: Run, repo: GitRepo, args: string[]): ExecResult {
     after = worktreeSide(run, Object.keys(repo.index));
   }
 
+  const wanted = (path: string) =>
+    paths.length === 0 || paths.some((p) => matchesPathspec(path, p));
+  // Comparisons that involve the staging area show conflicted paths in their own way.
+  const usesIndex = revisions.length === 0;
+  const conflicts = usesIndex ? (repo.merge?.conflicts ?? {}) : {};
   const changes = diffTrees(before.tree, after.tree).filter(
-    (c) => paths.length === 0 || paths.some((p) => matchesPathspec(c.path, p)),
+    (c) => wanted(c.path) && conflicts[c.path] === undefined,
   );
-  for (const { path } of changes) {
+  const unmerged = Object.keys(conflicts).filter(wanted);
+  const shown = [...changes.map((c) => c.path), ...unmerged].sort();
+  for (const path of shown) {
+    if (conflicts[path] !== undefined) {
+      run.lines(staged ? [`* Unmerged path ${path}`] : combinedDiff(run, repo, path));
+      continue;
+    }
     const a = before.tree[path];
     const b = after.tree[path];
     run.lines(
@@ -168,9 +237,9 @@ export function gitDiff(run: Run, repo: GitRepo, args: string[]): ExecResult {
       ),
     );
   }
-  run.emit({ type: 'diff-shown', paths: changes.map((c) => c.path) });
+  run.emit({ type: 'diff-shown', paths: shown });
 
-  if (changes.length === 0 && paths.length === 0 && revisions.length === 0) {
+  if (shown.length === 0 && paths.length === 0 && revisions.length === 0) {
     const status = getStatus(run.state)!;
     if (!staged && status.staged.length > 0) {
       run.tip({

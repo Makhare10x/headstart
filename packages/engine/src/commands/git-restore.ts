@@ -81,7 +81,13 @@ export function gitRestore(run: Run, repo: GitRepo, args: string[]): ExecResult 
   }
 
   // A pathspec must match a file in the source or the staging area, or nothing changes.
-  const known = [...new Set([...Object.keys(from), ...Object.keys(repo.index)])].sort();
+  const known = [
+    ...new Set([
+      ...Object.keys(from),
+      ...Object.keys(repo.index),
+      ...Object.keys(repo.merge?.conflicts ?? {}),
+    ]),
+  ].sort();
   const selected = new Set<string>();
   for (let i = 0; i < paths.length; i++) {
     const matches = known.filter((path) => matchesPathspec(path, paths[i]!));
@@ -96,8 +102,26 @@ export function gitRestore(run: Run, repo: GitRepo, args: string[]): ExecResult 
     for (const path of matches) selected.add(path);
   }
 
+  const conflicts = repo.merge?.conflicts ?? {};
+  if (worktree && source === undefined) {
+    const unmerged = [...selected].filter((path) => conflicts[path] !== undefined);
+    if (unmerged.length > 0) {
+      for (const path of unmerged) run.err(`error: path '${path}' is unmerged`);
+      run.tip({
+        en: 'This file is in a merge conflict. Fix it by hand and git add it, or undo the whole merge with git merge --abort.',
+        ka: 'ეს ფაილი გაერთიანების კონფლიქტშია. ხელით გაასწორე და git add-ით მოამზადე ან მთელი გაერთიანება git merge --abort-ით გააუქმე.',
+      });
+      return run.fail(1);
+    }
+  }
+
   for (const path of selected) {
     const blob = from[path];
+    // Resetting a conflicted path in the staging area also settles the conflict.
+    if (staged && conflicts[path] !== undefined) {
+      delete conflicts[path];
+      run.emit({ type: 'conflict-resolved', path });
+    }
     if (staged && repo.index[path] !== blob) {
       if (blob === undefined) delete repo.index[path];
       else repo.index[path] = blob;

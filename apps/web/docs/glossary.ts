@@ -154,4 +154,36 @@ export const glossary: GlossaryEntry[] = [
     },
     concept: 'head',
   },
+  {
+    term: { en: 'merge', ka: 'გაერთიანება' },
+    meaning: {
+      en: 'Bringing the commits of one branch into another.',
+      ka: 'ერთი ბრანჩის კომიტების მეორე ბრანჩში გადმოტანა.',
+    },
+    concept: 'merging',
+  },
+  {
+    term: { en: 'fast-forward', ka: 'fast-forward' },
+    meaning: {
+      en: 'A merge that only moves your branch forward, because it had nothing new.',
+      ka: 'გაერთიანება, რომელიც შენს ბრანჩს მხოლოდ წინ გადაწევს, რადგან მასზე ახალი არაფერი იყო.',
+    },
+    concept: 'merging',
+  },
+  {
+    term: { en: 'merge commit', ka: 'გაერთიანების კომიტი' },
+    meaning: {
+      en: 'A commit with two parents that joins two branches.',
+      ka: 'ორმშობლიანი კომიტი, რომელიც ორ ბრანჩს აერთებს.',
+    },
+    concept: 'merging',
+  },
+  {
+    term: { en: 'conflict', ka: 'კონფლიქტი' },
+    meaning: {
+      en: 'Both branches changed the same lines, so you choose the result.',
+      ka: 'ორივე ბრანჩმა ერთი და იგივე ხაზები შეცვალა, ამიტომ შედეგს შენ ირჩევ.',
+    },
+    concept: 'merging',
+  },
 ];

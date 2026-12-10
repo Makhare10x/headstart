@@ -50,6 +50,19 @@ export const goalSchema = z.discriminatedUnion('type', [
     branch: z.string(),
     of: z.string(),
   }),
+  /** `branch` points at the same commit as `of`, as after a fast-forward merge. */
+  z.object({
+    type: z.literal('branch-at'),
+    label: z.string(),
+    branch: z.string(),
+    of: z.string(),
+  }),
+  /** The latest commit on `branch` is a merge commit (two parents). */
+  z.object({ type: z.literal('merge-commit'), label: z.string(), branch: z.string() }),
+  /** No merge is waiting for `git commit` or `git merge --abort`. */
+  z.object({ type: z.literal('no-merge-in-progress'), label: z.string() }),
+  /** Neither the working copy nor the last commit of the file holds conflict markers. */
+  z.object({ type: z.literal('no-conflict-markers'), label: z.string(), path: z.string() }),
 ]);
 
 /**
@@ -74,7 +87,10 @@ export const levelSchema = z.object({
   story: z.object({ intro: z.string(), outro: z.string() }),
   start: z.object({
     files: z.record(z.string(), z.string()).default({}),
-    /** Commands run before the learner starts, to build the starting repository. */
+    /**
+     * Commands run before the learner starts, to build the starting repository. Each must
+     * succeed, except a `git merge` that stops on a conflict, so a level can start mid-merge.
+     */
     setup: z.array(z.string()).default([]),
   }),
   goals: z.array(goalSchema).min(1),

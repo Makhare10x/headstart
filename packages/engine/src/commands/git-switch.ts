@@ -8,7 +8,7 @@ import {
   shortHash,
 } from '../core';
 import { getStatus } from '../status';
-import type { ExecResult, GitRepo, Hash, TreeMap } from '../types';
+import type { ExecResult, FileMap, GitRepo, Hash, TreeMap } from '../types';
 import { isValidBranchName } from './git-branch';
 import { reachableCommits } from './git-log';
 
@@ -81,6 +81,34 @@ function warnOrphans(run: Run, repo: GitRepo, from: Hash, to: Hash | null): bool
 }
 
 /**
+ * Paths whose local changes would be lost by replacing `current` with `wanted`: tracked files
+ * with staged or unstaged changes, and untracked files in the way. A local version that already
+ * equals the wanted one is fine. Used by `git switch`, `git checkout` and `git merge`.
+ */
+export function overwriteBlockers(
+  worktree: FileMap,
+  repo: GitRepo,
+  current: TreeMap,
+  wanted: TreeMap,
+  paths: string[],
+): { blocked: string[]; untracked: string[] } {
+  const blocked: string[] = [];
+  const untracked: string[] = [];
+  for (const path of paths) {
+    const inWork = worktree[path];
+    const workHash = inWork === undefined ? undefined : hashBlob(inWork);
+    const tracked = current[path] !== undefined || repo.index[path] !== undefined;
+    if (!tracked) {
+      if (workHash !== undefined && workHash !== wanted[path]) untracked.push(path);
+    } else if (repo.index[path] !== current[path] || workHash !== repo.index[path]) {
+      // Fine only when the local version already equals the target version.
+      if (repo.index[path] !== wanted[path] || workHash !== wanted[path]) blocked.push(path);
+    }
+  }
+  return { blocked, untracked };
+}
+
+/**
  * Moves HEAD to `target`, updating the index and working directory like real Git.
  * Local changes to files that are the same in both commits are carried over;
  * changes that would be overwritten stop the switch.
@@ -94,19 +122,13 @@ function moveTo(run: Run, repo: GitRepo, target: Target): ExecResult {
   const wanted: TreeMap = after ? repo.commits[after]!.files : current;
   const changed = diffTrees(current, wanted).map((c) => c.path);
 
-  const blocked: string[] = [];
-  const untrackedBlocked: string[] = [];
-  for (const path of changed) {
-    const inWork = run.state.worktree[path];
-    const workHash = inWork === undefined ? undefined : hashBlob(inWork);
-    const tracked = current[path] !== undefined || repo.index[path] !== undefined;
-    if (!tracked) {
-      if (workHash !== undefined && workHash !== wanted[path]) untrackedBlocked.push(path);
-    } else if (repo.index[path] !== current[path] || workHash !== repo.index[path]) {
-      // Fine only when the local version already equals the target version.
-      if (repo.index[path] !== wanted[path] || workHash !== wanted[path]) blocked.push(path);
-    }
-  }
+  const { blocked, untracked: untrackedBlocked } = overwriteBlockers(
+    run.state.worktree,
+    repo,
+    current,
+    wanted,
+    changed,
+  );
   if (blocked.length > 0) {
     run.err('error: Your local changes to the following files would be overwritten by checkout:');
     for (const path of blocked) run.err(`\t${path}`);
@@ -146,6 +168,8 @@ function moveTo(run: Run, repo: GitRepo, target: Target): ExecResult {
     }
   }
 
+  // Like Git, moving HEAD forgets a merge whose conflicts were all resolved.
+  delete repo.merge;
   const toName = target.kind === 'branch' ? target.name : target.typed;
   repo.head =
     target.kind === 'branch'
@@ -302,6 +326,29 @@ function createAndSwitch(run: Run, repo: GitRepo, name: string): ExecResult {
   return moveTo(run, repo, { kind: 'branch', name, created: true });
 }
 
+/** Moving HEAD in the middle of a merge: `switch` refuses, `checkout` refuses only with conflicts. */
+function blockedByMerge(verb: Verb, run: Run, repo: GitRepo): ExecResult | null {
+  if (!repo.merge) return null;
+  const conflicted = Object.keys(repo.merge.conflicts).sort();
+  const tip = {
+    en: 'A merge is waiting. Finish it with git commit, or undo it with git merge --abort, then move.',
+    ka: 'გაერთიანება დაუსრულებელია. ჯერ git commit-ით დაასრულე ან git merge --abort-ით გააუქმე და მერე გადადი.',
+  };
+  if (verb === 'switch') {
+    return run
+      .err('fatal: cannot switch branch while merging')
+      .err('Consider "git merge --quit" or "git worktree add".')
+      .tip(tip)
+      .fail(128);
+  }
+  if (conflicted.length > 0) {
+    run.err('error: you need to resolve your current index first');
+    for (const path of conflicted) run.err(`${path}: needs merge`);
+    return run.tip(tip).fail(1);
+  }
+  return null;
+}
+
 function gitSwitchLike(verb: Verb, run: Run, repo: GitRepo, args: string[]): ExecResult {
   const createFlags = verb === 'switch' ? ['-c', '--create'] : ['-b'];
   let create: string | undefined;
@@ -328,6 +375,8 @@ function gitSwitchLike(verb: Verb, run: Run, repo: GitRepo, args: string[]): Exe
       return run.err(`error: unknown option \`${arg.replace(/^-+/, '')}'`).fail(129);
     } else rest.push(arg);
   }
+  const blocked = blockedByMerge(verb, run, repo);
+  if (blocked) return blocked;
   if (create !== undefined) {
     if (rest.length > 0 || detach) {
       return run

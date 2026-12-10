@@ -1,5 +1,5 @@
 import { buildCommit, diffTrees, formatGitDate, headCommit, type Run, shortHash } from '../core';
-import { countLineChanges } from '../diff';
+import { changeSummary, countLineChanges } from '../diff';
 import { getStatus } from '../status';
 import type { ExecResult, GitRepo, Localized } from '../types';
 import { stagePaths } from './git-add';
@@ -87,8 +87,19 @@ function cleanMessage(raw: string): string {
   return lines.join('\n');
 }
 
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? '' : 's'}`;
+const UNMERGED_HINTS = [
+  "hint: Fix them up in the work tree, and then use 'git add/rm <file>'",
+  'hint: as appropriate to mark resolution and make a commit.',
+  'fatal: Exiting because of an unresolved conflict.',
+];
+
+/** Real Git's refusal when a command needs every conflict resolved first. */
+export function unmergedError(run: Run, repo: GitRepo, verb: 'Committing' | 'Merging'): void {
+  run.err(`error: ${verb} is not possible because you have unmerged files.`);
+  run.err(UNMERGED_HINTS.join('\n'));
+  if (verb === 'Committing') {
+    for (const path of Object.keys(repo.merge?.conflicts ?? {}).sort()) run.out(`U\t${path}`);
+  }
 }
 
 export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
@@ -111,15 +122,43 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
       .fail(128);
   }
 
-  if (options.all) {
-    stagePaths(run, repo, Object.keys(repo.index).sort());
+  const merge = repo.merge;
+  if (merge && options.amend) {
+    return run
+      .err('fatal: You are in the middle of a merge -- cannot amend.')
+      .tip({
+        en: 'Finish the merge with git commit first, or undo it with git merge --abort.',
+        ka: 'ჯერ გაერთიანება git commit-ით დაასრულე ან git merge --abort-ით გააუქმე.',
+      })
+      .fail(128);
   }
 
-  const parents = options.amend ? previous!.parents : previous ? [previous.hash] : [];
+  if (options.all) {
+    const tracked = new Set([...Object.keys(repo.index), ...Object.keys(merge?.conflicts ?? {})]);
+    stagePaths(run, repo, [...tracked].sort());
+  }
+
+  if (merge && Object.keys(merge.conflicts).length > 0) {
+    unmergedError(run, repo, 'Committing');
+    run.tip({
+      en: 'Some files still have conflicts. Fix each one, mark it with git add, then commit.',
+      ka: 'ზოგ ფაილში კონფლიქტი ისევ დარჩა. თითოეული გაასწორე, git add-ით მონიშნე და მერე დაკომიტე.',
+    });
+    return run.fail(128);
+  }
+
+  const parents = options.amend
+    ? previous!.parents
+    : merge
+      ? [previous!.hash, merge.head]
+      : previous
+        ? [previous.hash]
+        : [];
   const parentFiles = parents[0] ? repo.commits[parents[0]]!.files : {};
   const changes = diffTrees(parentFiles, repo.index);
 
   if (
+    !merge &&
     !options.amend &&
     !options.allowEmpty &&
     previous &&
@@ -146,7 +185,8 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
       ? options.messages.join('\n\n')
       : options.amend
         ? previous!.message
-        : '';
+        : // HEADstart has no editor, so a merge takes Git's prepared message as it is.
+          (merge?.message ?? '');
   const message = cleanMessage(raw);
   if (message === '') {
     run.err('Aborting commit due to empty commit message.');
@@ -176,9 +216,11 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
   const subject = message.split('\n')[0]!;
   const kind = options.amend
     ? 'commit (amend)'
-    : parents.length === 0
-      ? 'commit (initial)'
-      : 'commit';
+    : merge
+      ? 'commit (merge)'
+      : parents.length === 0
+        ? 'commit (initial)'
+        : 'commit';
   repo.reflog.push({ from, to: commit.hash, message: `${kind}: ${subject}` });
 
   run.emit({
@@ -190,12 +232,20 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
     ...(options.amend ? { replaces: previous!.hash } : {}),
   });
   run.emit({ type: 'ref-moved', ref, from, to: commit.hash });
+  delete repo.merge;
 
   if (!options.quiet) {
     const where = repo.head.kind === 'branch' ? repo.head.name : 'detached HEAD';
     const root = parents.length === 0 ? ' (root-commit)' : '';
     run.out(`[${where}${root} ${shortHash(commit.hash)}] ${subject}`);
     if (options.amend) run.out(` Date: ${formatGitDate(commit.authoredAt)}`);
+    if (merge) {
+      run.tip({
+        en: `Merge finished: commit ${shortHash(commit.hash)} has two parents and joins both branches.`,
+        ka: `გაერთიანება დასრულდა: კომიტს ${shortHash(commit.hash)} ორი მშობელი ჰყავს და ორივე ბრანჩს აერთებს.`,
+      });
+      return run.done();
+    }
     let insertions = 0;
     let deletions = 0;
     for (const c of changes) {
@@ -205,11 +255,7 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
       insertions += counts.insertions;
       deletions += counts.deletions;
     }
-    let summary = ` ${plural(changes.length, 'file')} changed`;
-    if (changes.length > 0) {
-      if (insertions > 0 || deletions === 0) summary += `, ${plural(insertions, 'insertion')}(+)`;
-      if (deletions > 0 || insertions === 0) summary += `, ${plural(deletions, 'deletion')}(-)`;
-    }
+    const summary = changeSummary(changes.length, { insertions, deletions });
     run.out(summary);
     for (const c of changes) {
       if (c.change === 'added') run.out(` create mode 100644 ${c.path}`);

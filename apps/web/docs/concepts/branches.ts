@@ -7,7 +7,7 @@ export const branches: Concept = {
   world: 2,
   commands: ['git branch', 'git branch <name>', 'git branch -d <name>', 'git branch -D <name>'],
   levels: ['2.1', '2.2', '2.5'],
-  related: ['switching', 'head', 'history'],
+  related: ['switching', 'head', 'merging'],
   examples: {
     create: {
       files: { 'recipe.txt': 'Khachapuri\n' },
