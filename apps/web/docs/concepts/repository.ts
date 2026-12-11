@@ -4,7 +4,7 @@ export const repository: Concept = {
   slug: 'repository',
   world: 1,
   commands: ['git init'],
-  levels: ['1.1'],
+  levels: ['0.1', '0.3', '1.1'],
   related: ['three-areas', 'commits'],
   examples: {
     init: {

@@ -94,6 +94,13 @@ that had to stay out): Hedi shows one while its goal is broken though it held at
 `par` and require a complete Georgian translation. Setup, solution and mistake commands must
 succeed, except a `git merge` that stops on a conflict (so a level can start mid-merge, like 3.4).
 
+World 0 (`packages/levels/src/story.ts`, files `levels/0.x-*.json`) is stories, not terminal
+levels: no typing, Hedi talks the learner through one of a few fixed scenes (`copies`, `snapshots`,
+`travel`) drawn by `components/story/StoryScreen.tsx`. Each step has an `action` the scene must
+support; the rules live in `apps/web/lib/story.ts` (a button only works on the step that asks for
+it; finishing a stop gives three stars). `stopIds` is the whole road (stories, then levels), used
+for unlocking and prev/next links; `/[lang]/level/0.x` renders the story screen.
+
 Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
 `Concept` per file in `docs/concepts/`, listed in reading order in `docs/index.ts`. Each holds
 `en` and `ka` texts with the same blocks in the same order (`h`, `p`, `list`, `note`, `table`,
@@ -146,7 +153,8 @@ level and in the sandbox is saved in `localStorage` and restored).
 Merge (World 3): fast-forward, 3-way merge commits, conflicts (markers, unmerged status,
 `diff --cc`, finish with `add` + `commit`), `--abort`, `--continue`, `--no-ff`, `--ff-only`, `-m`;
 levels 3.1 to 3.4 and the merging concept page.
-Next: World 0 intro, then playtesting with beginners and polish.
+World 0 "The Archive": three no-typing story stops (0.1 to 0.3: copies, snapshots, HEAD).
+Next: playtesting with beginners and polish.
 
 `packages/engine/src/merge3.ts` is a line-based 3-way merge checked against `git merge-file`
 (changes on neighbouring lines conflict, as in Git). While a merge waits, `repo.merge` holds

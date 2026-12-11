@@ -14,7 +14,7 @@ export const head: Concept = {
   slug: 'head',
   world: 2,
   commands: ['HEAD', 'HEAD~2', 'main^', 'git switch --detach <commit>', 'git checkout <commit>'],
-  levels: ['2.3', '2.4'],
+  levels: ['0.3', '2.3', '2.4'],
   related: ['switching', 'branches', 'history'],
   examples: {
     where: {

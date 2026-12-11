@@ -1,4 +1,4 @@
-import { levels, localizeLevel } from '@headstart/levels';
+import { levels, localizeLevel, localizeStory, stories } from '@headstart/levels';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -18,18 +18,16 @@ export default async function LevelsPage({ params }: PageProps<'/[lang]/levels'>
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
   const dict = getDictionary(lang);
-  const worlds: MapWorld[] = [...new Set(levels.map((l) => l.world))]
+  const worlds: MapWorld[] = [...new Set([...stories, ...levels].map((l) => l.world))]
     .sort((a, b) => a - b)
     .map((n) => ({
       n,
       title: dict.levels.worlds[n]?.title ?? format(dict.levels.world, { n }),
       text: dict.levels.worlds[n]?.text ?? '',
-      levels: levels
-        .filter((l) => l.world === n)
-        .map((raw) => {
-          const level = localizeLevel(raw, lang);
-          return { id: level.id, title: level.title, goal: level.goal };
-        }),
+      levels: [
+        ...stories.filter((s) => s.world === n).map((raw) => localizeStory(raw, lang)),
+        ...levels.filter((l) => l.world === n).map((raw) => localizeLevel(raw, lang)),
+      ].map(({ id, title, goal }) => ({ id, title, goal })),
     }));
   return (
     <main className="mx-auto flex min-h-dvh max-w-[760px] flex-col gap-8 px-4 py-8 sm:px-6">

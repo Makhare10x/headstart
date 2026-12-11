@@ -36,6 +36,10 @@ export const ka: Dictionary = {
   levels: {
     world: 'სამყარო {n}',
     worlds: {
+      0: {
+        title: 'არქივი',
+        text: 'ჯერ არაფერს აკრეფ: ნახე, რატომ არსებობს Git და რას ინახავს შენთვის.',
+      },
       1: {
         title: 'სნეპშოტების სოფელი',
         text: 'გაიცანი სამი ადგილი, სადაც ფაილი შეიძლება იყოს, და შექმენი შენი პირველი სნეპშოტები.',
@@ -69,6 +73,30 @@ export const ka: Dictionary = {
     resetNo: 'გაუქმება',
     allDone: 'ყველა დონე გავლილია! ახალი სამყაროები მალე დაემატება.',
   },
+  story: {
+    stop: 'გაჩერება {id}',
+    step: 'ნაბიჯი {n} {total}-დან',
+    next: 'შემდეგი',
+    finish: 'დასრულება',
+    check: 'სწრაფი შემოწმება',
+    scene: 'ნინოს პროექტი',
+    folder: 'school/',
+    saveCopy: 'ასლის შენახვა',
+    editFile: 'ფაილის შეცვლა',
+    takeSnapshot: 'სნეპშოტის გადაღება',
+    changed: 'შეიცვალა ბოლო სნეპშოტის შემდეგ',
+    saved: 'შენახულია სნეპშოტში',
+    notSaved: 'ჯერ არ შენახულა',
+    history: 'სნეპშოტები',
+    noSnapshots: 'სნეპშოტები ჯერ არ არის. გადაიღე პირველი!',
+    author: 'ნინო',
+    snapshotLabel: 'სნეპშოტი {n}: {label}',
+    hediHere: 'ჰედი (HEAD) აქ არის',
+    doneTitle: 'შესანიშნავია!',
+    doneText: 'ამბის ყოველი გაჩერება სამივე ვარსკვლავს გაძლევს.',
+    nextStop: 'შემდეგი: {id} {title}',
+    worldOne: 'გადადი პირველ სამყაროში: {title}',
+  },
   docs: {
     heading: 'როგორ მუშაობს Git',
     intro:
@@ -81,7 +109,7 @@ export const ka: Dictionary = {
     tip: 'რჩევა',
     warn: 'ფრთხილად',
     practise: 'ივარჯიშე',
-    practiseLevel: 'დონე {id}: {title}',
+    practiseLevel: '{id}: {title}',
     related: 'წაიკითხე შემდეგ',
     prev: 'წინა',
     next: 'შემდეგი',
