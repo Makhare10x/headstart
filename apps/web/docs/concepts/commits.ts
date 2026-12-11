@@ -4,7 +4,7 @@ export const commits: Concept = {
   slug: 'commits',
   world: 1,
   commands: ['git commit -m "..."', 'git commit -am "..."', 'git commit --amend'],
-  levels: ['1.3'],
+  levels: ['0.2', '1.3'],
   related: ['staging', 'history', 'three-areas'],
   examples: {
     first: {

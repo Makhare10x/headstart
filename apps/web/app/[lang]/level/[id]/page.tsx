@@ -1,41 +1,77 @@
-import { levels, localizeLevel } from '@headstart/levels';
+import { levels, localizeLevel, localizeStory, stopIds, stories } from '@headstart/levels';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { GameScreen, type LevelPath } from '@/components/game/GameScreen';
+import { StoryScreen } from '@/components/story/StoryScreen';
 import { conceptsForLevel } from '@/docs';
-import { isLocale } from '@/i18n/config';
+import { isLocale, type Locale } from '@/i18n/config';
+import { getDictionary } from '@/i18n/dictionaries';
 
 export function generateStaticParams() {
-  return levels.map((level) => ({ id: level.id }));
+  return stopIds.map((id) => ({ id }));
 }
 
-async function findLevel(params: PageProps<'/[lang]/level/[id]'>['params']) {
+/** The title of any stop on the road, story or level, in `lang`. */
+function titleOf(id: string, lang: Locale): string {
+  const story = stories.find((s) => s.id === id);
+  if (story) return localizeStory(story, lang).title;
+  const level = levels.find((l) => l.id === id);
+  return level ? localizeLevel(level, lang).title : id;
+}
+
+async function findStop(params: PageProps<'/[lang]/level/[id]'>['params']) {
   const { lang, id } = await params;
-  const index = levels.findIndex((l) => l.id === id);
-  const level = levels[index];
-  if (!level || !isLocale(lang)) return undefined;
+  const index = stopIds.indexOf(id);
+  if (index < 0 || !isLocale(lang)) return undefined;
   const neighbour = (i: number) => {
-    const other = levels[i];
-    return other ? { id: other.id, title: localizeLevel(other, lang).title } : undefined;
+    const other = stopIds[i];
+    return other ? { id: other, title: titleOf(other, lang) } : undefined;
   };
-  const path: LevelPath = {
-    ids: levels.map((l) => l.id),
-    prev: neighbour(index - 1),
-    next: neighbour(index + 1),
+  const path: LevelPath = { ids: stopIds, prev: neighbour(index - 1), next: neighbour(index + 1) };
+  const story = stories.find((s) => s.id === id);
+  if (story) {
+    const nextWorld = getDictionary(lang).levels.worlds[1]?.title;
+    return {
+      kind: 'story' as const,
+      story: localizeStory(story, lang),
+      docs: conceptsForLevel(story.id, lang),
+      path,
+      nextWorld,
+    };
+  }
+  const level = levels.find((l) => l.id === id);
+  if (!level) return undefined;
+  return {
+    kind: 'level' as const,
+    level: localizeLevel(level, lang),
+    docs: conceptsForLevel(level.id, lang),
+    path,
   };
-  return { level: localizeLevel(level, lang), docs: conceptsForLevel(level.id, lang), path };
 }
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[lang]/level/[id]'>): Promise<Metadata> {
-  const found = await findLevel(params);
-  return { title: found ? `${found.level.id} ${found.level.title} · HEADstart` : 'HEADstart' };
+  const found = await findStop(params);
+  if (!found) return { title: 'HEADstart' };
+  const { id, title } = found.kind === 'story' ? found.story : found.level;
+  return { title: `${id} ${title} · HEADstart` };
 }
 
 export default async function LevelPage({ params }: PageProps<'/[lang]/level/[id]'>) {
-  const found = await findLevel(params);
+  const found = await findStop(params);
   if (!found) notFound();
+  if (found.kind === 'story') {
+    return (
+      <StoryScreen
+        key={found.story.id}
+        story={found.story}
+        path={found.path}
+        nextWorld={found.nextWorld}
+        docs={found.docs}
+      />
+    );
+  }
   return (
     <GameScreen key={found.level.id} level={found.level} docs={found.docs} path={found.path} />
   );

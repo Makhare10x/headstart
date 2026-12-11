@@ -33,6 +33,10 @@ export const en = {
   levels: {
     world: 'World {n}',
     worlds: {
+      0: {
+        title: 'The Archive',
+        text: 'No typing yet: see why Git exists and what it keeps for you.',
+      },
       1: {
         title: 'Snapshot Village',
         text: 'Meet the three places a file can live, and save your very first snapshots.',
@@ -66,6 +70,30 @@ export const en = {
     resetNo: 'Cancel',
     allDone: 'Every level done! New worlds are on the way.',
   },
+  story: {
+    stop: 'Stop {id}',
+    step: 'Step {n} of {total}',
+    next: 'Next',
+    finish: 'Finish',
+    check: 'Quick check',
+    scene: "Nino's project",
+    folder: 'school/',
+    saveCopy: 'Save a copy',
+    editFile: 'Edit file',
+    takeSnapshot: 'Take snapshot',
+    changed: 'Changed since the last snapshot',
+    saved: 'Saved in a snapshot',
+    notSaved: 'Not saved yet',
+    history: 'Snapshots',
+    noSnapshots: 'No snapshots yet. Take the first one!',
+    author: 'Nino',
+    snapshotLabel: 'Snapshot {n}: {label}',
+    hediHere: 'Hedi (HEAD) is here',
+    doneTitle: 'Well done!',
+    doneText: 'Every story stop earns all three stars.',
+    nextStop: 'Next: {id} {title}',
+    worldOne: 'On to World 1: {title}',
+  },
   docs: {
     heading: 'How Git works',
     intro:
@@ -78,7 +106,7 @@ export const en = {
     tip: 'Tip',
     warn: 'Watch out',
     practise: 'Practise it',
-    practiseLevel: 'Level {id}: {title}',
+    practiseLevel: '{id}: {title}',
     related: 'Read next',
     prev: 'Previous',
     next: 'Next',

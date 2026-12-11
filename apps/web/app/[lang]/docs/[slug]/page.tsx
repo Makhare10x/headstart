@@ -1,4 +1,4 @@
-import { levels, localizeLevel } from '@headstart/levels';
+import { levels, localizeLevel, localizeStory, stories } from '@headstart/levels';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -39,7 +39,10 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
   const t = concept.text[lang];
   const sections = sectionsOf(t.body);
   const reference = commandsForConcept(concept.slug);
-  const practise = concept.levels.flatMap((id) => {
+  // Stories (World 0) and levels alike: the page only needs each stop's id and title.
+  const practise = concept.levels.flatMap((id): { id: string; title: string }[] => {
+    const story = stories.find((s) => s.id === id);
+    if (story) return [localizeStory(story, lang)];
     const level = levels.find((l) => l.id === id);
     return level ? [localizeLevel(level, lang)] : [];
   });
