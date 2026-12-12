@@ -154,12 +154,19 @@ Merge (World 3): fast-forward, 3-way merge commits, conflicts (markers, unmerged
 `diff --cc`, finish with `add` + `commit`), `--abort`, `--continue`, `--no-ff`, `--ff-only`, `-m`;
 levels 3.1 to 3.4 and the merging concept page.
 World 0 "The Archive": three no-typing story stops (0.1 to 0.3: copies, snapshots, HEAD).
+`git rm` (`--cached`, `-r`, `-f`, `-n`, `-q`, `--ignore-unmatch`) and `git mv` (`-f`, `-n`, `-v`,
+`-k`, folders), with rename detection in `status`, `diff`, `commit` and `merge`.
 Next: playtesting with beginners and polish.
 
 `packages/engine/src/merge3.ts` is a line-based 3-way merge checked against `git merge-file`
 (changes on neighbouring lines conflict, as in Git). While a merge waits, `repo.merge` holds
 `MERGE_HEAD`, `ORIG_HEAD`, the prepared message and the unmerged paths; the staging area keeps
 "our" version of each unmerged path instead of Git's three stages.
+
+`packages/engine/src/renames.ts` pairs deleted and added paths into renames like Git: identical
+content first, then pairs of at least 50% similarity (Git's chunk count). The engine stores no
+renames; `status.renamed`, diff headers and the commit summary are derived. Merges are not
+rename-aware yet (real Git follows a renamed file through a merge).
 
 `buildHunks` in `packages/engine/src/diff.ts` matches real Git except where a repeated line can
 be placed in more than one spot (Git's slider heuristics decide those). `packages/engine/src/graph.ts`

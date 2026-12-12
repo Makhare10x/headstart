@@ -15,12 +15,14 @@ import { format, plural } from '@/i18n/format';
 /** How the working copy of a file compares with the staging area. */
 export type WorkState = 'untracked' | 'modified' | 'deleted' | 'conflict' | 'clean';
 /** What is staged for a file, compared with the last commit. */
-export type StagedState = 'added' | 'modified' | 'deleted' | null;
+export type StagedState = 'added' | 'modified' | 'deleted' | 'renamed' | null;
 
 export interface SceneFile {
   path: string;
   work: WorkState;
   staged: StagedState;
+  /** The old path of a staged rename. */
+  from?: string;
 }
 
 export interface SceneCommit {
@@ -93,6 +95,13 @@ function sceneFiles(state: RepoState): SceneFile[] {
     files.set(path, { path, work, staged: null });
   }
   for (const c of status.staged) files.get(c.path)!.staged = c.change;
+  // A rename shows as one file with its old name, not as a deleted file and a new one.
+  for (const r of status.renamed) {
+    const old = files.get(r.from)!;
+    if (old.work === 'clean') files.delete(r.from);
+    else old.staged = null;
+    Object.assign(files.get(r.to)!, { staged: 'renamed', from: r.from });
+  }
   for (const u of status.unmerged) {
     files.set(u.path, { path: u.path, work: 'conflict', staged: null });
   }
@@ -259,6 +268,10 @@ export function describeEvents(events: EngineEvent[], d = en.events): string | n
         return format(d.unstaged, { path: e.path });
       case 'file-restored':
         return format(d.restored, { path: e.path });
+      case 'file-removed':
+        return format(e.cached ? d.removedCached : d.removed, { path: e.path });
+      case 'file-moved':
+        return format(d.moved, { from: e.from, to: e.to });
     }
   }
   return null;

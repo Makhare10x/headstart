@@ -336,7 +336,7 @@ export function FileTree({
                       )}
                       <span
                         className={`min-w-0 flex-1 truncate font-mono text-[13px] ${file && (file.work === 'deleted' || file.staged === 'deleted') ? 'text-muted line-through' : ''}`}
-                        title={row.id}
+                        title={file?.from ? `${file.from} → ${row.id}` : row.id}
                       >
                         {row.name}
                         {!file && '/'}
@@ -403,7 +403,7 @@ export function FileTree({
                   className="rounded-md border-2 border-ink bg-card px-2 py-0.5 font-mono text-xs shadow-pop-sm"
                 >
                   {f.staged === 'deleted' ? '− ' : f.staged === 'added' ? '+ ' : '~ '}
-                  {f.path}
+                  {f.from ? `${f.from} → ${f.path}` : f.path}
                 </motion.li>
               ))}
             </AnimatePresence>

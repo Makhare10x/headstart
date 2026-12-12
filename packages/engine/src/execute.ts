@@ -5,7 +5,9 @@ import { gitDiff } from './commands/git-diff';
 import { gitInit } from './commands/git-init';
 import { gitLog } from './commands/git-log';
 import { gitMerge } from './commands/git-merge';
+import { gitMv } from './commands/git-mv';
 import { gitRestore } from './commands/git-restore';
+import { gitRm } from './commands/git-rm';
 import { gitStatus } from './commands/git-status';
 import { gitCheckout, gitSwitch } from './commands/git-switch';
 import { cat, clear, echo, ls, pwd, rm, touch } from './commands/shell';
@@ -24,7 +26,9 @@ const GIT_COMMANDS: Record<string, GitHandler> = {
   diff: gitDiff,
   log: gitLog,
   merge: gitMerge,
+  mv: gitMv,
   restore: gitRestore,
+  rm: gitRm,
   status: gitStatus,
   switch: gitSwitch,
 };
@@ -37,7 +41,6 @@ const PLANNED_GIT_COMMANDS = new Set([
   'clone',
   'config',
   'fetch',
-  'mv',
   'pull',
   'push',
   'rebase',
@@ -45,7 +48,6 @@ const PLANNED_GIT_COMMANDS = new Set([
   'remote',
   'reset',
   'revert',
-  'rm',
   'show',
   'stash',
   'tag',

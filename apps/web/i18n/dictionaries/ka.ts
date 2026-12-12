@@ -206,6 +206,7 @@ export const ka: Dictionary = {
       added: 'მომზადებული, ახალი',
       modified: 'მომზადებული',
       deleted: 'მომზადებული წასაშლელად',
+      renamed: 'მომზადებული, გადარქმეული',
     },
   },
   graph: {
@@ -246,6 +247,9 @@ export const ka: Dictionary = {
     headDetached: 'HEAD ბრანჩს მოწყდა და პირდაპირ კომიტზე {hash} დგას',
     unstaged: '{path} მოსამზადებელი არიდან გამოვიდა',
     restored: '{path} შენახულ ვერსიას დაუბრუნდა',
+    removed: '{path} წაიშალა და Git მას აღარ აკვირდება',
+    removedCached: 'Git {path}-ს აღარ აკვირდება, ფაილი კი საქაღალდეში დარჩა',
+    moved: '{from} გადატანილია აქ: {to}',
     fastForward:
       '{branch} წინ გადაიწია {hash} კომიტამდე: ეს fast-forward-ია, გაერთიანების კომიტი არ დასჭირდა',
     mergeCommit: 'გაერთიანების კომიტი {hash} ორ ბრანჩს აერთებს',

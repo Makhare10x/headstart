@@ -8,8 +8,9 @@ import {
   resolveRevision,
   shortHash,
 } from '../core';
-import { changeSummary, countLineChanges, diffStat } from '../diff';
+import { diffStat } from '../diff';
 import { merge3 } from '../merge3';
+import { changeReport, changesWithRenames } from '../renames';
 import type { ConflictKind, ExecResult, GitRepo, Hash, StyledLine, TreeMap } from '../types';
 import { gitCommit, unmergedError } from './git-commit';
 import { reachableCommits } from './git-log';
@@ -37,31 +38,14 @@ export function mergeBase(repo: GitRepo, a: Hash, b: Hash): Hash | null {
 
 /** The `--stat` block and summary line Git prints after a merge, for changes `before` → `after`. */
 function statLines(repo: GitRepo, before: TreeMap, after: TreeMap): StyledLine[] {
-  const changes = diffTrees(before, after);
-  const entries = changes.map((c) => ({
-    path: c.path,
-    ...countLineChanges(
-      c.change === 'added' ? '' : repo.blobs[before[c.path]!]!,
-      c.change === 'deleted' ? '' : repo.blobs[after[c.path]!]!,
-    ),
-  }));
-  const lines: StyledLine[] = diffStat(entries).map((row) => [
+  const read = (hash: string) => repo.blobs[hash]!;
+  const report = changeReport(changesWithRenames(before, after, read), before, after, read);
+  const lines: StyledLine[] = diffStat(report.entries).map((row) => [
     { text: row.text },
     paint(row.plus, 'green'),
     paint(row.minus, 'red'),
   ]);
-  const total = entries.reduce(
-    (sum, e) => ({
-      insertions: sum.insertions + e.insertions,
-      deletions: sum.deletions + e.deletions,
-    }),
-    { insertions: 0, deletions: 0 },
-  );
-  lines.push(changeSummary(changes.length, total));
-  for (const c of changes) {
-    if (c.change === 'added') lines.push(` create mode 100644 ${c.path}`);
-    if (c.change === 'deleted') lines.push(` delete mode 100644 ${c.path}`);
-  }
+  lines.push(report.summary, ...report.modes);
   // Empty spans would make a plain line look coloured, so drop them.
   return lines.map((line) =>
     typeof line === 'string' ? line : line.filter((span) => span.text !== ''),

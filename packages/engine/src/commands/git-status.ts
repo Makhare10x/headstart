@@ -1,4 +1,5 @@
-import { headCommit, paint, type Run, shortHash, type TreeChange } from '../core';
+import { headCommit, paint, type Run, shortHash } from '../core';
+import { applyRenames, type Change } from '../renames';
 import { getStatus, type RepoStatus } from '../status';
 import type { ExecResult, GitRepo, OutputColor, StyledLine } from '../types';
 
@@ -6,6 +7,7 @@ const LABELS = {
   added: 'new file:   ',
   modified: 'modified:   ',
   deleted: 'deleted:    ',
+  renamed: 'renamed:    ',
 } as const;
 
 /**
@@ -82,7 +84,12 @@ export function longStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
       '',
     );
   };
-  const describe = (changes: TreeChange[]) => changes.map((c) => `${LABELS[c.change]}${c.path}`);
+  const describe = (changes: Change[]) =>
+    changes.map((c) =>
+      c.change === 'renamed'
+        ? `${LABELS.renamed}${c.from} -> ${c.path}`
+        : `${LABELS[c.change]}${c.path}`,
+    );
 
   if (status.staged.length > 0) {
     section(
@@ -95,7 +102,7 @@ export function longStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
               ? 'use "git rm --cached <file>..." to unstage'
               : 'use "git restore --staged <file>..." to unstage',
           ],
-      describe(status.staged),
+      describe(applyRenames(status.staged, status.renamed)),
       'green',
     );
   }
@@ -156,7 +163,13 @@ export function longStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
 export function shortStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
   const codes = new Map<string, [string, string]>();
   const letter = { added: 'A', modified: 'M', deleted: 'D' } as const;
-  for (const c of status.staged) codes.set(c.path, [letter[c.change], ' ']);
+  const shown = new Map<string, string>();
+  for (const c of applyRenames(status.staged, status.renamed)) {
+    if (c.change === 'renamed') {
+      codes.set(c.path, ['R', ' ']);
+      shown.set(c.path, `${c.from} -> ${c.path}`);
+    } else codes.set(c.path, [letter[c.change], ' ']);
+  }
   for (const c of status.unstaged) {
     const entry = codes.get(c.path) ?? [' ', ' '];
     entry[1] = letter[c.change];
@@ -167,7 +180,7 @@ export function shortStatus(repo: GitRepo, status: RepoStatus): StyledLine[] {
     const [x, y] = codes.get(path)!;
     // Both letters of an unmerged entry are red.
     if (y === '') return [paint(x, 'red'), { text: ` ${path}` }];
-    return [paint(x, 'green'), paint(y, 'red'), { text: ` ${path}` }];
+    return [paint(x, 'green'), paint(y, 'red'), { text: ` ${shown.get(path) ?? path}` }];
   });
   for (const path of collapseUntracked(status.untracked, repo)) {
     lines.push([paint('??', 'red'), { text: ` ${path}` }]);

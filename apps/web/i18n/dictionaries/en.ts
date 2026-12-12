@@ -199,7 +199,12 @@ export const en = {
     delete: 'Delete',
     saved: 'Saved in the last commit',
     work: { untracked: 'new', modified: 'modified', deleted: 'deleted', conflict: 'conflict' },
-    staged: { added: 'staged new', modified: 'staged', deleted: 'staged delete' },
+    staged: {
+      added: 'staged new',
+      modified: 'staged',
+      deleted: 'staged delete',
+      renamed: 'staged rename',
+    },
   },
   graph: {
     label: 'Commit graph',
@@ -239,6 +244,9 @@ export const en = {
     headDetached: 'HEAD detached at {hash}: it points at a commit, not a branch',
     unstaged: '{path} left the staging area',
     restored: '{path} is back to its saved version',
+    removed: '{path} deleted, and Git no longer tracks it',
+    removedCached: 'Git no longer tracks {path}, but the file stays in your folder',
+    moved: '{from} moved to {to}',
     fastForward: '{branch} moved forward to {hash}: a fast-forward, no merge commit needed',
     mergeCommit: 'Merge commit {hash} joins two branches',
     conflict: {
