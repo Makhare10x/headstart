@@ -257,5 +257,15 @@
     "conflict": "{count, plural, one {{name} could not be merged by itself: {count} file has a conflict} other {{name} could not be merged by itself: {count} files have conflicts}}",
     "resolved": "Conflict in {path} marked as resolved",
     "mergeAborted": "Merge aborted: everything is back as it was"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "heading": "HEAD points nowhere",
+    "text": "There is no page at this address. Maybe the link has a typo, or the page has moved.",
+    "home": "Home"
+  },
+  "privacy": {
+    "label": "Privacy",
+    "text": "Your stars, levels and sandbox work are saved only in this browser. HEADstart has no accounts, no ads and no tracking. To clear your levels, use “{reset}” on the level map."
   }
 }

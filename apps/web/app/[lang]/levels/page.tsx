@@ -6,6 +6,7 @@ import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server
 import { LevelMap, type MapWorld } from '@/components/levels/LevelMap';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 import { Logo } from '@/components/ui/Logo';
+import { PrivacyNote } from '@/components/ui/PrivacyNote';
 import { isLocale, type WorldText } from '@/i18n/config';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/levels'>): Promise<Metadata> {
@@ -52,6 +53,7 @@ export default async function LevelsPage({ params }: PageProps<'/[lang]/levels'>
       </header>
       <h1 className="sr-only">{tr('meta.levels')}</h1>
       <LevelMap worlds={worlds} />
+      <PrivacyNote />
     </main>
   );
 }

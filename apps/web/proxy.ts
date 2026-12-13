@@ -8,6 +8,6 @@ import { routing } from './i18n/routing';
 export default createMiddleware(routing);
 
 export const config = {
-  // Skip Next.js internals and files such as /icon.svg.
-  matcher: ['/((?!_next|.*\\..*).*)'],
+  // Skip Next.js internals, files such as /icon.svg, and the generated /apple-icon.
+  matcher: ['/((?!_next|apple-icon|.*\\..*).*)'],
 };

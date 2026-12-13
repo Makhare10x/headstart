@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 import { Logo } from '@/components/ui/Logo';
+import { PrivacyNote } from '@/components/ui/PrivacyNote';
 import { isLocale } from '@/i18n/config';
 
 const STEP_COLORS = ['bg-sky-soft', 'bg-teal-soft', 'bg-yellow-soft'];
@@ -128,6 +129,7 @@ export default async function Home({ params }: PageProps<'/[lang]'>) {
           ),
         )}
       </ul>
+      <PrivacyNote />
     </main>
   );
 }
