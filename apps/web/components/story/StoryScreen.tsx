@@ -3,14 +3,13 @@
 import type { Story } from '@headstart/levels';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useReducer, useState } from 'react';
 import type { DocLink, LevelPath } from '@/components/game/GameScreen';
 import { Hedi } from '@/components/ui/Hedi';
 import { ArrowIcon } from '@/components/ui/Icons';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 import { Logo } from '@/components/ui/Logo';
-import { format } from '@/i18n/format';
-import { useI18n } from '@/i18n/I18nProvider';
 import { isUnlocked, saveResult } from '@/lib/progress';
 import {
   canDo,
@@ -23,7 +22,7 @@ import {
 } from '@/lib/story';
 import { useProgress } from '@/lib/use-progress';
 
-type Dict = ReturnType<typeof useI18n>['dict'];
+type StoryT = ReturnType<typeof useTranslations<'story'>>;
 
 /** Made-up but real-looking snapshot details, so a snapshot feels like a commit. */
 const HASHES = ['3f9a2c1', 'b71e04d', 'c58d6aa', '91d0e7f'];
@@ -44,8 +43,9 @@ export function StoryScreen({
   /** The world after World 0, for the last stop's button. */
   nextWorld?: string;
 }) {
-  const { locale, dict } = useI18n();
-  const t = dict.story;
+  const locale = useLocale();
+  const tr = useTranslations();
+  const t = useTranslations('story');
   const [state, dispatch] = useReducer(
     (s: StoryState, a: StoryAction) => storyReducer(story, s, a),
     story,
@@ -81,8 +81,8 @@ export function StoryScreen({
                 href: `/${locale}/level/${path.next.id}`,
                 label:
                   path.next.id.startsWith('0.') || !nextWorld
-                    ? format(t.nextStop, { id: path.next.id, title: path.next.title })
-                    : format(t.worldOne, { title: nextWorld }),
+                    ? t('nextStop', { id: path.next.id, title: path.next.title })
+                    : t('worldOne', { title: nextWorld }),
               }
             }
             mapHref={`/${locale}/levels`}
@@ -95,13 +95,13 @@ export function StoryScreen({
           <Logo href={`/${locale}`} />
           <nav className="flex items-center gap-2">
             <Link href={`/${locale}/levels`} className="hs-btn px-3 py-1.5 text-xs">
-              {dict.nav.levels}
+              {tr('nav.levels')}
             </Link>
             <Link
               href={`/${locale}/docs`}
               className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
             >
-              {dict.nav.docs}
+              {tr('nav.docs')}
             </Link>
             <LanguageSwitch />
           </nav>
@@ -110,21 +110,20 @@ export function StoryScreen({
         <main className="mx-auto grid w-full max-w-[1040px] flex-1 content-start gap-4 p-3 sm:p-4 md:grid-cols-[minmax(300px,380px)_1fr] md:items-start">
           <section aria-labelledby="story-title" className="hs-card flex flex-col gap-4 p-5">
             <div>
-              <nav aria-label={dict.game.levelNav} className="flex items-center gap-2">
+              <nav aria-label={tr('game.levelNav')} className="flex items-center gap-2">
                 <StopLink
                   to={path.prev && `/${locale}/level/${path.prev.id}`}
                   label={
-                    path.prev &&
-                    format(dict.game.prevLevel, { id: path.prev.id, title: path.prev.title })
+                    path.prev && tr('game.prevLevel', { id: path.prev.id, title: path.prev.title })
                   }
                   dir="left"
                 />
-                <p className="font-mono text-xs text-muted">{format(t.stop, { id: story.id })}</p>
+                <p className="font-mono text-xs text-muted">{t('stop', { id: story.id })}</p>
                 <StopLink
                   to={path.next && nextOpen ? `/${locale}/level/${path.next.id}` : undefined}
                   label={
                     path.next &&
-                    format(dict.game.nextLevelOf, { id: path.next.id, title: path.next.title })
+                    tr('game.nextLevelOf', { id: path.next.id, title: path.next.title })
                   }
                   dir="right"
                 />
@@ -142,15 +141,13 @@ export function StoryScreen({
                 />
               ))}
             </ol>
-            <p className="sr-only">
-              {format(t.step, { n: state.step + 1, total: story.steps.length })}
-            </p>
+            <p className="sr-only">{t('step', { n: state.step + 1, total: story.steps.length })}</p>
 
             <div className="flex items-start gap-3">
               <Hedi className="mt-1 h-14 w-12 shrink-0" />
               <div className="relative min-w-0 flex-1 rounded-md border-2 border-ink bg-yellow-soft p-3 text-sm">
                 <span className="font-ui text-xs font-semibold text-brand uppercase">
-                  {dict.game.hediSays}
+                  {tr('game.hediSays')}
                 </span>
                 {/* A stable live region, so screen readers hear each new line once. */}
                 <p className="sr-only" aria-live="polite">
@@ -186,7 +183,7 @@ export function StoryScreen({
                 question={step.question}
                 picked={state.picked}
                 onPick={(option) => dispatch({ type: 'answer', option })}
-                title={t.check}
+                title={t('check')}
               />
             )}
 
@@ -197,7 +194,7 @@ export function StoryScreen({
                 onClick={() => (state.finished ? setCelebrate(true) : dispatch({ type: 'next' }))}
                 className="hs-btn hs-btn-primary self-end px-6 py-2.5 text-sm"
               >
-                {last ? t.finish : t.next}
+                {last ? t('finish') : t('next')}
                 <ArrowIcon dir="right" className="h-4 w-4" />
               </button>
             )}
@@ -205,7 +202,7 @@ export function StoryScreen({
             {docs.length > 0 && (
               <div className="flex flex-col gap-1.5 border-t-2 border-dashed border-ink/20 pt-3">
                 <p className="font-ui text-xs font-semibold text-muted uppercase">
-                  {dict.game.learnMore}
+                  {tr('game.learnMore')}
                 </p>
                 <ul className="flex flex-wrap gap-2">
                   {docs.map((doc) => (
@@ -223,10 +220,13 @@ export function StoryScreen({
             )}
           </section>
 
-          <section aria-label={t.scene} className="hs-card flex min-w-0 flex-col overflow-hidden">
+          <section
+            aria-label={t('scene')}
+            className="hs-card flex min-w-0 flex-col overflow-hidden"
+          >
             <h2 className="flex items-center gap-2 border-b-2 border-ink bg-sunken px-4 py-2 font-ui text-xs font-semibold uppercase">
               <span aria-hidden className="h-2.5 w-2.5 rounded-full border-2 border-ink bg-brand" />
-              {t.scene}
+              {t('scene')}
             </h2>
             <div className="hs-dots flex flex-col gap-5 p-4 sm:p-5">{scene}</div>
           </section>
@@ -240,7 +240,7 @@ interface SceneProps {
   story: Story;
   state: StoryState;
   dispatch: (action: StoryAction) => void;
-  t: Dict['story'];
+  t: StoryT;
 }
 
 /** The old way: a folder that fills up with copies nobody can tell apart. */
@@ -251,7 +251,7 @@ function CopiesScene({ story, state, dispatch, t }: SceneProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="flex items-center gap-2 font-mono text-sm font-semibold">
           <FolderIcon className="h-5 w-5" />
-          {t.folder}
+          {t('folder')}
         </p>
         <button
           type="button"
@@ -259,7 +259,7 @@ function CopiesScene({ story, state, dispatch, t }: SceneProps) {
           onClick={() => dispatch({ type: 'save-copy' })}
           className={`hs-btn px-4 py-2 text-xs ${can.saveCopy ? 'hs-btn-primary' : ''}`}
         >
-          {t.saveCopy}
+          {t('saveCopy')}
         </button>
       </div>
       <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -287,10 +287,10 @@ function SnapshotsScene({ story, state, dispatch, t }: SceneProps) {
   const changed = hasChanges(state);
   const badge = changed
     ? {
-        text: state.snapshots === 0 ? t.notSaved : t.changed,
+        text: state.snapshots === 0 ? t('notSaved') : t('changed'),
         className: 'bg-orange-soft text-orange',
       }
-    : { text: t.saved, className: 'bg-green-soft text-green' };
+    : { text: t('saved'), className: 'bg-green-soft text-green' };
   return (
     <>
       <div className="relative">
@@ -316,7 +316,7 @@ function SnapshotsScene({ story, state, dispatch, t }: SceneProps) {
           onClick={() => dispatch({ type: 'edit' })}
           className={`hs-btn px-4 py-2 text-xs ${can.edit ? 'hs-btn-primary' : ''}`}
         >
-          {t.editFile}
+          {t('editFile')}
         </button>
         <button
           type="button"
@@ -324,7 +324,7 @@ function SnapshotsScene({ story, state, dispatch, t }: SceneProps) {
           onClick={() => dispatch({ type: 'snapshot' })}
           className={`hs-btn px-4 py-2 text-xs ${can.snapshot ? 'hs-btn-primary' : ''}`}
         >
-          {t.takeSnapshot}
+          {t('takeSnapshot')}
         </button>
       </div>
       <Timeline story={story} state={state} t={t} />
@@ -347,7 +347,7 @@ function TravelScene({ story, state, dispatch, t }: SceneProps) {
         name={story.file}
         text={story.versions[state.head] ?? ''}
         badge={{
-          text: format(t.snapshotLabel, {
+          text: t('snapshotLabel', {
             n: state.head + 1,
             label: story.labels[state.head] ?? '',
           }),
@@ -366,22 +366,22 @@ function Timeline({
 }: {
   story: Story;
   state: StoryState;
-  t: Dict['story'];
+  t: StoryT;
   onPick?: (index: number) => void;
 }) {
   return (
     <div className="flex flex-col gap-2">
-      <p className="font-ui text-xs font-semibold text-muted uppercase">{t.history}</p>
+      <p className="font-ui text-xs font-semibold text-muted uppercase">{t('history')}</p>
       {state.snapshots === 0 ? (
         <p className="rounded-md border-2 border-dashed border-ink/30 px-3 py-6 text-center text-sm text-muted">
-          {t.noSnapshots}
+          {t('noSnapshots')}
         </p>
       ) : (
         <ol className="flex items-start pt-16">
           <AnimatePresence initial={false}>
             {story.labels.slice(0, state.snapshots).map((label, i) => {
               const isHead = i === state.head;
-              const name = format(t.snapshotLabel, { n: i + 1, label });
+              const name = t('snapshotLabel', { n: i + 1, label });
               const circle = `relative z-10 flex h-11 w-11 items-center justify-center rounded-full border-[3px] border-ink font-mono text-sm font-semibold shadow-pop-sm transition-colors ${isHead ? 'bg-brand text-white' : 'bg-sky text-white'}`;
               return (
                 <motion.li
@@ -404,7 +404,7 @@ function Timeline({
                       className="absolute -top-16 z-20"
                     >
                       <Hedi className="h-14 w-12" />
-                      <span className="sr-only">{t.hediHere}</span>
+                      <span className="sr-only">{t('hediHere')}</span>
                     </motion.span>
                   )}
                   {onPick ? (
@@ -426,7 +426,7 @@ function Timeline({
                   <span className="font-mono text-[10px] leading-tight text-muted">
                     {HASHES[i]}
                     <br />
-                    {t.author} · {TIMES[i]}
+                    {t('author')} · {TIMES[i]}
                   </span>
                 </motion.li>
               );
@@ -597,8 +597,8 @@ function StoryDone({
   mapHref: string;
   onClose: () => void;
 }) {
-  const { dict } = useI18n();
-  const t = dict.story;
+  const tr = useTranslations();
+  const t = useTranslations('story');
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -627,12 +627,12 @@ function StoryDone({
         className="hs-card flex w-full max-w-sm flex-col items-center gap-4 p-6 text-center"
       >
         <h2 id="story-done-title" className="font-ui text-2xl font-semibold uppercase">
-          {t.doneTitle}
+          {t('doneTitle')}
         </h2>
         <div
           className="flex items-end gap-2"
           role="img"
-          aria-label={format(dict.game.starsEarned, { n: 3 })}
+          aria-label={tr('game.starsEarned', { n: 3 })}
         >
           {[1, 2, 3].map((n) => (
             <motion.svg
@@ -654,12 +654,12 @@ function StoryDone({
             </motion.svg>
           ))}
         </div>
-        <p className="text-xs text-muted">{t.doneText}</p>
+        <p className="text-xs text-muted">{t('doneText')}</p>
         <div className="flex items-start gap-3 rounded-md border-2 border-ink bg-yellow-soft p-3 text-left text-sm text-ink-soft">
           <Hedi className="h-12 w-10 shrink-0" />
           <p>
             <span className="block font-ui text-xs font-semibold text-brand uppercase">
-              {dict.game.hediSays}
+              {tr('game.hediSays')}
             </span>
             {outro}
           </p>
@@ -676,10 +676,10 @@ function StoryDone({
         )}
         <div className="flex w-full gap-2">
           <Link href={mapHref} className="hs-btn flex-1 px-3 py-2 text-xs">
-            {dict.game.backToMap}
+            {tr('game.backToMap')}
           </Link>
           <button type="button" onClick={onClose} className="hs-btn flex-1 px-3 py-2 text-xs">
-            {dict.game.stay}
+            {tr('game.stay')}
           </button>
         </div>
       </motion.div>

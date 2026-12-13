@@ -18,6 +18,7 @@ college, aged 17+). Full feature plan: https://claude.ai/artifact/Pb2qTx3ExUGFyk
   Animations must be smooth (springs) and respect reduced motion (`MotionConfig
   reducedMotion="user"`).
 - Must work on phone, tablet and desktop.
+- next-intl for interface translations (12 Dec 2026).
 - Georgian and English (9 Dec 2026). Georgian is the default. Git's own output and commands stay
   English, as in a real terminal; only HEADstart's own text is translated. Georgian text follows
   the georgian-grammar skill (`.claude/skills/georgian-grammar/SKILL.md`; load it before writing
@@ -118,16 +119,23 @@ pages match `SUPPORTED_GIT_COMMANDS` and `SUPPORTED_SHELL_COMMANDS` exactly. Bot
 their bodies with `components/docs/DocBlocks.tsx`. `docs/glossary.ts` pairs English and Georgian
 Git terms for the docs index.
 
-Internationalization (`apps/web`):
+Internationalization (`apps/web`, next-intl 4):
 
-- Every page lives under `app/[lang]` (only `ka` and `en`; `dynamicParams = false`).
-- `proxy.ts` redirects bare paths to the `hs-lang` cookie, else the browser language, else
-  Georgian.
-- Server pages call `getDictionary(lang)`; client components use `useI18n()` from
-  `i18n/I18nProvider.tsx`. Use `format()` for `{placeholders}`, `plural()` for English plurals,
-  and `<Rich>` to put elements such as `<code>` inside a sentence.
-- `i18n/dictionaries/en.ts` defines the shape and `ka.ts` must match it; `test/i18n.test.ts`
-  checks keys, placeholders, Georgian quotes and no long dashes.
+- Every page lives under `app/[lang]` (only `ka` and `en`; `dynamicParams = false`). Routing is
+  in `i18n/routing.ts`; `proxy.ts` is next-intl's middleware and sends bare paths to the
+  `hs-lang` cookie, else the browser language, else Georgian.
+- Interface text lives in `messages/en.json` and `messages/ka.json` (ICU syntax). `global.d.ts`
+  types every key against `en.json`. Plurals are ICU (`{count, plural, one {...} other {...}}`);
+  elements inside a sentence are tags filled by `t.rich` (`<cmd></cmd>`).
+- Server pages and the layout call `setRequestLocale(lang)` first (keeps pages static), then
+  `getTranslations({ locale: lang, namespace })`; client components use `useTranslations` and
+  `useLocale`. The language switch uses `Link` from `i18n/navigation.ts`, which sets the cookie.
+- `lib/scene.ts` takes translators as arguments (English by default, via `createTranslator`), so
+  `.ts` tests can call it without React.
+- `test/i18n.test.ts` checks that both languages have the same keys, arguments and tags, that
+  every message formats, and Georgian quotes and no long dashes.
+- next-intl covers only HEADstart's interface. Engine tips (`{ en, ka }`), level translations
+  and docs content keep their own `{ en, ka }` data.
 
 ## Rules
 
@@ -156,6 +164,8 @@ levels 3.1 to 3.4 and the merging concept page.
 World 0 "The Archive": three no-typing story stops (0.1 to 0.3: copies, snapshots, HEAD).
 `git rm` (`--cached`, `-r`, `-f`, `-n`, `-q`, `--ignore-unmatch`) and `git mv` (`-f`, `-n`, `-v`,
 `-k`, folders), with rename detection in `status`, `diff`, `commit` and `merge`.
+Goal preview: the Goal panel draws the graph after the level's solution (`lib/goal-preview.ts`),
+commits still to make dashed; hidden for levels that do not change the graph.
 Next: playtesting with beginners and polish.
 
 `packages/engine/src/merge3.ts` is a line-based 3-way merge checked against `git merge-file`

@@ -1,11 +1,11 @@
 import { levels, localizeLevel, localizeStory, stopIds, stories } from '@headstart/levels';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { getMessages, setRequestLocale } from 'next-intl/server';
 import { GameScreen, type LevelPath } from '@/components/game/GameScreen';
 import { StoryScreen } from '@/components/story/StoryScreen';
 import { conceptsForLevel } from '@/docs';
 import { isLocale, type Locale } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionaries';
 
 export function generateStaticParams() {
   return stopIds.map((id) => ({ id }));
@@ -30,7 +30,7 @@ async function findStop(params: PageProps<'/[lang]/level/[id]'>['params']) {
   const path: LevelPath = { ids: stopIds, prev: neighbour(index - 1), next: neighbour(index + 1) };
   const story = stories.find((s) => s.id === id);
   if (story) {
-    const nextWorld = getDictionary(lang).levels.worlds[1]?.title;
+    const nextWorld = (await getMessages({ locale: lang })).levels.worlds['1'].title;
     return {
       kind: 'story' as const,
       story: localizeStory(story, lang),
@@ -59,6 +59,7 @@ export async function generateMetadata({
 }
 
 export default async function LevelPage({ params }: PageProps<'/[lang]/level/[id]'>) {
+  setRequestLocale((await params).lang as Locale);
   const found = await findStop(params);
   if (!found) notFound();
   if (found.kind === 'story') {

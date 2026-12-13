@@ -1,27 +1,28 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DocsHeader } from '@/components/docs/DocsHeader';
 import { commandDocs } from '@/docs';
 import { isLocale } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionaries';
 
 export async function generateMetadata({
   params,
 }: PageProps<'/[lang]/commands'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const dict = getDictionary(lang);
-  return { title: `${dict.meta.commands} · HEADstart`, description: dict.commands.intro };
+  const tr = await getTranslations({ locale: lang });
+  return { title: `${tr('meta.commands')} · HEADstart`, description: tr('commands.intro') };
 }
 
 export default async function CommandsIndex({ params }: PageProps<'/[lang]/commands'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const dict = getDictionary(lang);
+  setRequestLocale(lang);
+  const tr = await getTranslations({ locale: lang });
   const groups = [
-    { id: 'git', title: dict.commands.git, accent: 'bg-brand' },
-    { id: 'shell', title: dict.commands.shell, accent: 'bg-sky' },
+    { id: 'git', title: tr('commands.git'), accent: 'bg-brand' },
+    { id: 'shell', title: tr('commands.shell'), accent: 'bg-sky' },
   ] as const;
 
   return (
@@ -29,12 +30,12 @@ export default async function CommandsIndex({ params }: PageProps<'/[lang]/comma
       <DocsHeader lang={lang} />
       <div className="flex flex-col gap-3">
         <p className="w-fit rounded-full border-2 border-ink bg-yellow px-3 py-1 font-mono text-xs">
-          {dict.meta.commands}
+          {tr('meta.commands')}
         </p>
         <h1 className="font-ui text-3xl font-semibold uppercase sm:text-5xl">
-          {dict.commands.heading}
+          {tr('commands.heading')}
         </h1>
-        <p className="max-w-2xl text-lg text-ink-soft">{dict.commands.intro}</p>
+        <p className="max-w-2xl text-lg text-ink-soft">{tr('commands.intro')}</p>
       </div>
 
       {groups.map((group) => (

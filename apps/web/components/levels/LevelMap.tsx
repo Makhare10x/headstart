@@ -2,10 +2,9 @@
 
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { LockIcon, ResetIcon, StarIcon, StarRow } from '@/components/ui/Icons';
-import { format } from '@/i18n/format';
-import { useI18n } from '@/i18n/I18nProvider';
 import {
   clearProgress,
   currentLevel,
@@ -61,8 +60,8 @@ function roadSegments(count: number, exit: boolean): string[] {
 }
 
 export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
-  const { locale, dict } = useI18n();
-  const t = dict.levels;
+  const locale = useLocale();
+  const t = useTranslations('levels');
   const progress = useProgress();
   const ids = worlds.flatMap((w) => w.levels.map((l) => l.id));
   const current = currentLevel(progress, ids);
@@ -107,13 +106,13 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
         <div className="hs-card flex flex-col gap-4 p-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex flex-col gap-1">
             <p className="font-mono text-xs text-muted">
-              {format(t.levelsDone, { done: doneCount, total: ids.length })}
+              {t('levelsDone', { done: doneCount, total: ids.length })}
             </p>
             <p className="flex items-center gap-2 font-ui text-2xl font-semibold">
               <StarIcon filled className="h-7 w-7" />
               {totalStars(progress, ids)}
               <span className="text-base text-muted">/ {ids.length * 3}</span>
-              <span className="sr-only">{t.stars}</span>
+              <span className="sr-only">{t('stars')}</span>
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
@@ -123,10 +122,8 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                 className="hs-btn hs-btn-primary px-6 py-3 text-sm"
               >
                 {allDone
-                  ? t.playAgain
-                  : format(doneCount === 0 ? t.start : t.continue, {
-                      id: currentLevelData.id,
-                    })}
+                  ? t('playAgain')
+                  : t(doneCount === 0 ? 'start' : 'continue', { id: currentLevelData.id })}
               </Link>
             )}
             <button
@@ -136,7 +133,7 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
               className="hs-btn px-4 py-3 text-sm"
             >
               <ResetIcon className="h-4 w-4" />
-              {t.reset}
+              {t('reset')}
             </button>
           </div>
         </div>
@@ -169,9 +166,9 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                       className={`flex items-center justify-center gap-1.5 font-mono text-xs ${firstOpen ? 'text-ink-soft' : 'text-muted'}`}
                     >
                       {!firstOpen && <LockIcon className="h-4 w-4 text-line-soft" />}
-                      {format(t.world, { n: world.n })}
+                      {t('world', { n: world.n })}
                       {' · '}
-                      {format(t.worldStars, {
+                      {t('worldStars', {
                         n: totalStars(progress, worldIds),
                         total: worldIds.length * 3,
                       })}
@@ -233,10 +230,10 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                       const left = i % 2 === 0;
                       const number = level.id.split('.')[1];
                       const status = result
-                        ? format(t.starsOf, { n: result.stars })
+                        ? t('starsOf', { n: result.stars })
                         : unlocked
-                          ? t.open
-                          : format(t.locked, { id: ids[ids.indexOf(level.id) - 1] ?? '' });
+                          ? t('open')
+                          : t('locked', { id: ids[ids.indexOf(level.id) - 1] ?? '' });
                       return (
                         <li
                           key={level.id}
@@ -269,7 +266,7 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                               <Link
                                 ref={isCurrent ? currentRef : undefined}
                                 href={`/${locale}/level/${level.id}`}
-                                aria-label={`${format(t.levelLabel, { id: level.id, title: level.title })}. ${status}`}
+                                aria-label={`${t('levelLabel', { id: level.id, title: level.title })}. ${status}`}
                                 aria-current={isCurrent ? 'step' : undefined}
                                 className="group relative block"
                               >
@@ -298,7 +295,7 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                             ) : (
                               <span
                                 role="img"
-                                aria-label={`${format(t.levelLabel, { id: level.id, title: level.title })}. ${status}`}
+                                aria-label={`${t('levelLabel', { id: level.id, title: level.title })}. ${status}`}
                                 className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-ink bg-sunken text-line-soft"
                               >
                                 <LockIcon className="h-6 w-6" />
@@ -309,7 +306,7 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                                 <StarRow count={result.stars} className="h-4 w-4" />
                               ) : isCurrent ? (
                                 <span className="rounded-sm border-2 border-ink bg-yellow px-1.5 font-ui text-[10px] font-semibold whitespace-nowrap uppercase">
-                                  {t.here}
+                                  {t('here')}
                                 </span>
                               ) : null}
                             </span>
@@ -325,7 +322,7 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
         </ol>
         {allDone && (
           <p className="hs-card mx-auto max-w-[520px] bg-yellow-soft p-4 text-center font-ui text-sm uppercase">
-            {t.allDone}
+            {t('allDone')}
           </p>
         )}
       </div>
@@ -345,8 +342,7 @@ function ResetDialog({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const { dict } = useI18n();
-  const t = dict.levels;
+  const t = useTranslations('levels');
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onCancel();
@@ -376,7 +372,7 @@ function ResetDialog({
         className="hs-card flex w-full max-w-sm flex-col gap-4 p-6"
       >
         <h2 id="reset-title" className="font-ui text-xl font-semibold uppercase">
-          {t.resetTitle}
+          {t('resetTitle')}
         </h2>
         <div className="flex gap-3">
           <p className="flex flex-1 flex-col items-center gap-1 rounded-md border-2 border-ink bg-yellow-soft p-3">
@@ -384,15 +380,15 @@ function ResetDialog({
               <StarIcon filled className="h-6 w-6" />
               {stars}
             </span>
-            <span className="text-xs text-ink-soft">{t.stars}</span>
+            <span className="text-xs text-ink-soft">{t('stars')}</span>
           </p>
           <p className="flex flex-1 flex-col items-center gap-1 rounded-md border-2 border-ink bg-sky-soft p-3">
             <span className="font-ui text-2xl font-semibold">{done}</span>
-            <span className="text-xs text-ink-soft">{t.finished}</span>
+            <span className="text-xs text-ink-soft">{t('finished')}</span>
           </p>
         </div>
         <p id="reset-text" className="text-sm text-ink-soft">
-          {t.resetText}
+          {t('resetText')}
         </p>
         <div className="flex gap-2">
           <button
@@ -402,14 +398,14 @@ function ResetDialog({
             onClick={onCancel}
             className="hs-btn flex-1 px-3 py-2.5 text-xs"
           >
-            {t.resetNo}
+            {t('resetNo')}
           </button>
           <button
             type="button"
             onClick={onConfirm}
             className="hs-btn hs-btn-primary flex-1 px-3 py-2.5 text-xs"
           >
-            {t.resetYes}
+            {t('resetYes')}
           </button>
         </div>
       </motion.div>

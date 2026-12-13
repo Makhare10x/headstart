@@ -9,8 +9,14 @@ import {
   reachableCommits,
   shortHash,
 } from '@headstart/engine';
-import { en } from '@/i18n/dictionaries/en';
-import { format, plural } from '@/i18n/format';
+import { createTranslator, type useTranslations } from 'next-intl';
+import en from '@/messages/en.json';
+
+/** A translator for one part of the messages, from `useTranslations` or `createTranslator`. */
+type Translate<N extends 'scene' | 'events'> = ReturnType<typeof useTranslations<N>>;
+
+const english = <N extends 'scene' | 'events'>(namespace: N) =>
+  createTranslator({ locale: 'en', messages: en, namespace }) as unknown as Translate<N>;
 
 /** How the working copy of a file compares with the staging area. */
 export type WorkState = 'untracked' | 'modified' | 'deleted' | 'conflict' | 'clean';
@@ -201,77 +207,76 @@ export function buildScene(state: RepoState): SceneModel {
 }
 
 /** A plain-language summary of the repository, for screen readers. */
-export function describeScene(scene: SceneModel, d = en.scene): string {
-  if (!scene.initialized) return d.notRepo;
+export function describeScene(scene: SceneModel, t = english('scene')): string {
+  if (!scene.initialized) return t('notRepo');
   const parts: string[] = [];
   parts.push(
     scene.head.detached
-      ? format(d.headDetached, { hash: scene.head.hash?.slice(0, 7) ?? '' })
-      : format(d.headOn, { branch: scene.head.branch ?? '' }),
+      ? t('headDetached', { hash: scene.head.hash?.slice(0, 7) ?? '' })
+      : t('headOn', { branch: scene.head.branch ?? '' }),
   );
   parts.push(
     scene.commits.length === 0
-      ? d.noCommits
-      : format(plural(scene.commits.length, d.commits), {
+      ? t('noCommits')
+      : t('commits', {
           count: scene.commits.length,
           subject: scene.commits[scene.commits.length - 1]!.subject,
         }),
   );
   if (scene.branches.length > 1) {
-    parts.push(format(d.branches, { list: scene.branches.map((b) => b.name).join(', ') }));
+    parts.push(t('branches', { list: scene.branches.map((b) => b.name).join(', ') }));
   }
   const changed = scene.files.filter((f) => f.work !== 'clean').length;
-  parts.push(format(d.files, { changed, staged: scene.stagedCount }));
+  parts.push(t('files', { changed, staged: scene.stagedCount }));
   if (scene.merge && scene.merge.conflicts.length > 0) {
-    const count = scene.merge.conflicts.length;
-    parts.push(format(plural(count, d.merging), { count }));
+    parts.push(t('merging', { count: scene.merge.conflicts.length }));
   }
   return parts.join(' ');
 }
 
 /** A short caption for what the last command did, shown over the graph. */
-export function describeEvents(events: EngineEvent[], d = en.events): string | null {
+export function describeEvents(events: EngineEvent[], t = english('events')): string | null {
   for (const e of events) {
     if (e.type === 'branch-created' && events.some((x) => x.type === 'head-moved')) {
-      return format(d.branchAndSwitch, { name: e.name });
+      return t('branchAndSwitch', { name: e.name });
     }
   }
   for (const e of [...events].reverse()) {
     switch (e.type) {
       case 'repo-initialized':
-        return e.reinitialized ? d.reinitialized : format(d.initialized, { branch: e.branch });
+        return e.reinitialized ? t('reinitialized') : t('initialized', { branch: e.branch });
       case 'merge-fast-forward':
-        return format(d.fastForward, { branch: e.branch ?? 'HEAD', hash: shortHash(e.to) });
+        return t('fastForward', { branch: e.branch ?? 'HEAD', hash: shortHash(e.to) });
       case 'merge-conflict':
-        return format(plural(e.paths.length, d.conflict), {
+        return t('conflict', {
           name: e.merged,
           count: e.paths.length,
         });
       case 'conflict-resolved':
-        return format(d.resolved, { path: e.path });
+        return t('resolved', { path: e.path });
       case 'merge-aborted':
-        return d.mergeAborted;
+        return t('mergeAborted');
       case 'commit-created':
-        if (e.parents.length > 1) return format(d.mergeCommit, { hash: shortHash(e.hash) });
+        if (e.parents.length > 1) return t('mergeCommit', { hash: shortHash(e.hash) });
         return e.replaces
-          ? format(d.amended, { old: shortHash(e.replaces), hash: shortHash(e.hash) })
-          : format(d.commit, { hash: shortHash(e.hash) });
+          ? t('amended', { old: shortHash(e.replaces), hash: shortHash(e.hash) })
+          : t('commit', { hash: shortHash(e.hash) });
       case 'branch-created':
-        return format(d.branch, { name: e.name, hash: shortHash(e.hash) });
+        return t('branch', { name: e.name, hash: shortHash(e.hash) });
       case 'branch-deleted':
-        return format(d.branchDeleted, { name: e.name });
+        return t('branchDeleted', { name: e.name });
       case 'head-moved':
         return e.detached
-          ? format(d.headDetached, { hash: e.to })
-          : format(d.headMoved, { from: e.from, to: e.to });
+          ? t('headDetached', { hash: e.to })
+          : t('headMoved', { from: e.from, to: e.to });
       case 'file-unstaged':
-        return format(d.unstaged, { path: e.path });
+        return t('unstaged', { path: e.path });
       case 'file-restored':
-        return format(d.restored, { path: e.path });
+        return t('restored', { path: e.path });
       case 'file-removed':
-        return format(e.cached ? d.removedCached : d.removed, { path: e.path });
+        return t(e.cached ? 'removedCached' : 'removed', { path: e.path });
       case 'file-moved':
-        return format(d.moved, { from: e.from, to: e.to });
+        return t('moved', { from: e.from, to: e.to });
     }
   }
   return null;

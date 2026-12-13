@@ -1,6 +1,6 @@
+import { useTranslations } from 'next-intl';
 import type { DocBlock, DocExample } from '@/docs';
 import type { Locale } from '@/i18n/config';
-import type { Dictionary } from '@/i18n/dictionaries';
 import { runExample } from '@/lib/doc-example';
 import { buildScene } from '@/lib/scene';
 import { DocTerminal } from './DocTerminal';
@@ -19,14 +19,13 @@ function Block({
   index,
   examples,
   lang,
-  dict,
 }: {
   block: DocBlock;
   index: number;
   examples: Record<string, DocExample>;
   lang: Locale;
-  dict: Dictionary;
 }) {
+  const t = useTranslations('docs');
   switch (block.type) {
     case 'h':
       return (
@@ -66,7 +65,7 @@ function Block({
           <p
             className={`mb-1 font-ui text-xs font-semibold uppercase ${tip ? 'text-teal' : 'text-brand'}`}
           >
-            {tip ? dict.docs.tip : dict.docs.warn}
+            {tip ? t('tip') : t('warn')}
           </p>
           <p>
             <DocText text={block.text} lang={lang} />
@@ -110,14 +109,12 @@ function Block({
         <div className="flex flex-col gap-3">
           <p className="text-sm">
             <span className="mr-2 rounded-sm bg-ink px-1.5 py-0.5 font-ui text-[11px] font-semibold text-white uppercase">
-              {dict.docs.example}
+              {t('example')}
             </span>
             <span className="text-ink-soft">{block.caption}</span>
           </p>
           <DocTerminal steps={run.steps} label={block.caption} />
-          {example.graph && (
-            <ExampleGraph scene={buildScene(run.state)} label={dict.docs.graphAfter} />
-          )}
+          {example.graph && <ExampleGraph scene={buildScene(run.state)} label={t('graphAfter')} />}
         </div>
       );
     }
@@ -129,15 +126,13 @@ export function DocBlocks({
   body,
   examples,
   lang,
-  dict,
 }: {
   body: DocBlock[];
   examples: Record<string, DocExample>;
   lang: Locale;
-  dict: Dictionary;
 }) {
   return body.map((block, i) => (
     // biome-ignore lint/suspicious/noArrayIndexKey: a page's blocks are fixed
-    <Block key={i} block={block} index={i} examples={examples} lang={lang} dict={dict} />
+    <Block key={i} block={block} index={i} examples={examples} lang={lang} />
   ));
 }

@@ -1,0 +1,261 @@
+{
+  "meta": {
+    "title": "HEADstart: learn Git by playing",
+    "description": "A playful game that teaches Git with a real terminal and live animations.",
+    "levels": "Levels",
+    "sandbox": "Sandbox",
+    "docs": "Docs",
+    "commands": "Commands"
+  },
+  "nav": {
+    "levels": "Levels",
+    "sandbox": "Sandbox",
+    "docs": "Docs",
+    "commands": "Commands",
+    "language": "Language"
+  },
+  "home": {
+    "tagline": "git init your future",
+    "intro": "Learn Git by playing. Type real commands, watch your repository come alive, and level up from your first commit to rescuing a broken project.",
+    "start": "Start playing",
+    "sandbox": "Sandbox",
+    "steps": {
+      "type": {
+        "label": "Type",
+        "text": "Real Git commands in a real terminal."
+      },
+      "watch": {
+        "label": "Watch",
+        "text": "Files, commits and branches move as you type."
+      },
+      "levelUp": {
+        "label": "Level up",
+        "text": "From your first commit to fixing a broken project."
+      }
+    }
+  },
+  "levels": {
+    "world": "World {n}",
+    "worlds": {
+      "0": {
+        "title": "The Archive",
+        "text": "No typing yet: see why Git exists and what it keeps for you."
+      },
+      "1": {
+        "title": "Snapshot Village",
+        "text": "Meet the three places a file can live, and save your very first snapshots."
+      },
+      "2": {
+        "title": "Branch Forest",
+        "text": "Grow new lines of history, travel back in time and tidy up when you are done."
+      },
+      "3": {
+        "title": "Merge River",
+        "text": "Bring branches back together, sort out conflicts and know when to back out."
+      }
+    },
+    "start": "Start: level {id}",
+    "continue": "Continue: level {id}",
+    "playAgain": "Play again",
+    "levelsDone": "{done} of {total} levels done",
+    "stars": "stars",
+    "worldStars": "{n}/{total} stars",
+    "starsOf": "{n} of 3 stars",
+    "open": "Ready to play",
+    "locked": "Locked: finish level {id} first",
+    "levelLabel": "Level {id}: {title}",
+    "here": "You are here",
+    "reset": "Reset levels",
+    "resetTitle": "Start all levels again?",
+    "finished": "levels done",
+    "resetText": "Every star, every finished level and the work saved in each level will be removed. Your sandbox stays as it is.",
+    "resetYes": "Yes, start again",
+    "resetNo": "Cancel",
+    "allDone": "Every level done! New worlds are on the way."
+  },
+  "story": {
+    "stop": "Stop {id}",
+    "step": "Step {n} of {total}",
+    "next": "Next",
+    "finish": "Finish",
+    "check": "Quick check",
+    "scene": "Nino's project",
+    "folder": "school/",
+    "saveCopy": "Save a copy",
+    "editFile": "Edit file",
+    "takeSnapshot": "Take snapshot",
+    "changed": "Changed since the last snapshot",
+    "saved": "Saved in a snapshot",
+    "notSaved": "Not saved yet",
+    "history": "Snapshots",
+    "noSnapshots": "No snapshots yet. Take the first one!",
+    "author": "Nino",
+    "snapshotLabel": "Snapshot {n}: {label}",
+    "hediHere": "Hedi (HEAD) is here",
+    "doneTitle": "Well done!",
+    "doneText": "Every story stop earns all three stars.",
+    "nextStop": "Next: {id} {title}",
+    "worldOne": "On to World 1: {title}"
+  },
+  "docs": {
+    "heading": "How Git works",
+    "intro": "One page for every idea in the game, with real terminal examples. Read one before a level, or come back whenever something feels confusing.",
+    "read": "Read",
+    "commands": "Commands",
+    "onThisPage": "On this page",
+    "example": "Example",
+    "graphAfter": "The commit graph after these commands",
+    "tip": "Tip",
+    "warn": "Watch out",
+    "practise": "Practise it",
+    "practiseLevel": "{id}: {title}",
+    "related": "Read next",
+    "prev": "Previous",
+    "next": "Next",
+    "allDocs": "All docs",
+    "tryIt": "Try it in the sandbox",
+    "reference": "Command reference",
+    "glossary": "Glossary",
+    "glossaryIntro": "Git words in English and Georgian. Git itself always speaks English, so it helps to know both.",
+    "term": "English",
+    "termOther": "Georgian",
+    "meaning": "Meaning",
+    "allCommands": "Every command, with all its options"
+  },
+  "commands": {
+    "heading": "Every command",
+    "intro": "Every command the HEADstart terminal understands, with its forms, its options and real examples. Look one up whenever you forget how it works.",
+    "git": "Git commands",
+    "shell": "Terminal commands",
+    "usage": "Usage",
+    "options": "Options",
+    "option": "Option",
+    "meaning": "What it does",
+    "noOptions": "This command has no options.",
+    "concepts": "Learn the idea",
+    "all": "All commands"
+  },
+  "game": {
+    "level": "Level {id}",
+    "learnMore": "Learn the concept",
+    "goalPicture": "Where you are heading",
+    "goalPictureText": "The graph once the level is solved. Dashed commits are the ones you make.",
+    "freePlay": "Free play",
+    "sandboxTitle": "Sandbox",
+    "hediSays": "Hedi says",
+    "goals": "Goals",
+    "done": "(done)",
+    "notDone": "(not done yet)",
+    "complete": "Level complete in {count, plural, one {# command} other {# commands}} (par {par})",
+    "levelNav": "Move between levels",
+    "prevLevel": "Previous level: {id} {title}",
+    "nextLevelOf": "Next: {id} {title}",
+    "nextLevel": "Next level",
+    "backToMap": "Level map",
+    "stay": "Stay here",
+    "solvedTitle": "Level complete!",
+    "starsEarned": "{n} of 3 stars",
+    "starSolved": "You solved the level",
+    "starPar": "You used {par} commands or fewer",
+    "starNoHints": "You used no hints",
+    "lastLevel": "That was the last level for now. New worlds are on the way.",
+    "showHint": "Show a hint",
+    "anotherHint": "Another hint",
+    "sandboxIntro": "Try anything. Start with <init></init>. Use <newFile></newFile> in the Files panel (or <echo></echo>) to make new changes after every commit, and <branch></branch> to try a branch.",
+    "newFileButton": "+ New file",
+    "undo": "Undo",
+    "reset": "Reset",
+    "panels": "Game panels",
+    "tabs": {
+      "goal": "Goal",
+      "files": "Files",
+      "graph": "Graph",
+      "terminal": "Terminal"
+    },
+    "goalPanel": "Goal",
+    "filesPanel": "Files",
+    "graphPanel": "Commit graph",
+    "idle": "Run a command to see the repository change.",
+    "terminal": "Terminal",
+    "terminalInput": "Type a command",
+    "terminalPlaceholder": "Type help to see the commands."
+  },
+  "files": {
+    "working": "Working directory",
+    "newFile": "+ New file",
+    "close": "Close",
+    "tapToEdit": "Tap a file to change or delete it.",
+    "empty": "No files yet. Create one with <cmd></cmd>",
+    "staging": "Staging area",
+    "nextCommit": "next commit",
+    "nothingStaged": "Nothing staged. Use git add.",
+    "createForm": "Create a new file",
+    "fileName": "File name",
+    "fileNamePlaceholder": "notes.txt or src/app.js",
+    "firstLine": "First line (optional)",
+    "firstLinePlaceholder": "Hello",
+    "create": "Create",
+    "cancel": "Cancel",
+    "emptyFile": "(empty file)",
+    "newLine": "Type a new line…",
+    "newLineFor": "New line for {path}",
+    "addLine": "Add line",
+    "replace": "Replace all",
+    "delete": "Delete",
+    "saved": "Saved in the last commit",
+    "work": {
+      "untracked": "new",
+      "modified": "modified",
+      "deleted": "deleted",
+      "conflict": "conflict"
+    },
+    "staged": {
+      "added": "staged new",
+      "modified": "staged",
+      "deleted": "staged delete",
+      "renamed": "staged rename"
+    }
+  },
+  "graph": {
+    "label": "Commit graph",
+    "noRepo": "No repository yet",
+    "noRepoText": "This folder is not tracked by Git. Type <cmd></cmd> to start one.",
+    "firstCommit": "first commit",
+    "nextCommit": "next commit",
+    "mergeCommit": "merge commit",
+    "yourCommit": "your commit",
+    "older": "older",
+    "newer": "newer"
+  },
+  "scene": {
+    "notRepo": "This folder is not a Git repository yet.",
+    "headDetached": "HEAD is detached at commit {hash}.",
+    "headOn": "HEAD is on branch {branch}.",
+    "noCommits": "There are no commits yet.",
+    "commits": "{count, plural, one {{count} commit; the latest is \"{subject}\".} other {{count} commits; the latest is \"{subject}\".}}",
+    "branches": "Branches: {list}.",
+    "files": "{changed} file(s) changed in the working directory, {staged} staged.",
+    "merging": "{count, plural, one {A merge is waiting to be finished; {count} file is in conflict.} other {A merge is waiting to be finished; {count} files are in conflict.}}"
+  },
+  "events": {
+    "branchAndSwitch": "New branch {name}, and HEAD moved onto it",
+    "reinitialized": "Repository was already here",
+    "initialized": "New repository on {branch}",
+    "amended": "Commit {old} replaced by {hash}",
+    "commit": "New commit {hash}",
+    "branch": "New branch {name} at {hash}",
+    "branchDeleted": "Branch {name} deleted",
+    "headMoved": "HEAD moved from {from} to {to}",
+    "headDetached": "HEAD detached at {hash}: it points at a commit, not a branch",
+    "unstaged": "{path} left the staging area",
+    "restored": "{path} is back to its saved version",
+    "removed": "{path} deleted, and Git no longer tracks it",
+    "removedCached": "Git no longer tracks {path}, but the file stays in your folder",
+    "moved": "{from} moved to {to}",
+    "fastForward": "{branch} moved forward to {hash}: a fast-forward, no merge commit needed",
+    "mergeCommit": "Merge commit {hash} joins two branches",
+    "conflict": "{count, plural, one {{name} could not be merged by itself: {count} file has a conflict} other {{name} could not be merged by itself: {count} files have conflicts}}",
+    "resolved": "Conflict in {path} marked as resolved",
+    "mergeAborted": "Merge aborted: everything is back as it was"
+  }
+}
