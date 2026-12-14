@@ -1,19 +1,18 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { DocsHeader } from '@/components/docs/DocsHeader';
 import { DocText } from '@/components/docs/DocText';
 import { concepts } from '@/docs';
 import { glossary } from '@/docs/glossary';
-import { isLocale } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionaries';
-import { format } from '@/i18n/format';
+import { isLocale, type WorldText } from '@/i18n/config';
 
 export async function generateMetadata({ params }: PageProps<'/[lang]/docs'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const dict = getDictionary(lang);
-  return { title: `${dict.meta.docs} · HEADstart`, description: dict.docs.intro };
+  const tr = await getTranslations({ locale: lang });
+  return { title: `${tr('meta.docs')} · HEADstart`, description: tr('docs.intro') };
 }
 
 const CARD_COLORS = [
@@ -27,7 +26,10 @@ const CARD_COLORS = [
 export default async function DocsIndex({ params }: PageProps<'/[lang]/docs'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
-  const dict = getDictionary(lang);
+  setRequestLocale(lang);
+  const tr = await getTranslations({ locale: lang });
+  const worldTexts: Record<number, WorldText | undefined> = (await getMessages({ locale: lang }))
+    .levels.worlds;
   const worlds = [...new Set(concepts.map((c) => c.world))].sort((a, b) => a - b);
   let n = 0;
   return (
@@ -35,24 +37,24 @@ export default async function DocsIndex({ params }: PageProps<'/[lang]/docs'>) {
       <DocsHeader lang={lang} />
       <div className="flex flex-col gap-3">
         <p className="w-fit rounded-full border-2 border-ink bg-yellow px-3 py-1 font-mono text-xs">
-          {dict.meta.docs}
+          {tr('meta.docs')}
         </p>
         <h1 className="font-ui text-3xl font-semibold uppercase sm:text-5xl">
-          {dict.docs.heading}
+          {tr('docs.heading')}
         </h1>
-        <p className="max-w-2xl text-lg text-ink-soft">{dict.docs.intro}</p>
+        <p className="max-w-2xl text-lg text-ink-soft">{tr('docs.intro')}</p>
         <Link href={`/${lang}/commands`} className="hs-btn w-fit px-4 py-2 text-xs">
-          {dict.docs.allCommands} →
+          {tr('docs.allCommands')} →
         </Link>
       </div>
       {worlds.map((w) => {
-        const world = dict.levels.worlds[w];
+        const world = worldTexts[w];
         return (
           <section key={w} className="flex flex-col gap-4" aria-labelledby={`docs-world-${w}`}>
             <div>
-              <p className="font-mono text-sm text-muted">{format(dict.levels.world, { n: w })}</p>
+              <p className="font-mono text-sm text-muted">{tr('levels.world', { n: w })}</p>
               <h2 id={`docs-world-${w}`} className="font-ui text-2xl font-semibold uppercase">
-                {world?.title ?? format(dict.levels.world, { n: w })}
+                {world?.title ?? tr('levels.world', { n: w })}
               </h2>
             </div>
             <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -83,7 +85,7 @@ export default async function DocsIndex({ params }: PageProps<'/[lang]/docs'>) {
                           ))}
                         </span>
                         <span className="mt-auto font-ui text-xs text-brand uppercase group-hover:underline">
-                          {dict.docs.read}
+                          {tr('docs.read')}
                         </span>
                       </Link>
                     </li>
@@ -96,20 +98,20 @@ export default async function DocsIndex({ params }: PageProps<'/[lang]/docs'>) {
       <section className="flex flex-col gap-4" aria-labelledby="glossary">
         <div>
           <h2 id="glossary" className="font-ui text-2xl font-semibold uppercase">
-            {dict.docs.glossary}
+            {tr('docs.glossary')}
           </h2>
-          <p className="max-w-2xl text-ink-soft">{dict.docs.glossaryIntro}</p>
+          <p className="max-w-2xl text-ink-soft">{tr('docs.glossaryIntro')}</p>
         </div>
         <div className="overflow-x-auto rounded-md border-2 border-ink bg-card shadow-pop">
           <table className="w-full border-collapse text-left text-sm">
             <thead className="bg-sunken font-ui text-xs uppercase">
               <tr>
-                <th className="border-b-2 border-ink px-3 py-2 font-semibold">{dict.docs.term}</th>
+                <th className="border-b-2 border-ink px-3 py-2 font-semibold">{tr('docs.term')}</th>
                 <th className="border-b-2 border-ink px-3 py-2 font-semibold">
-                  {dict.docs.termOther}
+                  {tr('docs.termOther')}
                 </th>
                 <th className="border-b-2 border-ink px-3 py-2 font-semibold">
-                  {dict.docs.meaning}
+                  {tr('docs.meaning')}
                 </th>
               </tr>
             </thead>

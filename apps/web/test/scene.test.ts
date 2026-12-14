@@ -126,6 +126,20 @@ describe('buildScene graph', () => {
       'a left the staging area',
     );
   });
+
+  it('captions git rm and git mv', () => {
+    expect(describeEvents(execute(committed(), 'git rm a').events)).toBe(
+      'a deleted, and Git no longer tracks it',
+    );
+    expect(describeEvents(execute(committed(), 'git rm --cached a').events)).toBe(
+      'Git no longer tracks a, but the file stays in your folder',
+    );
+    const moved = execute(committed(), 'git mv a b');
+    expect(describeEvents(moved.events)).toBe('a moved to b');
+    expect(buildScene(moved.state).files).toEqual([
+      { path: 'b', work: 'clean', staged: 'renamed', from: 'a' },
+    ]);
+  });
 });
 
 describe('game store', () => {

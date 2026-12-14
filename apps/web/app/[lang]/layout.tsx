@@ -8,9 +8,9 @@ import '@fontsource/noto-sans-georgian/georgian-400.css';
 import '@fontsource/noto-sans-georgian/georgian-600.css';
 import '@fontsource/noto-sans-georgian/georgian-700.css';
 import '../globals.css';
+import { NextIntlClientProvider } from 'next-intl';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { isLocale, LOCALES } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionaries';
-import { I18nProvider } from '@/i18n/I18nProvider';
 
 /** Only /ka and /en exist; anything else is a 404. */
 export const dynamicParams = false;
@@ -22,10 +22,10 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: LayoutProps<'/[lang]'>): Promise<Metadata> {
   const { lang } = await params;
   if (!isLocale(lang)) return {};
-  const dict = getDictionary(lang);
+  const tr = await getTranslations({ locale: lang });
   return {
-    title: dict.meta.title,
-    description: dict.meta.description,
+    title: tr('meta.title'),
+    description: tr('meta.description'),
     alternates: { languages: Object.fromEntries(LOCALES.map((l) => [l, `/${l}`])) },
   };
 }
@@ -39,12 +39,11 @@ export const viewport: Viewport = {
 export default async function RootLayout({ children, params }: LayoutProps<'/[lang]'>) {
   const { lang } = await params;
   if (!isLocale(lang)) notFound();
+  setRequestLocale(lang);
   return (
     <html lang={lang}>
       <body className="min-h-dvh text-ink antialiased">
-        <I18nProvider locale={lang} dict={getDictionary(lang)}>
-          {children}
-        </I18nProvider>
+        <NextIntlClientProvider>{children}</NextIntlClientProvider>
       </body>
     </html>
   );

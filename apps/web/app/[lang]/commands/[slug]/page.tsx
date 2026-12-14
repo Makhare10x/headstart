@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DocBlocks } from '@/components/docs/DocBlocks';
 import { DocsHeader } from '@/components/docs/DocsHeader';
 import { DocText } from '@/components/docs/DocText';
 import { commandDocs, findCommand, findConcept } from '@/docs';
 import { isLocale } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionaries';
 import { plainText } from '@/lib/inline';
 
 export const dynamicParams = false;
@@ -36,8 +36,9 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
   const found = await load(params);
   if (!found) notFound();
   const { command, lang } = found;
-  const dict = getDictionary(lang);
-  const t = dict.commands;
+  setRequestLocale(lang);
+  const tr = await getTranslations({ locale: lang });
+  const t = await getTranslations({ locale: lang, namespace: 'commands' });
   const index = commandDocs.indexOf(command);
   const prev = commandDocs[index - 1];
   const next = commandDocs[index + 1];
@@ -46,13 +47,13 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
     <main className="mx-auto flex min-h-dvh max-w-[1100px] flex-col gap-8 px-4 py-8 sm:px-6">
       <DocsHeader lang={lang} />
       <div className="grid gap-8 lg:grid-cols-[200px_minmax(0,1fr)]">
-        <nav aria-label={t.all} className="hidden lg:block">
+        <nav aria-label={t('all')} className="hidden lg:block">
           <div className="sticky top-6 flex flex-col gap-0.5">
             <Link
               href={`/${lang}/commands`}
               className="mb-2 font-ui text-xs font-semibold text-muted uppercase hover:text-ink"
             >
-              {t.all}
+              {t('all')}
             </Link>
             {commandDocs.map((c) => {
               const current = c.slug === command.slug;
@@ -75,17 +76,17 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
             href={`/${lang}/commands`}
             className="font-mono text-sm text-muted hover:text-ink lg:hidden"
           >
-            ← {t.all}
+            ← {t('all')}
           </Link>
           <p className="font-mono text-sm text-muted">
-            {command.group === 'git' ? t.git : t.shell}
+            {command.group === 'git' ? t('git') : t('shell')}
           </p>
           <h1 className="font-mono text-3xl font-semibold sm:text-4xl">{command.name}</h1>
           <p className="text-lg leading-relaxed text-ink-soft">
             <DocText text={command.text[lang].summary} lang={lang} />
           </p>
 
-          <h2 className="mt-4 font-ui text-xl font-semibold uppercase">{t.usage}</h2>
+          <h2 className="mt-4 font-ui text-xl font-semibold uppercase">{t('usage')}</h2>
           <ul className="flex flex-col gap-2">
             {command.forms.map((form) => (
               <li
@@ -102,14 +103,16 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
             ))}
           </ul>
 
-          <h2 className="mt-4 font-ui text-xl font-semibold uppercase">{t.options}</h2>
+          <h2 className="mt-4 font-ui text-xl font-semibold uppercase">{t('options')}</h2>
           {command.options.length > 0 ? (
             <div className="overflow-x-auto rounded-md border-2 border-ink bg-card">
               <table className="w-full border-collapse text-left text-sm">
                 <thead className="bg-sunken font-ui text-xs uppercase">
                   <tr>
-                    <th className="border-b-2 border-ink px-3 py-2 font-semibold">{t.option}</th>
-                    <th className="border-b-2 border-ink px-3 py-2 font-semibold">{t.meaning}</th>
+                    <th className="border-b-2 border-ink px-3 py-2 font-semibold">{t('option')}</th>
+                    <th className="border-b-2 border-ink px-3 py-2 font-semibold">
+                      {t('meaning')}
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -127,20 +130,15 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
               </table>
             </div>
           ) : (
-            <p className="text-sm text-muted">{t.noOptions}</p>
+            <p className="text-sm text-muted">{t('noOptions')}</p>
           )}
 
-          <DocBlocks
-            body={command.text[lang].body}
-            examples={command.examples}
-            lang={lang}
-            dict={dict}
-          />
+          <DocBlocks body={command.text[lang].body} examples={command.examples} lang={lang} />
 
           {command.concepts.length > 0 && (
             <section className="mt-6 flex flex-col gap-3" aria-labelledby="concepts">
               <h2 id="concepts" className="font-ui text-xl font-semibold uppercase">
-                {t.concepts}
+                {t('concepts')}
               </h2>
               <ul className="grid gap-3 sm:grid-cols-2">
                 {command.concepts.map((slug) => {
@@ -170,7 +168,7 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
                 href={`/${lang}/commands/${prev.slug}`}
                 className="flex flex-col text-sm hover:text-brand"
               >
-                <span className="font-ui text-xs text-muted uppercase">← {dict.docs.prev}</span>
+                <span className="font-ui text-xs text-muted uppercase">← {tr('docs.prev')}</span>
                 <span className="font-mono font-semibold">{prev.name}</span>
               </Link>
             ) : (
@@ -181,7 +179,7 @@ export default async function CommandPage({ params }: PageProps<'/[lang]/command
                 href={`/${lang}/commands/${next.slug}`}
                 className="flex flex-col text-right text-sm hover:text-brand"
               >
-                <span className="font-ui text-xs text-muted uppercase">{dict.docs.next} →</span>
+                <span className="font-ui text-xs text-muted uppercase">{tr('docs.next')} →</span>
                 <span className="font-mono font-semibold">{next.name}</span>
               </Link>
             )}
