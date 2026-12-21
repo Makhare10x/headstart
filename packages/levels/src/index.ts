@@ -1,3 +1,6 @@
+import story01 from '../levels/0.1-too-many-copies.json';
+import story02 from '../levels/0.2-snapshots.json';
+import story03 from '../levels/0.3-meet-hedi.json';
 import level11 from '../levels/1.1-hello-repo.json';
 import level12 from '../levels/1.2-stage-it.json';
 import level13 from '../levels/1.3-first-commit.json';
@@ -14,10 +17,12 @@ import level32 from '../levels/3.2-two-become-one.json';
 import level33 from '../levels/3.3-conflict.json';
 import level34 from '../levels/3.4-abort-mission.json';
 import { type Level, levelSchema } from './schema';
+import { type Story, storySchema } from './story';
 
 export * from './check';
 export * from './localize';
 export * from './schema';
+export * from './story';
 
 /** Every level, validated when this module loads. */
 export const levels: Level[] = [
@@ -37,3 +42,9 @@ export const levels: Level[] = [
   level33,
   level34,
 ].map((raw) => levelSchema.parse(raw));
+
+/** World 0: stories the learner taps through before typing anything, validated on load. */
+export const stories: Story[] = [story01, story02, story03].map((raw) => storySchema.parse(raw));
+
+/** Every stop on the road in playing order: the stories first, then the levels. */
+export const stopIds: string[] = [...stories.map((s) => s.id), ...levels.map((l) => l.id)];

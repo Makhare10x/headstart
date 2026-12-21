@@ -1,0 +1,77 @@
+{
+  "id": "0.3",
+  "world": 0,
+  "title": "Meet Hedi",
+  "goal": "Travel back to an old snapshot and come back without losing anything.",
+  "scene": "travel",
+  "file": "essay.txt",
+  "labels": ["Start the essay", "Add the sea", "Mention my cousin"],
+  "versions": [
+    "My summer\nI went to Batumi.\n",
+    "My summer\nI went to Batumi.\nThe sea was warm.\n",
+    "My summer\nI went to Batumi with my cousin.\nThe sea was warm.\n"
+  ],
+  "steps": [
+    {
+      "say": "That's me, Hedi! I stand on the snapshot whose files you are looking at. In Git my real name is HEAD."
+    },
+    {
+      "say": "Let's travel back in time. Tap the first snapshot.",
+      "action": "travel-first"
+    },
+    {
+      "say": "The file now looks the way it did back then. The newer snapshots are still here: nothing was lost."
+    },
+    {
+      "say": "Tap the newest snapshot to come back.",
+      "action": "travel-last"
+    },
+    {
+      "say": "Welcome back!",
+      "question": {
+        "prompt": "What happens to the newer snapshots when you go back to an old one?",
+        "options": ["They are deleted", "They stay; only HEAD moves", "They merge into one file"],
+        "answer": 1,
+        "wrong": "No. You just saw it: after going back, the newer snapshots were still there.",
+        "right": "Right. The snapshots stay, and HEAD points at the one you are looking at."
+      }
+    }
+  ],
+  "outro": "A folder with a history like this is a repository. In World 1 you make one yourself, with your first real command: git init.",
+  "translations": {
+    "ka": {
+      "title": "გაიცანი ჰედი",
+      "goal": "იმოგზაურე ძველ სნეპშოტზე და დაბრუნდი ისე, რომ არაფერი დაიკარგოს.",
+      "labels": ["ესეს დაწყება", "ზღვის დამატება", "ბიძაშვილის ხსენება"],
+      "versions": [
+        "ჩემი ზაფხული\nბათუმში ვიყავი.\n",
+        "ჩემი ზაფხული\nბათუმში ვიყავი.\nზღვა თბილი იყო.\n",
+        "ჩემი ზაფხული\nბათუმში ბიძაშვილთან ერთად ვიყავი.\nზღვა თბილი იყო.\n"
+      ],
+      "steps": [
+        {
+          "say": "ეს მე ვარ, ჰედი! მე ვდგავარ იმ სნეპშოტზე, რომლის ფაილებსაც ახლა ხედავ. Git-ში ჩემი ნამდვილი სახელია HEAD."
+        },
+        {
+          "say": "ვიმოგზაუროთ წარსულში. დააჭირე პირველ სნეპშოტს."
+        },
+        {
+          "say": "ფაილი ახლა ისეთია, როგორიც მაშინ იყო. ახალი სნეპშოტები კი ისევ აქ არის: არაფერი დაკარგულა."
+        },
+        {
+          "say": "დასაბრუნებლად დააჭირე ყველაზე ახალ სნეპშოტს."
+        },
+        {
+          "say": "კეთილი იყოს შენი დაბრუნება!",
+          "question": {
+            "prompt": "რა ემართება ახალ სნეპშოტებს, როცა ძველზე გადადიხარ?",
+            "options": ["იშლება", "რჩება, მხოლოდ HEAD გადადის", "ერთ ფაილად ერთიანდება"],
+            "wrong": "არა. ახლახან ნახე: ძველ სნეპშოტზე გადასვლის შემდეგაც ახლები ადგილზე იყო.",
+            "right": "სწორია. სნეპშოტები რჩება, HEAD კი მიუთითებს იმაზე, რომელსაც უყურებ."
+          }
+        }
+      ],
+      "outro": "საქაღალდეს ასეთი ისტორიით რეპოზიტორი ჰქვია. პირველ სამყაროში მას შენ თვითონ შექმნი, შენი პირველი ნამდვილი ბრძანებით: git init."
+    }
+  }
+}

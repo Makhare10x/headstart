@@ -4,6 +4,7 @@ import { checkGoals, findMistake, type Level } from '@headstart/levels';
 import { complete, Terminal } from '@headstart/terminal';
 import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Link from 'next/link';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useStore } from 'zustand';
 import { FileTree } from '@/components/files/FileTree';
@@ -11,10 +12,8 @@ import { ArrowIcon, StarRow } from '@/components/ui/Icons';
 import { LanguageSwitch } from '@/components/ui/LanguageSwitch';
 import { Logo } from '@/components/ui/Logo';
 import { CommitGraph } from '@/components/visualizer/CommitGraph';
-import { format, plural } from '@/i18n/format';
-import { useI18n } from '@/i18n/I18nProvider';
-import { Rich } from '@/i18n/Rich';
 import { createGameStore, startState } from '@/lib/game-store';
+import { goalPreview } from '@/lib/goal-preview';
 import {
   clearSession,
   isUnlocked,
@@ -128,7 +127,10 @@ export function GameScreen({
   docs?: DocLink[];
   path?: LevelPath;
 }) {
-  const { locale, dict } = useI18n();
+  const locale = useLocale();
+  const tr = useTranslations();
+  const tEvents = useTranslations('events');
+  const tScene = useTranslations('scene');
   const [store] = useState(() =>
     level
       ? createGameStore(level.start.files, level.start.setup, locale)
@@ -142,13 +144,13 @@ export function GameScreen({
   const eventId = useStore(store, (s) => s.nextId);
   const { run, undo, reset } = store.getState();
 
-  const t = dict.game;
+  const t = useTranslations('game');
   const [tab, setTab] = useState<Tab>('terminal');
   const [hintsShown, setHintsShown] = useState(0);
   const wide = useWideScreen();
 
   const scene = useMemo(() => buildScene(repo), [repo]);
-  const caption = describeEvents(lastEvents, dict.events);
+  const caption = describeEvents(lastEvents, tEvents);
   const results = level ? checkGoals(repo, level.goals) : [];
   const solved = level !== undefined && results.every(Boolean);
   // Hedi explains a common slip, like `git add .` staging a file that had to stay out.
@@ -157,6 +159,7 @@ export function GameScreen({
     [level],
   );
   const mistake = level && !solved ? findMistake(level.mistakes, atStart, results) : undefined;
+  const goal = useMemo(() => (level ? goalPreview(level) : null), [level]);
   const stars = level ? starsFor(commandCount, level.par, hintsShown) : 1;
   const progress = useProgress();
   const nextOpen = path?.next ? isUnlocked(progress, path.ids, path.next.id) : false;
@@ -205,28 +208,26 @@ export function GameScreen({
     <div className="flex flex-col gap-4">
       <div>
         {level && path ? (
-          <nav aria-label={t.levelNav} className="flex items-center gap-2">
+          <nav aria-label={t('levelNav')} className="flex items-center gap-2">
             <NeighbourLink
               to={path.prev && `/${locale}/level/${path.prev.id}`}
-              label={path.prev && format(t.prevLevel, { id: path.prev.id, title: path.prev.title })}
+              label={path.prev && t('prevLevel', { id: path.prev.id, title: path.prev.title })}
               dir="left"
             />
-            <p className="font-mono text-xs text-muted">{format(t.level, { id: level.id })}</p>
+            <p className="font-mono text-xs text-muted">{t('level', { id: level.id })}</p>
             <NeighbourLink
               to={path.next && nextOpen ? `/${locale}/level/${path.next.id}` : undefined}
-              label={
-                path.next && format(t.nextLevelOf, { id: path.next.id, title: path.next.title })
-              }
+              label={path.next && t('nextLevelOf', { id: path.next.id, title: path.next.title })}
               dir="right"
             />
           </nav>
         ) : (
           <p className="font-mono text-xs text-muted">
-            {level ? format(t.level, { id: level.id }) : t.freePlay}
+            {level ? t('level', { id: level.id }) : t('freePlay')}
           </p>
         )}
         <h1 className="font-ui text-xl font-semibold uppercase">
-          {level ? level.title : t.sandboxTitle}
+          {level ? level.title : t('sandboxTitle')}
         </h1>
       </div>
       {level ? (
@@ -234,7 +235,9 @@ export function GameScreen({
           <div
             className={`relative rounded-md border-2 border-ink p-3 text-sm transition-colors ${mistake ? 'bg-brand-soft' : 'bg-yellow-soft'}`}
           >
-            <span className="font-ui text-xs font-semibold text-brand uppercase">{t.hediSays}</span>
+            <span className="font-ui text-xs font-semibold text-brand uppercase">
+              {t('hediSays')}
+            </span>
             <AnimatePresence mode="wait" initial={false}>
               <motion.p
                 key={solved ? 'outro' : mistake ? 'mistake' : 'intro'}
@@ -248,7 +251,7 @@ export function GameScreen({
             </AnimatePresence>
           </div>
           <p className="text-sm font-medium">{level.goal}</p>
-          <ul className="flex flex-col gap-2" aria-label={t.goals}>
+          <ul className="flex flex-col gap-2" aria-label={t('goals')}>
             {level.goals.map((goal, i) => (
               <li key={goal.label} className="flex items-start gap-2 text-sm">
                 <motion.span
@@ -265,11 +268,24 @@ export function GameScreen({
                 </motion.span>
                 <span className={results[i] ? 'text-ink' : 'text-ink-soft'}>
                   {goal.label}
-                  <span className="sr-only">{` ${results[i] ? t.done : t.notDone}`}</span>
+                  <span className="sr-only">{` ${results[i] ? t('done') : t('notDone')}`}</span>
                 </span>
               </li>
             ))}
           </ul>
+          {goal && !solved && (
+            <figure className="flex flex-col gap-1.5">
+              <figcaption className="flex flex-col">
+                <span className="font-ui text-xs font-semibold text-muted uppercase">
+                  {t('goalPicture')}
+                </span>
+                <span className="text-xs text-ink-soft">{t('goalPictureText')}</span>
+              </figcaption>
+              <div className="hs-dots h-32 overflow-hidden rounded-md border-2 border-dashed border-ink/30 bg-card/70 p-1 opacity-90">
+                <CommitGraph scene={goal.scene} pending={goal.pending} fit />
+              </div>
+            </figure>
+          )}
           <AnimatePresence>
             {solved && (
               <motion.div
@@ -280,17 +296,16 @@ export function GameScreen({
                 className="flex flex-col gap-2 rounded-md border-2 border-ink bg-brand p-3 font-ui text-sm text-white uppercase shadow-pop"
               >
                 <StarRow count={stars} className="h-5 w-5" />
-                <span className="sr-only">{format(t.starsEarned, { n: stars })}</span>
-                {format(t.complete, {
+                <span className="sr-only">{t('starsEarned', { n: stars })}</span>
+                {t('complete', {
                   count: commandCount,
-                  commands: plural(commandCount, t.commands),
                   par: level.par,
                 })}
                 <Link
                   href={path?.next ? `/${locale}/level/${path.next.id}` : `/${locale}/levels`}
                   className="hs-btn self-start px-4 py-2 text-xs"
                 >
-                  {path?.next ? t.nextLevel : t.backToMap}
+                  {path?.next ? t('nextLevel') : t('backToMap')}
                   <ArrowIcon dir="right" className="h-4 w-4" />
                 </Link>
               </motion.div>
@@ -316,13 +331,13 @@ export function GameScreen({
                 onClick={() => setHintsShown((n) => n + 1)}
                 className="self-start font-ui text-xs text-brand uppercase hover:underline"
               >
-                {hintsShown === 0 ? t.showHint : t.anotherHint}
+                {hintsShown === 0 ? t('showHint') : t('anotherHint')}
               </button>
             )}
           </div>
           {docs.length > 0 && (
             <div className="flex flex-col gap-1.5 border-t-2 border-dashed border-ink/20 pt-3">
-              <p className="font-ui text-xs font-semibold text-muted uppercase">{t.learnMore}</p>
+              <p className="font-ui text-xs font-semibold text-muted uppercase">{t('learnMore')}</p>
               <ul className="flex flex-wrap gap-2">
                 {docs.map((doc) => (
                   <li key={doc.slug}>
@@ -340,19 +355,18 @@ export function GameScreen({
         </>
       ) : (
         <p className="text-sm text-ink-soft">
-          <Rich
-            text={t.sandboxIntro}
-            parts={{
-              init: <code className="rounded bg-sunken px-1 font-mono">git init</code>,
-              newFile: <span className="font-semibold">{t.newFileButton}</span>,
-              echo: (
-                <code className="rounded bg-sunken px-1 font-mono">
-                  echo &quot;text&quot; &gt; a.txt
-                </code>
-              ),
-              branch: <code className="rounded bg-sunken px-1 font-mono">git switch -c idea</code>,
-            }}
-          />
+          {t.rich('sandboxIntro', {
+            init: () => <code className="rounded bg-sunken px-1 font-mono">git init</code>,
+            newFile: () => <span className="font-semibold">{t('newFileButton')}</span>,
+            echo: () => (
+              <code className="rounded bg-sunken px-1 font-mono">
+                echo &quot;text&quot; &gt; a.txt
+              </code>
+            ),
+            branch: () => (
+              <code className="rounded bg-sunken px-1 font-mono">git switch -c idea</code>
+            ),
+          })}
         </p>
       )}
       <div className="flex flex-wrap gap-2">
@@ -362,7 +376,7 @@ export function GameScreen({
           disabled={!canUndo}
           className="hs-btn px-3 py-1.5 text-xs"
         >
-          {t.undo}
+          {t('undo')}
         </button>
         <button
           type="button"
@@ -372,7 +386,7 @@ export function GameScreen({
           }}
           className="hs-btn px-3 py-1.5 text-xs"
         >
-          {t.reset}
+          {t('reset')}
         </button>
       </div>
     </div>
@@ -390,7 +404,7 @@ export function GameScreen({
   const graph = (
     <div className="flex h-full flex-col">
       <p className="sr-only" aria-live="polite">
-        {describeScene(scene, dict.scene)}
+        {describeScene(scene, tScene)}
       </p>
       {/* What just happened: its own strip, so it never covers the graph. */}
       <div className="flex h-10 shrink-0 items-center overflow-hidden border-b-2 border-dashed border-line-soft bg-card px-3">
@@ -415,7 +429,7 @@ export function GameScreen({
               exit={{ opacity: 0 }}
               className="truncate text-sm text-muted"
             >
-              {t.idle}
+              {t('idle')}
             </motion.p>
           )}
         </AnimatePresence>
@@ -432,8 +446,8 @@ export function GameScreen({
       onSubmit={submit}
       complete={(line) => complete(repo, line)}
       chips={level ? CHIPS : SANDBOX_CHIPS}
-      placeholder={t.terminalPlaceholder}
-      labels={{ terminal: t.terminal, input: t.terminalInput }}
+      placeholder={t('terminalPlaceholder')}
+      labels={{ terminal: t('terminal'), input: t('terminalInput') }}
       className="h-full"
     />
   );
@@ -461,13 +475,13 @@ export function GameScreen({
             <div className="flex items-start gap-3 px-4 py-2 text-sm">
               <p className="min-w-0 flex-1">
                 <span className="mr-1.5 font-ui text-xs font-semibold text-brand uppercase">
-                  {t.hediSays}
+                  {t('hediSays')}
                 </span>
                 {mistake.text}
               </p>
               {canUndo && (
                 <button type="button" onClick={undo} className="hs-btn shrink-0 px-3 py-1 text-xs">
-                  {t.undo}
+                  {t('undo')}
                 </button>
               )}
             </div>
@@ -499,25 +513,25 @@ export function GameScreen({
           <Logo href={`/${locale}`} />
           <nav className="flex items-center gap-2">
             <Link href={`/${locale}/levels`} className="hs-btn px-3 py-1.5 text-xs">
-              {dict.nav.levels}
+              {tr('nav.levels')}
             </Link>
             <Link
               href={`/${locale}/play`}
               className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
             >
-              {dict.nav.sandbox}
+              {tr('nav.sandbox')}
             </Link>
             <Link
               href={`/${locale}/docs`}
               className="hs-btn hidden px-3 py-1.5 text-xs sm:inline-flex"
             >
-              {dict.nav.docs}
+              {tr('nav.docs')}
             </Link>
             <Link
               href={`/${locale}/commands`}
               className="hs-btn hidden px-3 py-1.5 text-xs md:inline-flex"
             >
-              {dict.nav.commands}
+              {tr('nav.commands')}
             </Link>
             <LanguageSwitch />
           </nav>
@@ -528,7 +542,7 @@ export function GameScreen({
           <div className="flex min-h-0 flex-1 flex-col gap-3 p-3">
             <div
               role="tablist"
-              aria-label={t.panels}
+              aria-label={t('panels')}
               className="grid grid-cols-4 gap-1 rounded-md border-2 border-ink bg-card p-1"
             >
               {(['goal', 'files', 'graph', 'terminal'] as const).map((name) => (
@@ -548,17 +562,17 @@ export function GameScreen({
                     />
                   )}
                   <span className={`relative ${tab === name ? 'text-white' : 'text-ink-soft'}`}>
-                    {t.tabs[name]}
+                    {t(`tabs.${name}` as const)}
                     {name === 'goal' && solved ? ' ✓' : ''}
                   </span>
                 </button>
               ))}
             </div>
             <div role="tabpanel" className="flex min-h-0 flex-1 flex-col">
-              {tab === 'goal' && <Panel title={t.goalPanel}>{goalPanel}</Panel>}
-              {tab === 'files' && <Panel title={t.filesPanel}>{files}</Panel>}
+              {tab === 'goal' && <Panel title={t('goalPanel')}>{goalPanel}</Panel>}
+              {tab === 'files' && <Panel title={t('filesPanel')}>{files}</Panel>}
               {tab === 'graph' && (
-                <Panel title={t.graphPanel} className="flex-1" bodyClassName="">
+                <Panel title={t('graphPanel')} className="flex-1" bodyClassName="">
                   {graph}
                 </Panel>
               )}
@@ -571,20 +585,20 @@ export function GameScreen({
         {wide && (
           <div className="grid min-h-0 flex-1 grid-cols-[280px_1fr] gap-4 p-4 lg:grid-cols-[290px_1fr_290px]">
             <div className="flex min-h-0 flex-col gap-4">
-              <Panel title={t.goalPanel} className="lg:flex-1">
+              <Panel title={t('goalPanel')} className="lg:flex-1">
                 {goalPanel}
               </Panel>
-              <Panel title={t.filesPanel} className="flex-1 lg:hidden">
+              <Panel title={t('filesPanel')} className="flex-1 lg:hidden">
                 {files}
               </Panel>
             </div>
             <div className="grid min-h-0 grid-rows-[1fr_minmax(220px,40%)] gap-4">
-              <Panel title={t.graphPanel} bodyClassName="">
+              <Panel title={t('graphPanel')} bodyClassName="">
                 {graph}
               </Panel>
               {terminalPanel()}
             </div>
-            <Panel title={t.filesPanel} className="hidden lg:flex">
+            <Panel title={t('filesPanel')} className="hidden lg:flex">
               {files}
             </Panel>
           </div>
@@ -642,8 +656,7 @@ function Celebration({
   mapHref: string;
   onClose: () => void;
 }) {
-  const { dict } = useI18n();
-  const t = dict.game;
+  const t = useTranslations('game');
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') onClose();
@@ -653,9 +666,9 @@ function Celebration({
   }, [onClose]);
 
   const rules = [
-    { label: t.starSolved, met: true },
-    { label: format(t.starPar, { par }), met: commandCount <= par },
-    { label: t.starNoHints, met: hintsShown === 0 },
+    { label: t('starSolved'), met: true },
+    { label: t('starPar', { par }), met: commandCount <= par },
+    { label: t('starNoHints'), met: hintsShown === 0 },
   ];
 
   return (
@@ -678,12 +691,12 @@ function Celebration({
         className="hs-card flex w-full max-w-sm flex-col items-center gap-4 p-6 text-center"
       >
         <h2 id="celebration-title" className="font-ui text-2xl font-semibold uppercase">
-          {t.solvedTitle}
+          {t('solvedTitle')}
         </h2>
         <div
           className="flex items-end gap-2"
           role="img"
-          aria-label={format(t.starsEarned, { n: stars })}
+          aria-label={t('starsEarned', { n: stars })}
         >
           {[1, 2, 3].map((n) => (
             <motion.svg
@@ -716,14 +729,14 @@ function Celebration({
               </span>
               <span className={rule.met ? 'text-ink' : 'text-muted'}>
                 {rule.label}
-                <span className="sr-only">{` ${rule.met ? t.done : t.notDone}`}</span>
+                <span className="sr-only">{` ${rule.met ? t('done') : t('notDone')}`}</span>
               </span>
             </li>
           ))}
         </ul>
         <p className="rounded-md border-2 border-ink bg-yellow-soft p-3 text-left text-sm text-ink-soft">
           <span className="block font-ui text-xs font-semibold text-brand uppercase">
-            {t.hediSays}
+            {t('hediSays')}
           </span>
           {outro}
         </p>
@@ -733,18 +746,18 @@ function Celebration({
             autoFocus
             className="hs-btn hs-btn-primary w-full px-6 py-3 text-sm"
           >
-            {format(t.nextLevelOf, { id: next.id, title: next.title })}
+            {t('nextLevelOf', { id: next.id, title: next.title })}
             <ArrowIcon dir="right" className="h-4 w-4" />
           </Link>
         ) : (
-          <p className="text-sm font-medium">{t.lastLevel}</p>
+          <p className="text-sm font-medium">{t('lastLevel')}</p>
         )}
         <div className="flex w-full gap-2">
           <Link href={mapHref} className="hs-btn flex-1 px-3 py-2 text-xs">
-            {t.backToMap}
+            {t('backToMap')}
           </Link>
           <button type="button" onClick={onClose} className="hs-btn flex-1 px-3 py-2 text-xs">
-            {t.stay}
+            {t('stay')}
           </button>
         </div>
       </motion.div>

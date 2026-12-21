@@ -1,57 +1,71 @@
+import { createTranslator } from 'next-intl';
 import { describe, expect, it } from 'vitest';
-import { negotiateLocale } from '../i18n/config';
-import { en } from '../i18n/dictionaries/en';
-import { ka } from '../i18n/dictionaries/ka';
-import { format, plural, splitTemplate } from '../i18n/format';
+import { routing } from '../i18n/routing';
+import en from '../messages/en.json';
+import ka from '../messages/ka.json';
 
-/** Every leaf string with its path, so the two dictionaries can be compared. */
+/** Every message with its dotted key, so the two languages can be compared. */
 function leaves(value: unknown, path = ''): [string, string][] {
   if (typeof value === 'string') return [[path, value]];
-  return Object.entries(value as object).flatMap(([k, v]) => leaves(v, `${path}.${k}`));
+  return Object.entries(value as object).flatMap(([k, v]) => leaves(v, path ? `${path}.${k}` : k));
 }
-const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
-describe('dictionaries', () => {
-  it('Georgian has every English text, with the same placeholders', () => {
+/** The ICU arguments and rich-text tags a message uses, like `count` or `<cmd>`. */
+function slots(text: string): string[] {
+  const args = [...text.matchAll(/\{(\w+)[,}]/g)].map((m) => m[1]!);
+  const tags = [...text.matchAll(/<(\w+)>/g)].map((m) => `<${m[1]}>`);
+  return [...new Set([...args, ...tags])].sort();
+}
+
+const MESSAGES = { en, ka } as const;
+
+describe('messages', () => {
+  it('Georgian has every English message, with the same arguments and tags', () => {
     const kaTexts = new Map(leaves(ka));
-    for (const [path, text] of leaves(en)) {
-      expect(kaTexts.has(path), `missing ${path}`).toBe(true);
-      expect(placeholders(kaTexts.get(path)!), path).toEqual(placeholders(text));
+    for (const [key, text] of leaves(en)) {
+      expect(kaTexts.has(key), `missing ${key}`).toBe(true);
+      expect(slots(kaTexts.get(key)!), key).toEqual(slots(text));
+    }
+    expect(leaves(ka).length).toBe(leaves(en).length);
+  });
+
+  it('every message formats in every language', () => {
+    for (const locale of routing.locales) {
+      const t = createTranslator({ locale, messages: MESSAGES[locale] });
+      const translate = t as unknown as {
+        (key: string, values?: Record<string, unknown>): string;
+        rich: (key: string, values?: Record<string, unknown>) => unknown;
+      };
+      for (const [key, text] of leaves(MESSAGES[locale])) {
+        const values = Object.fromEntries(
+          slots(text).map((s) => (s.startsWith('<') ? [s.slice(1, -1), () => 'x'] : [s, 2])),
+        );
+        const hasTags = slots(text).some((s) => s.startsWith('<'));
+        const out = hasTags ? translate.rich(key, values) : translate(key, values);
+        expect(out, `${locale} ${key}`).toBeTruthy();
+        expect(JSON.stringify(out), `${locale} ${key}`).not.toContain(key);
+      }
     }
   });
 
   it('Georgian uses Georgian quotes and no long dashes', () => {
-    for (const [path, text] of leaves(ka)) {
-      expect(text, path).not.toMatch(/—/);
-      expect(text, path).not.toMatch(/"[^"]*[ა-ჿ][^"]*"/);
+    for (const [key, text] of leaves(ka)) {
+      expect(text, key).not.toMatch(/—/);
+      expect(text, key).not.toMatch(/"[^"]*[ა-ჿ][^"]*"/);
     }
   });
-});
 
-describe('format helpers', () => {
-  it('fills placeholders and picks plural forms', () => {
-    expect(format('Level {id}', { id: '1.1' })).toBe('Level 1.1');
-    expect(format('{missing} stays')).toBe('{missing} stays');
-    expect(plural(1, en.game.commands)).toBe('command');
-    expect(plural(3, en.game.commands)).toBe('commands');
-  });
-
-  it('splits rich templates', () => {
-    expect(splitTemplate('Type {cmd} now')).toEqual([
-      { text: 'Type ' },
-      { text: '{cmd}', key: 'cmd' },
-      { text: ' now' },
-    ]);
+  it('picks English plural forms', () => {
+    const t = createTranslator({ locale: 'en', messages: en, namespace: 'game' });
+    expect(t('complete', { count: 1, par: 3 })).toBe('Level complete in 1 command (par 3)');
+    expect(t('complete', { count: 4, par: 3 })).toBe('Level complete in 4 commands (par 3)');
   });
 });
 
-describe('negotiateLocale', () => {
-  it('follows the browser, falling back to Georgian', () => {
-    expect(negotiateLocale('en-US,en;q=0.9')).toBe('en');
-    expect(negotiateLocale('ka-GE,ka;q=0.9,en;q=0.8')).toBe('ka');
-    expect(negotiateLocale('ru,en;q=0.5')).toBe('en');
-    expect(negotiateLocale('ru')).toBe('ka');
-    expect(negotiateLocale('en;q=0.3,ka;q=0.8')).toBe('ka');
-    expect(negotiateLocale(null)).toBe('ka');
+describe('routing', () => {
+  it('speaks Georgian first and remembers the choice in hs-lang', () => {
+    expect(routing.locales).toEqual(['ka', 'en']);
+    expect(routing.defaultLocale).toBe('ka');
+    expect(routing.localeCookie).toMatchObject({ name: 'hs-lang' });
   });
 });

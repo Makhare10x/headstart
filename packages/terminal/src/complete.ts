@@ -15,6 +15,11 @@ export function completions(state: RepoState, line: string): string[] {
   else if (before.length === 1 && before[0] === 'git') candidates = SUPPORTED_GIT_COMMANDS;
   else if (before[0] === 'git' && ['switch', 'checkout', 'branch'].includes(before[1] ?? ''))
     candidates = Object.keys(state.git?.branches ?? {}).sort();
+  else if (before[0] === 'git' && before[1] === 'rm')
+    // `git rm` also takes tracked files already deleted from the folder.
+    candidates = [
+      ...new Set([...Object.keys(state.git?.index ?? {}), ...Object.keys(state.worktree)]),
+    ].sort();
   else candidates = Object.keys(state.worktree).sort();
 
   return candidates.filter((c) => c.startsWith(current) && c !== current);

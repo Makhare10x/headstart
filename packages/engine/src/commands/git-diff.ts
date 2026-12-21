@@ -11,6 +11,7 @@ import {
   shortHash,
 } from '../core';
 import { buildHunks, diffLines, rawLines } from '../diff';
+import { applyRenames, detectRenames } from '../renames';
 import { getStatus } from '../status';
 import type { ExecResult, GitRepo, Hash, StyledLine, TreeMap } from '../types';
 
@@ -27,9 +28,20 @@ export function fileDiff(
   path: string,
   before: { hash: Hash; text: string } | null,
   after: { hash: Hash; text: string } | null,
+  rename?: { from: string; score: number },
 ): StyledLine[] {
   const meta = (text: string): StyledLine => [{ text, bold: true }];
-  const lines: StyledLine[] = [meta(`diff --git a/${path} b/${path}`)];
+  const old = rename?.from ?? path;
+  const lines: StyledLine[] = [meta(`diff --git a/${old} b/${path}`)];
+  if (rename) {
+    lines.push(
+      meta(`similarity index ${rename.score}%`),
+      meta(`rename from ${old}`),
+      meta(`rename to ${path}`),
+    );
+    // An identical copy has no content lines to show.
+    if (before?.hash === after?.hash) return lines;
+  }
   if (!before) lines.push(meta('new file mode 100644'));
   if (!after) lines.push(meta('deleted file mode 100644'));
   const from = before ? shortHash(before.hash) : NO_HASH;
@@ -39,7 +51,7 @@ export function fileDiff(
   const hunks = buildHunks(before?.text ?? '', after?.text ?? '');
   // An empty file that appears or disappears has no lines to show.
   if (hunks.length === 0) return lines;
-  lines.push(meta(before ? `--- a/${path}` : '--- /dev/null'));
+  lines.push(meta(before ? `--- a/${old}` : '--- /dev/null'));
   lines.push(meta(after ? `+++ b/${path}` : '+++ /dev/null'));
   for (const hunk of hunks) {
     lines.push(
@@ -221,19 +233,31 @@ export function gitDiff(run: Run, repo: GitRepo, args: string[]): ExecResult {
     (c) => wanted(c.path) && conflicts[c.path] === undefined,
   );
   const unmerged = Object.keys(conflicts).filter(wanted);
-  const shown = [...changes.map((c) => c.path), ...unmerged].sort();
-  for (const path of shown) {
-    if (conflicts[path] !== undefined) {
+  const renames = detectRenames(before.tree, after.tree, before.read, after.read).filter(
+    (r) => wanted(r.from) && wanted(r.to) && conflicts[r.from] === undefined,
+  );
+  const entries = [
+    ...applyRenames(changes, renames),
+    ...unmerged.map((path) => ({ path, change: 'unmerged' as const })),
+  ].sort((a, b) => (a.path < b.path ? -1 : a.path > b.path ? 1 : 0));
+  const shown: string[] = [];
+  for (const entry of entries) {
+    const path = entry.path;
+    if (entry.change === 'unmerged') {
+      shown.push(path);
       run.lines(staged ? [`* Unmerged path ${path}`] : combinedDiff(run, repo, path));
       continue;
     }
-    const a = before.tree[path];
+    const old = entry.change === 'renamed' ? entry.from : path;
+    shown.push(...(old === path ? [path] : [old, path]));
+    const a = before.tree[old];
     const b = after.tree[path];
     run.lines(
       fileDiff(
         path,
         a === undefined ? null : { hash: a, text: before.read(a) },
         b === undefined ? null : { hash: b, text: after.read(b) },
+        entry.change === 'renamed' ? { from: entry.from, score: entry.score } : undefined,
       ),
     );
   }

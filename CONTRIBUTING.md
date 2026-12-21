@@ -25,6 +25,11 @@ CI runs the same checks. Biome handles both linting and formatting; its editor p
 4. Run `bun run test`. The tests check the file against the schema and play your solution to prove the
    level can be solved.
 
+World 0 stops (`0.x-*.json`) are stories with no typing: Hedi's lines (`steps`), the scene they
+play in (`copies`, `snapshots` or `travel`), and an optional one-question check per step. Import
+them into `stories` in `packages/levels/src/index.ts`; the tests check each one can be played to
+the end and has a full Georgian translation.
+
 ## Engine rules
 
 - `execute(state, line)` never changes `state`; it returns a new one.

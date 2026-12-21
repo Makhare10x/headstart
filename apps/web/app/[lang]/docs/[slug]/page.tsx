@@ -1,13 +1,12 @@
-import { levels, localizeLevel } from '@headstart/levels';
+import { levels, localizeLevel, localizeStory, stories } from '@headstart/levels';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { DocBlocks, sectionsOf } from '@/components/docs/DocBlocks';
 import { DocsHeader } from '@/components/docs/DocsHeader';
 import { commandsForConcept, concepts, findConcept, neighbours } from '@/docs';
 import { isLocale } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionaries';
-import { format } from '@/i18n/format';
 import { plainText } from '@/lib/inline';
 
 export const dynamicParams = false;
@@ -35,11 +34,15 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
   const found = await load(params);
   if (!found) notFound();
   const { concept, lang } = found;
-  const dict = getDictionary(lang);
+  setRequestLocale(lang);
+  const tr = await getTranslations({ locale: lang });
   const t = concept.text[lang];
   const sections = sectionsOf(t.body);
   const reference = commandsForConcept(concept.slug);
-  const practise = concept.levels.flatMap((id) => {
+  // Stories (World 0) and levels alike: the page only needs each stop's id and title.
+  const practise = concept.levels.flatMap((id): { id: string; title: string }[] => {
+    const story = stories.find((s) => s.id === id);
+    if (story) return [localizeStory(story, lang)];
     const level = levels.find((l) => l.id === id);
     return level ? [localizeLevel(level, lang)] : [];
   });
@@ -49,13 +52,13 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
     <main className="mx-auto flex min-h-dvh max-w-[1100px] flex-col gap-8 px-4 py-8 sm:px-6">
       <DocsHeader lang={lang} />
       <div className="grid gap-8 lg:grid-cols-[230px_minmax(0,1fr)]">
-        <nav aria-label={dict.meta.docs} className="hidden lg:block">
+        <nav aria-label={tr('meta.docs')} className="hidden lg:block">
           <div className="sticky top-6 flex flex-col gap-1">
             <Link
               href={`/${lang}/docs`}
               className="mb-2 font-ui text-xs font-semibold text-muted uppercase hover:text-ink"
             >
-              {dict.docs.allDocs}
+              {tr('docs.allDocs')}
             </Link>
             {concepts.map((c) => {
               const current = c.slug === concept.slug;
@@ -78,17 +81,15 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
             href={`/${lang}/docs`}
             className="font-mono text-sm text-muted hover:text-ink lg:hidden"
           >
-            ← {dict.docs.allDocs}
+            ← {tr('docs.allDocs')}
           </Link>
-          <p className="font-mono text-sm text-muted">
-            {format(dict.levels.world, { n: concept.world })}
-          </p>
+          <p className="font-mono text-sm text-muted">{tr('levels.world', { n: concept.world })}</p>
           <h1 className="font-ui text-3xl font-semibold uppercase sm:text-4xl">{t.title}</h1>
           <p className="text-lg leading-relaxed text-ink-soft">{t.summary}</p>
 
           <div className="hs-card flex flex-col gap-4 p-4 sm:flex-row sm:gap-8">
             <div className="flex flex-col gap-2">
-              <p className="font-ui text-xs font-semibold uppercase">{dict.docs.commands}</p>
+              <p className="font-ui text-xs font-semibold uppercase">{tr('docs.commands')}</p>
               <ul className="flex flex-wrap gap-1.5">
                 {concept.commands.map((cmd) => (
                   <li key={cmd}>
@@ -101,7 +102,7 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
               {reference.length > 0 && (
                 <>
                   <p className="mt-2 font-ui text-xs font-semibold uppercase">
-                    {dict.docs.reference}
+                    {tr('docs.reference')}
                   </p>
                   <ul className="flex flex-wrap gap-1.5">
                     {reference.map((cmd) => (
@@ -119,7 +120,7 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
               )}
             </div>
             <div className="flex flex-col gap-2">
-              <p className="font-ui text-xs font-semibold uppercase">{dict.docs.onThisPage}</p>
+              <p className="font-ui text-xs font-semibold uppercase">{tr('docs.onThisPage')}</p>
               <ul className="flex flex-col gap-1 text-sm">
                 {sections.map((s) => (
                   <li key={s.id}>
@@ -132,12 +133,12 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
             </div>
           </div>
 
-          <DocBlocks body={t.body} examples={concept.examples} lang={lang} dict={dict} />
+          <DocBlocks body={t.body} examples={concept.examples} lang={lang} />
 
           {practise.length > 0 && (
             <section className="mt-6 flex flex-col gap-3" aria-labelledby="practise">
               <h2 id="practise" className="font-ui text-xl font-semibold uppercase">
-                {dict.docs.practise}
+                {tr('docs.practise')}
               </h2>
               <ul className="flex flex-wrap gap-3">
                 {practise.map((level) => (
@@ -146,13 +147,13 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
                       href={`/${lang}/level/${level.id}`}
                       className="hs-btn hs-btn-primary px-4 py-2 text-xs"
                     >
-                      {format(dict.docs.practiseLevel, { id: level.id, title: level.title })}
+                      {tr('docs.practiseLevel', { id: level.id, title: level.title })}
                     </Link>
                   </li>
                 ))}
                 <li>
                   <Link href={`/${lang}/play`} className="hs-btn px-4 py-2 text-xs">
-                    {dict.docs.tryIt}
+                    {tr('docs.tryIt')}
                   </Link>
                 </li>
               </ul>
@@ -161,7 +162,7 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
 
           <section className="mt-6 flex flex-col gap-3" aria-labelledby="related">
             <h2 id="related" className="font-ui text-xl font-semibold uppercase">
-              {dict.docs.related}
+              {tr('docs.related')}
             </h2>
             <ul className="grid gap-3 sm:grid-cols-2">
               {concept.related.map((slug) => {
@@ -190,7 +191,7 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
                 href={`/${lang}/docs/${prev.slug}`}
                 className="flex flex-col text-sm hover:text-brand"
               >
-                <span className="font-ui text-xs text-muted uppercase">← {dict.docs.prev}</span>
+                <span className="font-ui text-xs text-muted uppercase">← {tr('docs.prev')}</span>
                 <span className="font-semibold">{prev.text[lang].title}</span>
               </Link>
             ) : (
@@ -201,7 +202,7 @@ export default async function ConceptPage({ params }: PageProps<'/[lang]/docs/[s
                 href={`/${lang}/docs/${next.slug}`}
                 className="flex flex-col text-right text-sm hover:text-brand"
               >
-                <span className="font-ui text-xs text-muted uppercase">{dict.docs.next} →</span>
+                <span className="font-ui text-xs text-muted uppercase">{tr('docs.next')} →</span>
                 <span className="font-semibold">{next.text[lang].title}</span>
               </Link>
             )}

@@ -1,0 +1,86 @@
+{
+  "id": "0.2",
+  "world": 0,
+  "title": "Snapshots",
+  "goal": "Save versions of one file as snapshots, each with a short message.",
+  "scene": "snapshots",
+  "file": "essay.txt",
+  "labels": ["Start the essay", "Add the sea", "Mention my cousin"],
+  "versions": [
+    "My summer\nI went to Batumi.\n",
+    "My summer\nI went to Batumi.\nThe sea was warm.\n",
+    "My summer\nI went to Batumi with my cousin.\nThe sea was warm.\n"
+  ],
+  "steps": [
+    {
+      "say": "This time Nino uses Git. Her file is in good shape, so she saves a snapshot: a picture of the file with a short message. Tap Take snapshot.",
+      "action": "snapshot"
+    },
+    {
+      "say": "Now she writes some more. Tap Edit file to add a line.",
+      "action": "edit"
+    },
+    {
+      "say": "The file changed, and Git notices. Save another snapshot.",
+      "action": "snapshot"
+    },
+    {
+      "say": "One more change. Tap Edit file.",
+      "action": "edit"
+    },
+    {
+      "say": "Save it again.",
+      "action": "snapshot"
+    },
+    {
+      "say": "Every snapshot is still there, in order.",
+      "question": {
+        "prompt": "Which snapshot has the essay from before her cousin was mentioned?",
+        "options": ["Start the essay", "Add the sea", "Mention my cousin"],
+        "answer": 1,
+        "wrong": "Read the messages again: which one is the last before the cousin appears?",
+        "right": "Right. The message says what changed, and the snapshot remembers who saved it and when."
+      }
+    }
+  ],
+  "outro": "One file, three snapshots, and each one says what changed. In Git a snapshot is called a commit.",
+  "translations": {
+    "ka": {
+      "title": "სნეპშოტები",
+      "goal": "შეინახე ერთი ფაილის ვერსიები სნეპშოტებად, თითოეული მოკლე შეტყობინებით.",
+      "labels": ["ესეს დაწყება", "ზღვის დამატება", "ბიძაშვილის ხსენება"],
+      "versions": [
+        "ჩემი ზაფხული\nბათუმში ვიყავი.\n",
+        "ჩემი ზაფხული\nბათუმში ვიყავი.\nზღვა თბილი იყო.\n",
+        "ჩემი ზაფხული\nბათუმში ბიძაშვილთან ერთად ვიყავი.\nზღვა თბილი იყო.\n"
+      ],
+      "steps": [
+        {
+          "say": "ამჯერად ნინო Git-ს იყენებს. ფაილი ახლა კარგ მდგომარეობაშია, ამიტომ ის სნეპშოტს ინახავს: ფაილის სურათს მოკლე შეტყობინებით. დააჭირე „სნეპშოტის გადაღებას“."
+        },
+        {
+          "say": "ახლა ნინო კიდევ წერს. დააჭირე „ფაილის შეცვლას“, რომ ახალი სტრიქონი დაემატოს."
+        },
+        {
+          "say": "ფაილი შეიცვალა და Git ამას ამჩნევს. შეინახე კიდევ ერთი სნეპშოტი."
+        },
+        {
+          "say": "კიდევ ერთი ცვლილება. დააჭირე „ფაილის შეცვლას“."
+        },
+        {
+          "say": "შეინახე ისევ."
+        },
+        {
+          "say": "ყველა სნეპშოტი ადგილზეა, თანმიმდევრობით.",
+          "question": {
+            "prompt": "რომელ სნეპშოტშია ესე იქამდე, სანამ ბიძაშვილი გამოჩნდებოდა?",
+            "options": ["ესეს დაწყება", "ზღვის დამატება", "ბიძაშვილის ხსენება"],
+            "wrong": "კიდევ ერთხელ წაიკითხე შეტყობინებები: რომელია ბოლო ბიძაშვილის ხსენებამდე?",
+            "right": "სწორია. შეტყობინება გეუბნება, რა შეიცვალა, სნეპშოტს კი ახსოვს, ვინ შეინახა და როდის."
+          }
+        }
+      ],
+      "outro": "ერთი ფაილი, სამი სნეპშოტი და თითოეული გეუბნება, რა შეიცვალა. Git-ში სნეპშოტს კომიტი ჰქვია."
+    }
+  }
+}

@@ -1,0 +1,79 @@
+{
+  "id": "0.1",
+  "world": 0,
+  "title": "Too many copies",
+  "goal": "See why saving copies of a file gets messy so fast.",
+  "scene": "copies",
+  "file": "essay.txt",
+  "labels": ["essay.txt", "essay_final.txt", "essay_final2.txt", "essay_REALLY_final.txt"],
+  "versions": [
+    "My summer\nI went to Batumi.\n",
+    "My summer\nI went to Batumi.\nThe sea was warm.\n",
+    "My summer\nI went to Batumi with my cousin.\nThe sea was warm.\n",
+    "My summer\nI went to Batumi with my cousin.\n"
+  ],
+  "steps": [
+    {
+      "say": "Meet Nino. She is writing essay.txt for school, and she is scared of losing a good version."
+    },
+    {
+      "say": "So before every change she saves a copy under a new name. Tap Save a copy until her folder has all her copies.",
+      "action": "save-copies"
+    },
+    {
+      "say": "Her teacher asks what changed in essay_final2.txt.",
+      "question": {
+        "prompt": "What does the name essay_final2.txt tell you about what changed?",
+        "options": [
+          "Her cousin was added",
+          "The line about the sea was removed",
+          "Nothing: only that it came after another copy"
+        ],
+        "answer": 2,
+        "wrong": "Maybe, but you only find out by opening the file. The name does not say.",
+        "right": "Exactly. The name does not say what changed, when, or why."
+      }
+    },
+    {
+      "say": "And the copies pile up: four files, no dates, no reasons. Real projects have hundreds of files, and copying the whole folder every time soon turns into chaos."
+    }
+  ],
+  "outro": "Git fixes this. You keep one copy of your files, and Git remembers every version you save, each with a short note about what changed.",
+  "translations": {
+    "ka": {
+      "title": "ზედმეტი ასლები",
+      "goal": "ნახე, რატომ ირევა ფაილის ასლები ასე სწრაფად.",
+      "versions": [
+        "ჩემი ზაფხული\nბათუმში ვიყავი.\n",
+        "ჩემი ზაფხული\nბათუმში ვიყავი.\nზღვა თბილი იყო.\n",
+        "ჩემი ზაფხული\nბათუმში ბიძაშვილთან ერთად ვიყავი.\nზღვა თბილი იყო.\n",
+        "ჩემი ზაფხული\nბათუმში ბიძაშვილთან ერთად ვიყავი.\n"
+      ],
+      "steps": [
+        {
+          "say": "გაიცანი ნინო. ის სკოლისთვის essay.txt-ს წერს და ეშინია, რომ კარგ ვერსიას დაკარგავს."
+        },
+        {
+          "say": "ამიტომ ყოველი ცვლილების წინ ასლს ახალი სახელით ინახავს. დააჭირე „ასლის შენახვას“, სანამ საქაღალდეში ყველა ასლი არ გაჩნდება."
+        },
+        {
+          "say": "მასწავლებელი ეკითხება, რა შეიცვალა essay_final2.txt-ში.",
+          "question": {
+            "prompt": "რას გეუბნება სახელი essay_final2.txt იმაზე, თუ რა შეიცვალა?",
+            "options": [
+              "ბიძაშვილი დაემატა",
+              "ზღვის შესახებ სტრიქონი წაიშალა",
+              "არაფერს: მხოლოდ იმას, რომ სხვა ასლის შემდეგ შეიქმნა"
+            ],
+            "wrong": "შეიძლება, მაგრამ ამას მხოლოდ ფაილის გახსნით გაიგებ. სახელი არაფერს ამბობს.",
+            "right": "ზუსტად. სახელიდან ვერ გაიგებ, რა შეიცვალა, როდის ან რატომ."
+          }
+        },
+        {
+          "say": "ასლები კი გროვდება: ოთხი ფაილი, არც თარიღი, არც მიზეზი. ნამდვილ პროექტებში ასობით ფაილია და მთელი საქაღალდის ყოველ ჯერზე კოპირება მალე ქაოსად იქცევა."
+        }
+      ],
+      "outro": "Git ამას აგვარებს. შენ ფაილების ერთ ასლს ინახავ, Git კი ყველა შენახულ ვერსიას იმახსოვრებს, თითოეულს მოკლე შენიშვნით იმაზე, თუ რა შეიცვალა."
+    }
+  }
+}

@@ -1,5 +1,5 @@
 import { SUPPORTED_GIT_COMMANDS, SUPPORTED_SHELL_COMMANDS } from '@headstart/engine';
-import { levels } from '@headstart/levels';
+import { levels, stopIds } from '@headstart/levels';
 import { describe, expect, it } from 'vitest';
 import {
   commandDocs,
@@ -55,7 +55,7 @@ describe('concept docs', () => {
   it('has unique slugs and valid links', () => {
     const slugs = concepts.map((c) => c.slug);
     expect(new Set(slugs).size).toBe(slugs.length);
-    const levelIds = new Set(levels.map((l) => l.id));
+    const levelIds = new Set(stopIds);
     for (const c of concepts) {
       for (const slug of c.related) expect(findConcept(slug), `${c.slug} -> ${slug}`).toBeDefined();
       for (const id of c.levels) expect(levelIds.has(id), `${c.slug} level ${id}`).toBe(true);

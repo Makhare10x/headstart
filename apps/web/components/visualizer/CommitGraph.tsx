@@ -1,9 +1,8 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { useEffect, useRef } from 'react';
-import { useI18n } from '@/i18n/I18nProvider';
-import { Rich } from '@/i18n/Rich';
 import type { SceneBranch, SceneCommit, SceneModel } from '@/lib/scene';
 import { BRAND, branchColor, branchSoft, INK } from './palette';
 
@@ -84,7 +83,23 @@ function Pill({
   );
 }
 
-function CommitNode({ commit, at, isHead }: { commit: SceneCommit; at: Point; isHead: boolean }) {
+function CommitNode({
+  commit,
+  at,
+  isHead,
+  pending = false,
+  pendingLabel = '',
+  bare = false,
+}: {
+  commit: SceneCommit;
+  at: Point;
+  isHead: boolean;
+  /** A commit the learner has yet to make, in the goal preview: dashed, with no hash. */
+  pending?: boolean;
+  pendingLabel?: string;
+  /** No hash or subject under the commit, for a small preview. */
+  bare?: boolean;
+}) {
   const color = branchColor(commit.color);
   const subject = commit.subject.length > 14 ? `${commit.subject.slice(0, 13)}…` : commit.subject;
   return (
@@ -94,7 +109,7 @@ function CommitNode({ commit, at, isHead }: { commit: SceneCommit; at: Point; is
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
       transition={spring}
     >
-      <title>{`${commit.short} ${commit.subject}`}</title>
+      <title>{pending ? pendingLabel : `${commit.short} ${commit.subject}`}</title>
       <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={bouncy}>
         {/* A ring that bursts out once when the commit is made. */}
         <motion.circle
@@ -106,29 +121,49 @@ function CommitNode({ commit, at, isHead }: { commit: SceneCommit; at: Point; is
           animate={{ scale: 2.6, opacity: 0 }}
           transition={{ duration: 0.8, ease: 'easeOut' }}
         />
-        <circle r={R} cx={2} cy={2} fill={INK} />
-        <circle r={R} fill={color} stroke={INK} strokeWidth={3} />
+        {pending ? (
+          <circle r={R} fill="#fff" stroke={color} strokeWidth={3} strokeDasharray="5 4" />
+        ) : (
+          <>
+            <circle r={R} cx={2} cy={2} fill={INK} />
+            <circle r={R} fill={color} stroke={INK} strokeWidth={3} />
+          </>
+        )}
         {isHead && <circle r={5} fill="#fff" stroke={INK} strokeWidth={2} />}
       </motion.g>
-      <text
-        y={R + 18}
-        textAnchor="middle"
-        fontFamily="var(--font-mono)"
-        fontSize={11}
-        fill={INK}
-        fontWeight={600}
-      >
-        {commit.short}
-      </text>
-      <text
-        y={R + 32}
-        textAnchor="middle"
-        fontFamily="var(--font-body)"
-        fontSize={11}
-        fill="#4b4744"
-      >
-        {subject}
-      </text>
+      {pending ? (
+        <text
+          y={R + 18}
+          textAnchor="middle"
+          fontFamily="var(--font-body)"
+          fontSize={11}
+          fill="#8a837a"
+        >
+          {pendingLabel}
+        </text>
+      ) : bare ? null : (
+        <>
+          <text
+            y={R + 18}
+            textAnchor="middle"
+            fontFamily="var(--font-mono)"
+            fontSize={11}
+            fill={INK}
+            fontWeight={600}
+          >
+            {commit.short}
+          </text>
+          <text
+            y={R + 32}
+            textAnchor="middle"
+            fontFamily="var(--font-body)"
+            fontSize={11}
+            fill="#4b4744"
+          >
+            {subject}
+          </text>
+        </>
+      )}
     </motion.g>
   );
 }
@@ -230,9 +265,19 @@ function HeadMarker({ at, detached }: { at: Point; detached: boolean }) {
 }
 
 /** The animated commit graph: commits, branches and HEAD, drawn in SVG. */
-export function CommitGraph({ scene }: { scene: SceneModel }) {
+export function CommitGraph({
+  scene,
+  pending,
+  fit = false,
+}: {
+  scene: SceneModel;
+  /** Goal preview: commits still to be made, drawn dashed. */
+  pending?: ReadonlySet<string>;
+  /** Shrink the whole graph into its box instead of scrolling, for a small preview. */
+  fit?: boolean;
+}) {
   const scroller = useRef<HTMLDivElement>(null);
-  const g = useI18n().dict.graph;
+  const g = useTranslations('graph');
 
   // Labels stacked above each commit, in a stable order (default branch first).
   const labelsAt = new Map<string, SceneBranch[]>();
@@ -268,7 +313,7 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
 
   const columns = scene.commits.length + (ghost && !unborn ? 1 : 0);
   const width = LEFT + Math.max(1, columns) * STEP + 40;
-  const height = top + (lanes - 1) * LANE + 96;
+  const height = top + (lanes - 1) * LANE + (fit ? 48 : 96);
   const axisY = height - 18;
 
   const labelPoint = (hash: string, index: number): Point => {
@@ -307,12 +352,11 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
           animate={{ opacity: 1, y: 0 }}
           className="max-w-xs rounded-lg border-2 border-dashed border-muted bg-card/80 p-5 text-center"
         >
-          <p className="font-ui text-sm font-semibold uppercase">{g.noRepo}</p>
+          <p className="font-ui text-sm font-semibold uppercase">{g('noRepo')}</p>
           <p className="mt-1 text-sm text-ink-soft">
-            <Rich
-              text={g.noRepoText}
-              parts={{ cmd: <code className="rounded bg-sunken px-1 font-mono">git init</code> }}
-            />
+            {g.rich('noRepoText', {
+              cmd: () => <code className="rounded bg-sunken px-1 font-mono">git init</code>,
+            })}
           </p>
         </motion.div>
       </div>
@@ -320,13 +364,14 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
   }
 
   return (
-    <div ref={scroller} className="h-full w-full overflow-auto">
+    <div ref={scroller} className={`h-full w-full ${fit ? 'overflow-hidden' : 'overflow-auto'}`}>
       <svg
-        width={width}
-        height={height}
+        width={fit ? '100%' : width}
+        height={fit ? '100%' : height}
+        viewBox={fit ? `0 0 ${width} ${height}` : undefined}
         role="img"
-        aria-label={g.label}
-        className="block min-h-full overflow-visible"
+        aria-label={g('label')}
+        className={`block overflow-visible ${fit ? '' : 'min-h-full'}`}
       >
         {/* Lanes: one coloured track per branch line, named on the left. */}
         <AnimatePresence initial={false}>
@@ -379,14 +424,14 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
         </AnimatePresence>
 
         {/* Time runs left to right. */}
-        <g aria-hidden>
+        <g aria-hidden display={fit ? 'none' : undefined}>
           <line x1={18} x2={width - 34} y1={axisY} y2={axisY} stroke="#cfc4b4" strokeWidth={1.5} />
           <path
             d={`M ${width - 34} ${axisY - 4} L ${width - 26} ${axisY} L ${width - 34} ${axisY + 4} Z`}
             fill="#cfc4b4"
           />
           <text x={18} y={axisY - 6} fontSize={10} fill="#8a837a" fontFamily="var(--font-body)">
-            {g.older}
+            {g('older')}
           </text>
           <text
             x={width - 34}
@@ -396,7 +441,7 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
             fill="#8a837a"
             fontFamily="var(--font-body)"
           >
-            {g.newer}
+            {g('newer')}
           </text>
         </g>
 
@@ -472,7 +517,7 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
                 fill="#8a837a"
                 fontFamily="var(--font-body)"
               >
-                {unborn ? g.firstCommit : mergeAt ? g.mergeCommit : g.nextCommit}
+                {unborn ? g('firstCommit') : mergeAt ? g('mergeCommit') : g('nextCommit')}
               </text>
             </motion.g>
           )}
@@ -485,6 +530,9 @@ export function CommitGraph({ scene }: { scene: SceneModel }) {
               commit={c}
               at={pos.get(c.hash)!}
               isHead={c.hash === scene.head.hash}
+              pending={pending?.has(c.hash)}
+              pendingLabel={g('yourCommit')}
+              bare={fit}
             />
           ))}
         </AnimatePresence>
