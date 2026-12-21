@@ -1,4 +1,4 @@
-import { createRepoState } from '@headstart/engine';
+import { createRepoState, execute } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
 import {
   complete,
@@ -39,6 +39,14 @@ describe('completion', () => {
     expect(complete(state, 'git com')).toBe('git commit ');
     expect(completions(state, 'git add n')).toEqual(['new.txt', 'notes.txt']);
     expect(complete(state, 'git add no')).toBe('git add notes.txt ');
+  });
+
+  it('offers tracked files already deleted from the folder to git rm', () => {
+    let s = execute(state, 'git init').state;
+    s = execute(s, 'git add .').state;
+    s = execute(s, 'rm notes.txt').state;
+    expect(completions(s, 'git rm n')).toEqual(['new.txt', 'notes.txt']);
+    expect(completions(s, 'git add no')).toEqual([]);
   });
 
   it('leaves the line alone when the choice is unclear', () => {

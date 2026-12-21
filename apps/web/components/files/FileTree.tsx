@@ -1,11 +1,9 @@
 'use client';
 
 import { AnimatePresence, motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { type FormEvent, type KeyboardEvent, useId, useState } from 'react';
 import { WORK_BADGE_CLASS } from '@/components/visualizer/palette';
-import { format } from '@/i18n/format';
-import { useI18n } from '@/i18n/I18nProvider';
-import { Rich } from '@/i18n/Rich';
 import {
   appendLineCommand,
   cleanFileName,
@@ -94,8 +92,7 @@ function CommandPreview({ command }: { command: string | null }) {
 }
 
 function NewFileForm({ onRun, onDone }: { onRun: (line: string) => void; onDone: () => void }) {
-  const { dict } = useI18n();
-  const f = dict.files;
+  const f = useTranslations('files');
   const [name, setName] = useState('');
   const [text, setText] = useState('');
   const path = cleanFileName(name);
@@ -113,15 +110,15 @@ function NewFileForm({ onRun, onDone }: { onRun: (line: string) => void; onDone:
       {...expand}
       onSubmit={submit}
       className="overflow-hidden"
-      aria-label={f.createForm}
+      aria-label={f('createForm')}
     >
       <div className="mt-1 flex flex-col gap-2 rounded-md border-2 border-ink bg-sky-soft p-3">
         <label className="flex flex-col gap-1 text-xs font-medium">
-          {f.fileName}
+          {f('fileName')}
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder={f.fileNamePlaceholder}
+            placeholder={f('fileNamePlaceholder')}
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
@@ -129,11 +126,11 @@ function NewFileForm({ onRun, onDone }: { onRun: (line: string) => void; onDone:
           />
         </label>
         <label className="flex flex-col gap-1 text-xs font-medium">
-          {f.firstLine}
+          {f('firstLine')}
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
-            placeholder={f.firstLinePlaceholder}
+            placeholder={f('firstLinePlaceholder')}
             className={inputClass}
           />
         </label>
@@ -144,10 +141,10 @@ function NewFileForm({ onRun, onDone }: { onRun: (line: string) => void; onDone:
             disabled={!command}
             className="hs-btn hs-btn-primary px-3 py-1.5 text-xs"
           >
-            {f.create}
+            {f('create')}
           </button>
           <button type="button" onClick={onDone} className="hs-btn px-3 py-1.5 text-xs">
-            {f.cancel}
+            {f('cancel')}
           </button>
         </div>
       </div>
@@ -166,7 +163,7 @@ function FileActions({
   onRun: (line: string) => void;
   onDone: () => void;
 }) {
-  const f = useI18n().dict.files;
+  const f = useTranslations('files');
   const [text, setText] = useState('');
   const append = text === '' ? null : appendLineCommand(path, text);
 
@@ -187,7 +184,7 @@ function FileActions({
       >
         <pre className="max-h-28 overflow-auto rounded-sm border border-line-soft bg-card px-2 py-1 font-mono text-xs whitespace-pre-wrap">
           {content === undefined || content === '' ? (
-            <span className="text-muted">{f.emptyFile}</span>
+            <span className="text-muted">{f('emptyFile')}</span>
           ) : (
             content
           )}
@@ -195,8 +192,8 @@ function FileActions({
         <input
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={f.newLine}
-          aria-label={format(f.newLineFor, { path })}
+          placeholder={f('newLine')}
+          aria-label={f('newLineFor', { path })}
           className={inputClass}
         />
         <CommandPreview command={append ?? deleteFileCommand(path)} />
@@ -206,7 +203,7 @@ function FileActions({
             disabled={!append}
             className="hs-btn hs-btn-primary px-2.5 py-1 text-[11px]"
           >
-            {f.addLine}
+            {f('addLine')}
           </button>
           <button
             type="button"
@@ -214,14 +211,14 @@ function FileActions({
             onClick={() => run(replaceFileCommand(path, text), false)}
             className="hs-btn px-2.5 py-1 text-[11px]"
           >
-            {f.replace}
+            {f('replace')}
           </button>
           <button
             type="button"
             onClick={() => run(deleteFileCommand(path), true)}
             className="hs-btn px-2.5 py-1 text-[11px] text-brand"
           >
-            {f.delete}
+            {f('delete')}
           </button>
         </div>
       </form>
@@ -246,7 +243,7 @@ export function FileTree({
   const rows = treeRows(files);
   const staged = files.filter((f) => f.staged !== null);
   const id = useId();
-  const d = useI18n().dict.files;
+  const d = useTranslations('files');
   const [creating, setCreating] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
 
@@ -255,7 +252,7 @@ export function FileTree({
       <section aria-labelledby={`${id}-files`} className="flex flex-col gap-2">
         <div className="flex items-baseline justify-between gap-2">
           <h3 id={`${id}-files`} className="font-ui text-xs font-semibold uppercase">
-            {d.working}
+            {d('working')}
           </h3>
           {onRun ? (
             <button
@@ -264,7 +261,7 @@ export function FileTree({
               aria-expanded={creating}
               className="hs-btn px-2.5 py-1 text-[11px]"
             >
-              {creating ? d.close : d.newFile}
+              {creating ? d('close') : d('newFile')}
             </button>
           ) : (
             <span className="font-mono text-[11px] text-muted">~/project</span>
@@ -275,13 +272,12 @@ export function FileTree({
             <NewFileForm key="new" onRun={onRun} onDone={() => setCreating(false)} />
           )}
         </AnimatePresence>
-        {onRun && rows.length > 0 && <p className="text-xs text-muted">{d.tapToEdit}</p>}
+        {onRun && rows.length > 0 && <p className="text-xs text-muted">{d('tapToEdit')}</p>}
         {rows.length === 0 ? (
           <p className="rounded-md border-2 border-dashed border-line-soft p-3 text-sm text-muted">
-            <Rich
-              text={d.empty}
-              parts={{ cmd: <code className="font-mono text-ink">echo "hi" &gt; a.txt</code> }}
-            />
+            {d.rich('empty', {
+              cmd: () => <code className="font-mono text-ink">echo "hi" &gt; a.txt</code>,
+            })}
           </p>
         ) : (
           <ul className="flex flex-col">
@@ -290,7 +286,10 @@ export function FileTree({
                 const file = row.file;
                 const work =
                   file && file.work !== 'clean'
-                    ? { label: d.work[file.work], className: WORK_BADGE_CLASS[file.work] }
+                    ? {
+                        label: d(`work.${file.work}` as const),
+                        className: WORK_BADGE_CLASS[file.work],
+                      }
                     : null;
                 const changeKey = file ? `${file.work}-${file.staged}` : 'dir';
                 const editable = onRun !== undefined && file !== undefined && file.path in contents;
@@ -336,17 +335,20 @@ export function FileTree({
                       )}
                       <span
                         className={`min-w-0 flex-1 truncate font-mono text-[13px] ${file && (file.work === 'deleted' || file.staged === 'deleted') ? 'text-muted line-through' : ''}`}
-                        title={row.id}
+                        title={file?.from ? `${file.from} → ${row.id}` : row.id}
                       >
                         {row.name}
                         {!file && '/'}
                       </span>
                       {file?.staged && (
-                        <Badge label={d.staged[file.staged]} className="bg-green-soft text-green" />
+                        <Badge
+                          label={d(`staged.${file.staged}` as const)}
+                          className="bg-green-soft text-green"
+                        />
                       )}
                       {work && <Badge label={work.label} className={work.className} />}
                       {file && initialized && file.work === 'clean' && !file.staged && (
-                        <span className="h-2 w-2 rounded-full bg-sky" title={d.saved} />
+                        <span className="h-2 w-2 rounded-full bg-sky" title={d('saved')} />
                       )}
                     </motion.div>
                     <AnimatePresence initial={false}>
@@ -372,9 +374,9 @@ export function FileTree({
         <section aria-labelledby={`${id}-stage`} className="flex flex-col gap-2">
           <div className="flex items-baseline justify-between gap-2">
             <h3 id={`${id}-stage`} className="font-ui text-xs font-semibold uppercase">
-              {d.staging}
+              {d('staging')}
             </h3>
-            <span className="font-mono text-[11px] text-muted">{d.nextCommit}</span>
+            <span className="font-mono text-[11px] text-muted">{d('nextCommit')}</span>
           </div>
           <motion.ul
             layout
@@ -389,7 +391,7 @@ export function FileTree({
                   exit={{ opacity: 0 }}
                   className="self-center text-xs text-muted"
                 >
-                  {d.nothingStaged}
+                  {d('nothingStaged')}
                 </motion.li>
               )}
               {staged.map((f) => (
@@ -403,7 +405,7 @@ export function FileTree({
                   className="rounded-md border-2 border-ink bg-card px-2 py-0.5 font-mono text-xs shadow-pop-sm"
                 >
                   {f.staged === 'deleted' ? '− ' : f.staged === 'added' ? '+ ' : '~ '}
-                  {f.path}
+                  {f.from ? `${f.from} → ${f.path}` : f.path}
                 </motion.li>
               ))}
             </AnimatePresence>

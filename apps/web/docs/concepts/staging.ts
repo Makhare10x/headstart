@@ -3,7 +3,7 @@ import type { Concept } from '../types';
 export const staging: Concept = {
   slug: 'staging',
   world: 1,
-  commands: ['git add <file>', 'git add .', 'git add -A'],
+  commands: ['git add <file>', 'git add .', 'git add -A', 'git rm <file>', 'git mv <file> <new>'],
   levels: ['1.2', '1.5'],
   related: ['three-areas', 'commits', 'diff', 'undo'],
   examples: {
@@ -26,6 +26,11 @@ export const staging: Concept = {
         'echo "- egg" >> recipe.txt',
         'git status -s',
       ],
+    },
+    tidy: {
+      files: { 'recipe.txt': 'Khachapuri\n', 'draft.txt': 'maybe soup?\n' },
+      setup: ['git init', 'git add .', 'git commit -m "Start"'],
+      commands: ['git rm draft.txt', 'git mv recipe.txt khachapuri.txt', 'git status -s'],
     },
     missing: {
       setup: ['git init'],
@@ -78,6 +83,16 @@ export const staging: Concept = {
           example: 'restage',
           caption:
             'The cheese is staged; the egg, added later, is not. Run git add again to stage it too.',
+        },
+        { type: 'h', text: 'Delete and rename' },
+        {
+          type: 'p',
+          text: 'Deleting or renaming a file is a change too. `git rm` deletes a file and stages the deletion; `git mv` renames a file and stages the rename. See [git rm](/commands/git-rm) and [git mv](/commands/git-mv).',
+        },
+        {
+          type: 'example',
+          example: 'tidy',
+          caption: 'Both changes are staged at once: D for the deleted file, R for the rename.',
         },
         { type: 'h', text: 'Changed your mind?' },
         {
@@ -143,6 +158,16 @@ export const staging: Concept = {
           example: 'restage',
           caption:
             'ყველი მომზადებულია; კვერცხი, რომელიც მოგვიანებით დაემატა, არა. მისი მოსამზადებლად git add ხელახლა გაუშვი.',
+        },
+        { type: 'h', text: 'წაშლა და სახელის გადარქმევა' },
+        {
+          type: 'p',
+          text: 'ფაილის წაშლა ან სახელის გადარქმევაც ცვლილებაა. `git rm` ფაილს შლის და წაშლას ამზადებს; `git mv` ფაილს სახელს გადაარქმევს და გადარქმევას ამზადებს. იხილე [git rm](/commands/git-rm) და [git mv](/commands/git-mv).',
+        },
+        {
+          type: 'example',
+          example: 'tidy',
+          caption: 'ორივე ცვლილება ერთბაშად მომზადდა: D წაშლილი ფაილისთვის, R გადარქმევისთვის.',
         },
         { type: 'h', text: 'გადაიფიქრე?' },
         {

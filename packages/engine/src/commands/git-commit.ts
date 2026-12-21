@@ -1,5 +1,5 @@
 import { buildCommit, diffTrees, formatGitDate, headCommit, type Run, shortHash } from '../core';
-import { changeSummary, countLineChanges } from '../diff';
+import { changeReport, changesWithRenames } from '../renames';
 import { getStatus } from '../status';
 import type { ExecResult, GitRepo, Localized } from '../types';
 import { stagePaths } from './git-add';
@@ -246,21 +246,15 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
       });
       return run.done();
     }
-    let insertions = 0;
-    let deletions = 0;
-    for (const c of changes) {
-      const before = c.change === 'added' ? '' : repo.blobs[parentFiles[c.path]!]!;
-      const after = c.change === 'deleted' ? '' : repo.blobs[repo.index[c.path]!]!;
-      const counts = countLineChanges(before, after);
-      insertions += counts.insertions;
-      deletions += counts.deletions;
-    }
-    const summary = changeSummary(changes.length, { insertions, deletions });
-    run.out(summary);
-    for (const c of changes) {
-      if (c.change === 'added') run.out(` create mode 100644 ${c.path}`);
-      if (c.change === 'deleted') run.out(` delete mode 100644 ${c.path}`);
-    }
+    const read = (hash: string) => repo.blobs[hash]!;
+    const report = changeReport(
+      changesWithRenames(parentFiles, repo.index, read),
+      parentFiles,
+      repo.index,
+      read,
+    );
+    run.out(report.summary);
+    for (const line of report.modes) run.out(line);
   }
   return run.done();
 }

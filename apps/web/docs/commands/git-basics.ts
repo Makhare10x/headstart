@@ -778,3 +778,257 @@ export const gitRestore: CommandDoc = {
     },
   },
 };
+
+export const gitRm: CommandDoc = {
+  slug: 'git-rm',
+  name: 'git rm',
+  group: 'git',
+  forms: [
+    {
+      syntax: 'git rm <file>...',
+      text: {
+        en: 'Delete files and stage the deletion in one step.',
+        ka: 'ფაილებს შლის და წაშლას ერთი ნაბიჯით ამზადებს.',
+      },
+    },
+    {
+      syntax: 'git rm --cached <file>...',
+      text: {
+        en: 'Stop tracking files but keep them in your folder.',
+        ka: 'Git ფაილებს აღარ დააკვირდება, მაგრამ ისინი საქაღალდეში დარჩება.',
+      },
+    },
+    {
+      syntax: 'git rm -r <folder>',
+      text: {
+        en: 'Delete a folder and every tracked file in it.',
+        ka: 'შლის საქაღალდეს და მასში ყველა ფაილს, რომელსაც Git აკვირდება.',
+      },
+    },
+  ],
+  options: [
+    {
+      flag: '--cached',
+      text: {
+        en: 'Remove from the staging area only; the working copy stays.',
+        ka: 'შლის მხოლოდ მოსამზადებელი არიდან; ფაილი სამუშაო საქაღალდეში რჩება.',
+      },
+    },
+    {
+      flag: '-r',
+      text: { en: 'Remove folders with their contents.', ka: 'საქაღალდეებს შიგთავსიანად შლის.' },
+    },
+    {
+      flag: '-f, --force',
+      text: {
+        en: 'Remove even when the file has changes that are not committed. Those changes are lost.',
+        ka: 'შლის მაშინაც, როცა ფაილში დაუკომიტებელი ცვლილებებია. ეს ცვლილებები იკარგება.',
+      },
+    },
+    {
+      flag: '-n, --dry-run',
+      text: {
+        en: 'Show what would be removed, without removing anything.',
+        ka: 'აჩვენებს, რა წაიშლებოდა, ისე, რომ არაფერს შლის.',
+      },
+    },
+    {
+      flag: '-q, --quiet',
+      text: { en: 'Do not list the removed files.', ka: 'წაშლილ ფაილებს არ ჩამოთვლის.' },
+    },
+    {
+      flag: '--ignore-unmatch',
+      text: {
+        en: 'No error when a name matches no tracked file.',
+        ka: 'შეცდომას არ აჩვენებს, როცა სახელს არც ერთი ფაილი არ ემთხვევა.',
+      },
+    },
+  ],
+  concepts: ['staging', 'three-areas'],
+  examples: {
+    remove: {
+      files: { ...RECIPE, 'old-menu.txt': 'Monday: lobio\n' },
+      setup: ['git init', 'git add .', 'git commit -m "Start"'],
+      commands: ['git rm old-menu.txt', 'git status -s', 'ls'],
+    },
+    cached: {
+      files: { ...RECIPE, 'secret.txt': 'password: 1234\n' },
+      setup: ['git init', 'git add .', 'git commit -m "Start"'],
+      commands: ['git rm --cached secret.txt', 'git status -s'],
+    },
+    refused: {
+      files: RECIPE,
+      setup: [...COMMITTED, 'echo "- cheese" >> recipe.txt'],
+      commands: [{ cmd: 'git rm recipe.txt', fails: true }],
+    },
+  },
+  text: {
+    en: {
+      summary:
+        'Deletes tracked files and stages the deletion, so the next commit removes them from the project.',
+      body: [
+        {
+          type: 'example',
+          example: 'remove',
+          caption: 'The file is gone from the folder, and its deletion is already staged.',
+        },
+        {
+          type: 'p',
+          text: 'Plain `rm` only deletes the file; you still need `git add` to stage the deletion. `git rm` does both.',
+        },
+        {
+          type: 'example',
+          example: 'cached',
+          caption:
+            'With --cached the file stays on disk but leaves the repository: it shows as deleted and untracked.',
+        },
+        {
+          type: 'note',
+          tone: 'warn',
+          text: 'Git refuses to remove a file with changes that are in no commit. Commit them first, or use `--cached` to keep the file.',
+        },
+        { type: 'example', example: 'refused', caption: 'The cheese edit would be lost.' },
+      ],
+    },
+    ka: {
+      summary:
+        'შლის ფაილებს, რომლებსაც Git აკვირდება, და წაშლას ამზადებს, რომ შემდეგმა კომიტმა ისინი პროექტიდან ამოიღოს.',
+      body: [
+        {
+          type: 'example',
+          example: 'remove',
+          caption: 'ფაილი საქაღალდიდან გაქრა, მისი წაშლა კი უკვე მომზადებულია.',
+        },
+        {
+          type: 'p',
+          text: 'ჩვეულებრივი `rm` მხოლოდ შლის ფაილს; წაშლის მოსამზადებლად `git add` მაინც დაგჭირდება. `git rm` ორივეს აკეთებს.',
+        },
+        {
+          type: 'example',
+          example: 'cached',
+          caption:
+            '--cached-ით ფაილი დისკზე რჩება, მაგრამ რეპოზიტორიდან გადის: ის წაშლილად და უცნობად ჩანს.',
+        },
+        {
+          type: 'note',
+          tone: 'warn',
+          text: 'Git უარს ამბობს ფაილის წაშლაზე, თუ მასში ისეთი ცვლილებებია, რომლებიც არც ერთ კომიტში არ არის. ჯერ დააკომიტე ან ფაილის შესანარჩუნებლად `--cached` გამოიყენე.',
+        },
+        { type: 'example', example: 'refused', caption: 'ყველის დამატება დაიკარგებოდა.' },
+      ],
+    },
+  },
+};
+
+export const gitMv: CommandDoc = {
+  slug: 'git-mv',
+  name: 'git mv',
+  group: 'git',
+  forms: [
+    {
+      syntax: 'git mv <file> <new-name>',
+      text: {
+        en: 'Rename a file and stage the rename.',
+        ka: 'ფაილს სახელს გადაარქმევს და ამ ცვლილებას ამზადებს.',
+      },
+    },
+    {
+      syntax: 'git mv <file>... <folder>',
+      text: {
+        en: 'Move files into an existing folder.',
+        ka: 'ფაილებს არსებულ საქაღალდეში გადაიტანს.',
+      },
+    },
+    {
+      syntax: 'git mv <folder> <new-name>',
+      text: {
+        en: 'Rename a folder with everything in it.',
+        ka: 'საქაღალდეს მთელი შიგთავსით გადაარქმევს სახელს.',
+      },
+    },
+  ],
+  options: [
+    {
+      flag: '-f, --force',
+      text: {
+        en: 'Replace a file that already has the new name.',
+        ka: 'ჩაანაცვლებს ფაილს, რომელსაც უკვე ეს ახალი სახელი აქვს.',
+      },
+    },
+    {
+      flag: '-n, --dry-run',
+      text: {
+        en: 'Show what would move, without moving anything.',
+        ka: 'აჩვენებს, რა გადავიდოდა, ისე, რომ არაფერს გადაიტანს.',
+      },
+    },
+    {
+      flag: '-v, --verbose',
+      text: { en: 'Print each move.', ka: 'ყოველ გადატანას ბეჭდავს.' },
+    },
+    {
+      flag: '-k',
+      text: {
+        en: 'Skip files that cannot move instead of stopping.',
+        ka: 'გაჩერების ნაცვლად გამოტოვებს ფაილებს, რომლებიც ვერ გადავა.',
+      },
+    },
+  ],
+  concepts: ['staging', 'commits'],
+  examples: {
+    rename: {
+      files: RECIPE,
+      setup: COMMITTED,
+      commands: ['git mv recipe.txt khachapuri.txt', 'git status'],
+    },
+    folder: {
+      files: { ...RECIPE, 'menu.txt': 'Monday: lobio\n', 'food/soup.txt': 'Kharcho\n' },
+      setup: ['git init', 'git add .', 'git commit -m "Start"'],
+      commands: ['git mv recipe.txt menu.txt food', 'git commit -m "Tidy up"'],
+    },
+  },
+  text: {
+    en: {
+      summary:
+        'Renames or moves tracked files and stages the change, so Git records it as a rename.',
+      body: [
+        {
+          type: 'example',
+          example: 'rename',
+          caption: 'git status shows one rename, not a deleted file and a new one.',
+        },
+        {
+          type: 'example',
+          example: 'folder',
+          caption: 'Two files moved into food/; the commit lists both renames.',
+        },
+        {
+          type: 'note',
+          tone: 'tip',
+          text: 'Git does not store renames. It sees a file disappear and a very similar one appear, and calls that a rename. Renaming any other way and staging both sides gives the same result.',
+        },
+      ],
+    },
+    ka: {
+      summary:
+        'გადაარქმევს სახელს ან გადაიტანს ფაილებს, რომლებსაც Git აკვირდება, და ცვლილებას ამზადებს, რომ Git-მა ის გადარქმევად ჩაწეროს.',
+      body: [
+        {
+          type: 'example',
+          example: 'rename',
+          caption: 'git status ერთ გადარქმევას აჩვენებს და არა წაშლილ და ახალ ფაილს.',
+        },
+        {
+          type: 'example',
+          example: 'folder',
+          caption: 'ორი ფაილი food/-ში გადავიდა; კომიტი ორივე გადარქმევას ჩამოთვლის.',
+        },
+        {
+          type: 'note',
+          tone: 'tip',
+          text: 'Git გადარქმევებს არ ინახავს. ის ხედავს, რომ ერთი ფაილი გაქრა და ძალიან მსგავსი გაჩნდა, და ამას გადარქმევას უწოდებს. თუ სახელს სხვა გზით შეცვლი და ორივე მხარეს მოამზადებ, შედეგი იგივე იქნება.',
+        },
+      ],
+    },
+  },
+};

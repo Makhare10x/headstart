@@ -125,6 +125,10 @@ export type EngineEvent =
   | { type: 'file-unstaged'; path: string }
   /** `git restore`: a working-directory file went back to its staged or committed version. */
   | { type: 'file-restored'; path: string; created: boolean }
+  /** `git rm`: Git stopped tracking the file; `cached` means the working copy stays. */
+  | { type: 'file-removed'; path: string; cached: boolean }
+  /** `git mv`: a tracked file moved to a new path, in the working directory and the staging area. */
+  | { type: 'file-moved'; from: string; to: string }
   | {
       type: 'commit-created';
       hash: Hash;

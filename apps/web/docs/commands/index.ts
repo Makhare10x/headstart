@@ -6,7 +6,9 @@ import {
   gitDiff,
   gitInit,
   gitLog,
+  gitMv,
   gitRestore,
+  gitRm,
   gitStatus,
 } from './git-basics';
 import { gitBranch, gitCheckout, gitMerge, gitSwitch } from './git-branching';
@@ -22,6 +24,8 @@ export const commandDocs: CommandDoc[] = [
   gitLog,
   gitDiff,
   gitRestore,
+  gitRm,
+  gitMv,
   gitBranch,
   gitSwitch,
   gitCheckout,

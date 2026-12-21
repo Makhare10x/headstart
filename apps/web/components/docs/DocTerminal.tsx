@@ -1,7 +1,11 @@
 import type { OutputLine } from '@headstart/engine';
 import type { ExampleStep } from '@/lib/doc-example';
 
-const KIND_CLASS = { out: 'hs-term-out', err: 'hs-term-err', tip: 'hs-term-tip' } as const;
+const KIND_CLASS = {
+  out: 'hs-term-out',
+  err: 'hs-term-err',
+  tip: 'hs-term-tip',
+} as const;
 
 function Line({ line }: { line: OutputLine }) {
   return (

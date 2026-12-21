@@ -1,9 +1,12 @@
 import { diffTrees, headFiles, type TreeChange, worktreeTree } from './core';
+import { detectRenames, type Rename } from './renames';
 import type { ConflictKind, RepoState } from './types';
 
 export interface RepoStatus {
   /** Changes between the last commit and the staging area ("Changes to be committed"). */
   staged: TreeChange[];
+  /** Staged deletions and additions that Git pairs up as renames, as `git status` shows them. */
+  renamed: Rename[];
   /** Changes between the staging area and the working directory, for tracked files only. */
   unstaged: TreeChange[];
   /** Files in the working directory that Git does not track yet. */
@@ -29,7 +32,17 @@ export function getStatus(state: RepoState): RepoStatus | null {
   const unmerged = Object.keys(conflicts)
     .sort()
     .map((path) => ({ path, kind: conflicts[path]! }));
-  return { staged, unstaged, untracked, unmerged };
+  const head = headFiles(repo);
+  const renamed = detectRenames(
+    Object.fromEntries(
+      staged.filter((c) => c.change === 'deleted').map((c) => [c.path, head[c.path]!]),
+    ),
+    Object.fromEntries(
+      staged.filter((c) => c.change === 'added').map((c) => [c.path, repo.index[c.path]!]),
+    ),
+    (hash) => repo.blobs[hash]!,
+  );
+  return { staged, renamed, unstaged, untracked, unmerged };
 }
 
 export function isClean(status: RepoStatus): boolean {
