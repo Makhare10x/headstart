@@ -186,4 +186,52 @@ export const glossary: GlossaryEntry[] = [
     },
     concept: 'merging',
   },
+  {
+    term: { en: 'amend', ka: 'amend (კომიტის ჩანაცვლება)' },
+    meaning: {
+      en: 'Replace the last commit with a new one, with `git commit --amend`.',
+      ka: 'ბოლო კომიტის ახლით ჩანაცვლება `git commit --amend`-ით.',
+    },
+    concept: 'reset',
+  },
+  {
+    term: { en: 'reset', ka: 'reset (უკან გადაწევა)' },
+    meaning: {
+      en: 'Move a branch back to an older commit; the mode decides what happens to the changes.',
+      ka: 'ბრანჩის უფრო ძველ კომიტზე დაბრუნება; რეჟიმი წყვეტს, რა მოუვა ცვლილებებს.',
+    },
+    concept: 'reset',
+  },
+  {
+    term: { en: 'revert', ka: 'revert (გაუქმების კომიტი)' },
+    meaning: {
+      en: 'A new commit that undoes an older one, without rewriting history.',
+      ka: 'ახალი კომიტი, რომელიც ძველს აუქმებს ისტორიის გადაწერის გარეშე.',
+    },
+    concept: 'revert',
+  },
+  {
+    term: { en: 'rebase', ka: 'rebase (ბრანჩის გადატანა)' },
+    meaning: {
+      en: 'Replay the commits of a branch on top of another branch, as new copies.',
+      ka: 'ბრანჩის კომიტების სხვა ბრანჩის თავზე თავიდან აწყობა, ახალი ასლების სახით.',
+    },
+    concept: 'rebase',
+  },
+  {
+    term: { en: 'cherry-pick', ka: 'cherry-pick (კომიტის კოპირება)' },
+    meaning: {
+      en: 'Copy one commit onto the branch you are on.',
+      ka: 'ერთი კომიტის კოპირება იმ ბრანჩზე, რომელზეც დგახარ.',
+    },
+    concept: 'cherry-pick',
+  },
+  {
+    term: { en: 'stash', ka: 'stash (გადადებული ცვლილებები)' },
+    meaning: {
+      en: 'A drawer for uncommitted changes, to bring back later.',
+      ka: 'უჯრა დაუკომიტებელი ცვლილებებისთვის, რომ მოგვიანებით დააბრუნო.',
+    },
+    concept: 'stash',
+  },
 ];

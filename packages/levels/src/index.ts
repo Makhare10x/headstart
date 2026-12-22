@@ -16,6 +16,12 @@ import level31 from '../levels/3.1-fast-forward.json';
 import level32 from '../levels/3.2-two-become-one.json';
 import level33 from '../levels/3.3-conflict.json';
 import level34 from '../levels/3.4-abort-mission.json';
+import level41 from '../levels/4.1-fix-the-last-commit.json';
+import level42 from '../levels/4.2-step-back.json';
+import level43 from '../levels/4.3-safe-undo.json';
+import level44 from '../levels/4.4-straight-line.json';
+import level45 from '../levels/4.5-pick-one.json';
+import level46 from '../levels/4.6-hold-that-thought.json';
 import { type Level, levelSchema } from './schema';
 import { type Story, storySchema } from './story';
 
@@ -41,6 +47,12 @@ export const levels: Level[] = [
   level32,
   level33,
   level34,
+  level41,
+  level42,
+  level43,
+  level44,
+  level45,
+  level46,
 ].map((raw) => levelSchema.parse(raw));
 
 /** World 0: stories the learner taps through before typing anything, validated on load. */

@@ -1,0 +1,97 @@
+{
+  "id": "4.4",
+  "world": 4,
+  "title": "Straight line",
+  "goal": "main got a new commit while you worked on photos. Move your photos commits on top of main, so history stays one straight line.",
+  "story": {
+    "intro": "While you were adding photos, a teammate added soup to the menu on main. You could merge, but some teams like a straight history with no merge commits. git rebase replays your commits on top of the newest main.",
+    "outro": "A straight line! Rebase made new copies of your commits on top of main; the old ones are no longer on any branch. Rebase only commits that nobody else has yet."
+  },
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n- khachapuri\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the menu\"",
+      "git switch -c photos",
+      "echo \"khachapuri.jpg\" > photos.txt",
+      "git add photos.txt",
+      "git commit -m \"Add photo list\"",
+      "echo \"lobiani.jpg\" >> photos.txt",
+      "git commit -am \"Add more photos\"",
+      "git switch main",
+      "echo \"- soup\" >> menu.txt",
+      "git commit -am \"Add soup to the menu\"",
+      "git switch photos"
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-contains",
+      "label": "photos has \"Add soup to the menu\"",
+      "branch": "photos",
+      "message": "Add soup to the menu"
+    },
+    {
+      "type": "linear-history",
+      "label": "photos has no merge commit: one straight line",
+      "branch": "photos"
+    },
+    {
+      "type": "branch-ahead",
+      "label": "photos still has its own commits on top",
+      "branch": "photos",
+      "of": "main"
+    },
+    {
+      "type": "head-on-branch",
+      "label": "You are on photos",
+      "branch": "photos"
+    },
+    {
+      "type": "no-merge-in-progress",
+      "label": "No rebase is waiting"
+    }
+  ],
+  "hints": [
+    "Look at the graph: photos and main went different ways from \"Start the menu\". You want photos to start from the newest main instead.",
+    "git rebase <branch> takes the commits of your current branch and replays them on top of that branch.",
+    "Type: git rebase main"
+  ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git merge main",
+      "text": "A merge works too, but it adds a merge commit, and this level wants a straight line. Press Undo and use git rebase main."
+    }
+  ],
+  "par": 2,
+  "solution": ["git rebase main"],
+  "translations": {
+    "ka": {
+      "title": "სწორი ხაზი",
+      "goal": "სანამ photos-ზე მუშაობდი, main-ზე ახალი კომიტი გაჩნდა. შენი photos-ის კომიტები main-ის თავზე გადაიტანე, რომ ისტორია ერთ სწორ ხაზად დარჩეს.",
+      "story": {
+        "intro": "სანამ ფოტოებს ამატებდი, გუნდის წევრმა main-ზე მენიუში წვნიანი დაამატა. შეგიძლია გააერთიანო, მაგრამ ზოგ გუნდს სწორი ისტორია მოსწონს, გაერთიანების კომიტების გარეშე. git rebase შენს კომიტებს უახლესი main-ის თავზე თავიდან აწყობს.",
+        "outro": "სწორი ხაზი! rebase-მა შენი კომიტების ახალი ასლები main-ის თავზე შექმნა, ძველები კი აღარცერთ ბრანჩზე აღარ არის. rebase მხოლოდ იმ კომიტებზე გამოიყენე, რომლებიც სხვას ჯერ არ აქვს."
+      },
+      "goals": [
+        "photos-ში არის „Add soup to the menu“",
+        "photos-ში გაერთიანების კომიტი არ არის: ერთი სწორი ხაზია",
+        "photos-ს თავზე ისევ საკუთარი კომიტები აქვს",
+        "photos-ზე ხარ",
+        "დაუსრულებელი rebase არ არის"
+      ],
+      "hints": [
+        "შეხედე გრაფს: photos და main „Start the menu“-დან სხვადასხვა მიმართულებით წავიდნენ. გინდა, რომ photos ამის ნაცვლად უახლესი main-იდან იწყებოდეს.",
+        "git rebase <ბრანჩი> მიმდინარე ბრანჩის კომიტებს იღებს და იმ ბრანჩის თავზე თავიდან აწყობს.",
+        "აკრიფე: git rebase main"
+      ],
+      "mistakes": [
+        "გაერთიანებაც იმუშავებს, მაგრამ ის გაერთიანების კომიტს ამატებს, ეს დონე კი სწორ ხაზს ითხოვს. დააჭირე „უკან“ და გამოიყენე git rebase main."
+      ]
+    }
+  }
+}

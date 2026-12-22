@@ -1,7 +1,6 @@
 import {
   buildCommit,
   diffTrees,
-  hashBlob,
   headCommit,
   paint,
   type Run,
@@ -9,9 +8,10 @@ import {
   shortHash,
 } from '../core';
 import { diffStat } from '../diff';
-import { merge3 } from '../merge3';
+import { mergeBlockers, mergeTrees, writeWork } from '../merge-trees';
+import { resolvedTip, waitingTip } from '../operation';
 import { changeReport, changesWithRenames } from '../renames';
-import type { ConflictKind, ExecResult, GitRepo, Hash, StyledLine, TreeMap } from '../types';
+import type { ExecResult, GitRepo, Hash, StyledLine, TreeMap } from '../types';
 import { gitCommit, unmergedError } from './git-commit';
 import { reachableCommits } from './git-log';
 import { overwriteBlockers } from './git-switch';
@@ -37,7 +37,7 @@ export function mergeBase(repo: GitRepo, a: Hash, b: Hash): Hash | null {
 }
 
 /** The `--stat` block and summary line Git prints after a merge, for changes `before` → `after`. */
-function statLines(repo: GitRepo, before: TreeMap, after: TreeMap): StyledLine[] {
+export function statLines(repo: GitRepo, before: TreeMap, after: TreeMap): StyledLine[] {
   const read = (hash: string) => repo.blobs[hash]!;
   const report = changeReport(changesWithRenames(before, after, read), before, after, read);
   const lines: StyledLine[] = diffStat(report.entries).map((row) => [
@@ -58,20 +58,6 @@ function mergeMessage(repo: GitRepo, name: string): string {
   const current = repo.head.kind === 'branch' ? repo.head.name : 'HEAD';
   const into = current === 'main' || current === 'master' ? '' : ` into ${current}`;
   return `Merge ${what}${into}`;
-}
-
-/** Writes a file into the working directory, or removes it, and reports it to the visualizer. */
-function writeWork(run: Run, path: string, content: string | undefined): void {
-  const current = run.state.worktree[path];
-  if (content === undefined) {
-    if (current === undefined) return;
-    delete run.state.worktree[path];
-    run.emit({ type: 'file-deleted', path });
-    return;
-  }
-  if (current === content) return;
-  run.state.worktree[path] = content;
-  run.emit({ type: 'file-written', path, created: current === undefined });
 }
 
 /** Moves the current branch (or a detached HEAD) to `to`. */
@@ -173,60 +159,14 @@ function threeWay(
     return run.fail(2);
   }
 
-  const read = (blob: Hash | undefined) => (blob === undefined ? '' : repo.blobs[blob]!);
-  const paths = [...new Set([...Object.keys(ours), ...Object.keys(other)])].sort();
-  const notes: string[] = [];
-  const conflicts: Record<string, ConflictKind> = {};
-  const index: TreeMap = { ...ours };
-  const work: Record<string, string | undefined> = {};
-
-  for (const path of paths) {
-    const o = ours[path];
-    const t = other[path];
-    const b = ancestor[path];
-    if (o === t || t === b) continue;
-    if (o === b) {
-      if (t === undefined) delete index[path];
-      else index[path] = t;
-      work[path] = t === undefined ? undefined : read(t);
-      continue;
-    }
-    if (o === undefined || t === undefined) {
-      const [gone, kept] = o === undefined ? ['HEAD', name] : [name, 'HEAD'];
-      notes.push(
-        `CONFLICT (modify/delete): ${path} deleted in ${gone} and modified in ${kept}.  Version ${kept} of ${path} left in tree.`,
-      );
-      conflicts[path] = o === undefined ? 'deleted-by-us' : 'deleted-by-them';
-      work[path] = read(o ?? t);
-      continue;
-    }
-    notes.push(`Auto-merging ${path}`);
-    const merged = merge3(read(b), read(o), read(t), { ours: 'HEAD', theirs: name });
-    if (merged.conflicts === 0) {
-      const blob = hashBlob(merged.text);
-      repo.blobs[blob] = merged.text;
-      index[path] = blob;
-      work[path] = merged.text;
-      continue;
-    }
-    const kind = b === undefined ? 'add/add' : 'content';
-    notes.push(`CONFLICT (${kind}): Merge conflict in ${path}`);
-    conflicts[path] = b === undefined ? 'both-added' : 'both-modified';
-    work[path] = merged.text;
-  }
+  const { index, work, notes, conflicts } = mergeTrees(repo, ancestor, ours, other, {
+    ours: 'HEAD',
+    theirs: name,
+  });
 
   // Local changes to any file the merge writes would be lost, so stop before touching anything.
   const written = Object.keys(work);
-  const blocked: string[] = [];
-  const untracked: string[] = [];
-  for (const path of written) {
-    const inWork = run.state.worktree[path];
-    if (ours[path] === undefined) {
-      if (inWork !== undefined && inWork !== work[path]) untracked.push(path);
-    } else if (inWork === undefined || hashBlob(inWork) !== ours[path]) {
-      if (inWork !== work[path]) blocked.push(path);
-    }
-  }
+  const { blocked, untracked } = mergeBlockers(run.state.worktree, ours, work);
   if (blocked.length > 0 || untracked.length > 0) {
     localChangesError(run, blocked.length > 0 ? blocked : untracked, blocked.length === 0);
     run.err(STRATEGY_FAILED);
@@ -280,7 +220,7 @@ function threeWay(
 /** `git merge --abort`: back to `ORIG_HEAD`, keeping local changes the merge did not touch. */
 function abort(run: Run, repo: GitRepo): ExecResult {
   const merge = repo.merge;
-  if (!merge) {
+  if (!merge || (merge.kind ?? 'merge') !== 'merge') {
     return run
       .err('fatal: There is no merge to abort (MERGE_HEAD missing).')
       .tip({
@@ -328,29 +268,38 @@ export function gitMerge(run: Run, repo: GitRepo, args: string[]): ExecResult {
 
   if (mode === 'abort') return abort(run, repo);
   if (mode === 'continue') {
-    if (!repo.merge) {
+    if (!repo.merge || (repo.merge.kind ?? 'merge') !== 'merge') {
       return run.err('fatal: There is no merge in progress (MERGE_HEAD missing).').fail(128);
     }
     return gitCommit(run, repo, []);
   }
 
   if (repo.merge) {
+    const operation = repo.merge.kind ?? 'merge';
     if (Object.keys(repo.merge.conflicts).length > 0) {
       unmergedError(run, repo, 'Merging');
-      run.tip({
-        en: 'Finish this merge first: fix the conflicts, git add the files and git commit. Or undo it with git merge --abort.',
-        ka: 'ჯერ ეს გაერთიანება დაასრულე: გაასწორე კონფლიქტები, ფაილები git add-ით მოამზადე და გაუშვი git commit. ან გააუქმე git merge --abort-ით.',
-      });
+      run.tip(
+        operation === 'merge'
+          ? {
+              en: 'Finish this merge first: fix the conflicts, git add the files and git commit. Or undo it with git merge --abort.',
+              ka: 'ჯერ ეს გაერთიანება დაასრულე: გაასწორე კონფლიქტები, ფაილები git add-ით მოამზადე და გაუშვი git commit. ან გააუქმე git merge --abort-ით.',
+            }
+          : waitingTip(operation),
+      );
       return run.fail(128);
     }
-    return run
-      .err('fatal: You have not concluded your merge (MERGE_HEAD exists).')
-      .err('Please, commit your changes before you merge.')
-      .tip({
-        en: 'All conflicts are fixed. Run git commit to finish the merge.',
-        ka: 'ყველა კონფლიქტი გასწორებულია. გაერთიანების დასასრულებლად გაუშვი git commit.',
-      })
-      .fail(128);
+    if (operation === 'merge' || operation === 'cherry-pick' || operation === 'revert') {
+      const head = {
+        merge: 'MERGE_HEAD',
+        'cherry-pick': 'CHERRY_PICK_HEAD',
+        revert: 'REVERT_HEAD',
+      };
+      return run
+        .err(`fatal: You have not concluded your ${operation} (${head[operation]} exists).`)
+        .err('Please, commit your changes before you merge.')
+        .tip(resolvedTip(operation))
+        .fail(128);
+    }
   }
 
   if (names.length === 0) {

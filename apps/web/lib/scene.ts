@@ -1,10 +1,12 @@
 import {
   DEFAULT_BRANCH,
+  diffTrees,
   type EngineEvent,
   getStatus,
   type Hash,
   hashBlob,
   headCommit,
+  type Operation,
   type RepoState,
   reachableCommits,
   shortHash,
@@ -42,6 +44,17 @@ export interface SceneCommit {
   lane: number;
   /** Palette slot of the branch that owns this lane. */
   color: number;
+  /** For a revert commit: the commit it undoes, when that commit is in the graph. */
+  reverts?: Hash;
+}
+
+/** One saved `git stash` entry, newest first. */
+export interface SceneStash {
+  /** `stash@{0}` and so on. */
+  name: string;
+  message: string;
+  /** Paths the entry holds. */
+  paths: string[];
 }
 
 export interface SceneBranch {
@@ -62,8 +75,14 @@ export interface SceneModel {
   head: { branch: string | null; hash: Hash | null; detached: boolean };
   /** Number of staged changes: these will become the next commit. */
   stagedCount: number;
-  /** A merge waiting for `git commit`: the commit being merged in and the paths still in conflict. */
-  merge: { hash: Hash; conflicts: string[] } | null;
+  /**
+   * An operation waiting for the learner: a merge (the commit being merged in), a cherry-pick,
+   * revert or rebase step (the commit being copied or undone), or a stash pop with conflicts.
+   */
+  merge: { kind: Operation; hash: Hash; conflicts: string[] } | null;
+  /** A rebase in progress: the branch being moved and how many commits are left. */
+  rebase: { branch: string | null; left: number } | null;
+  stash: SceneStash[];
 }
 
 /** Number of branch colours in the palette. Slot 0 is reserved for the default branch. */
@@ -132,6 +151,8 @@ export function buildScene(state: RepoState): SceneModel {
       head: { branch: null, hash: null, detached: false },
       stagedCount,
       merge: null,
+      rebase: null,
+      stash: [],
     };
   }
 
@@ -165,8 +186,10 @@ export function buildScene(state: RepoState): SceneModel {
   }
   if (head) walk(head.hash, PALETTE_SIZE, 'detached HEAD');
 
-  const commits = ordered.map((c, x) => {
+  const shown = new Set(ordered.map((c) => c.hash));
+  const commits = ordered.map((c, x): SceneCommit => {
     const lane = laneOf.get(c.hash) ?? 0;
+    const reverted = /^This reverts commit ([0-9a-f]{40})/m.exec(c.message)?.[1];
     return {
       hash: c.hash,
       short: shortHash(c.hash),
@@ -175,6 +198,7 @@ export function buildScene(state: RepoState): SceneModel {
       x,
       lane,
       color: laneColor[lane] ?? 0,
+      ...(reverted && shown.has(reverted) ? { reverts: reverted } : {}),
     };
   });
 
@@ -201,8 +225,26 @@ export function buildScene(state: RepoState): SceneModel {
     },
     stagedCount,
     merge: repo.merge
-      ? { hash: repo.merge.head, conflicts: Object.keys(repo.merge.conflicts).sort() }
+      ? {
+          kind: repo.merge.kind ?? 'merge',
+          hash: repo.merge.head,
+          conflicts: Object.keys(repo.merge.conflicts).sort(),
+        }
       : null,
+    rebase:
+      repo.sequence?.kind === 'rebase'
+        ? { branch: repo.sequence.branch ?? null, left: repo.sequence.todo.length }
+        : null,
+    stash: (repo.stash ?? []).map((entry, i) => ({
+      name: `stash@{${i}}`,
+      message: entry.message,
+      paths: [
+        ...new Set([
+          ...diffTrees(repo.commits[entry.base]?.files ?? {}, entry.worktree).map((c) => c.path),
+          ...Object.keys(entry.untracked),
+        ]),
+      ].sort(),
+    })),
   };
 }
 
@@ -229,9 +271,24 @@ export function describeScene(scene: SceneModel, t = english('scene')): string {
   const changed = scene.files.filter((f) => f.work !== 'clean').length;
   parts.push(t('files', { changed, staged: scene.stagedCount }));
   if (scene.merge && scene.merge.conflicts.length > 0) {
-    parts.push(t('merging', { count: scene.merge.conflicts.length }));
+    parts.push(
+      scene.merge.kind === 'merge'
+        ? t('merging', { count: scene.merge.conflicts.length })
+        : t('waiting', { operation: scene.merge.kind, count: scene.merge.conflicts.length }),
+    );
   }
+  if (scene.rebase) parts.push(t('rebasing', { count: scene.rebase.left }));
+  if (scene.stash.length > 0) parts.push(t('stashed', { count: scene.stash.length }));
   return parts.join(' ');
+}
+
+/** New commit to the commit it copies, for the last command's cherry-picks and rebase steps. */
+export function copyOrigins(events: EngineEvent[]): Map<Hash, Hash> {
+  const origins = new Map<Hash, Hash>();
+  for (const e of events) {
+    if (e.type === 'commit-created' && e.copies) origins.set(e.hash, e.copies);
+  }
+  return origins;
 }
 
 /** A short caption for what the last command did, shown over the graph. */
@@ -256,8 +313,36 @@ export function describeEvents(events: EngineEvent[], t = english('events')): st
         return t('resolved', { path: e.path });
       case 'merge-aborted':
         return t('mergeAborted');
+      case 'reset':
+        if (e.from === e.to) return t('resetFiles', { mode: e.mode });
+        return t('reset', {
+          mode: e.mode,
+          branch: e.branch ?? 'HEAD',
+          hash: e.to ? shortHash(e.to) : '',
+        });
+      case 'pick-conflict':
+        return t('pickConflict', {
+          operation: e.operation,
+          hash: shortHash(e.hash),
+          count: e.paths.length,
+        });
+      case 'operation-aborted':
+        return t('operationAborted', { operation: e.operation });
+      case 'rebase-finished':
+        return t('rebased', { branch: e.branch ?? 'HEAD', onto: shortHash(e.onto) });
+      case 'stash-saved':
+        return t('stashSaved', { count: e.paths.length });
+      case 'stash-applied':
+        if (e.conflicts.length > 0) return t('stashConflict', { count: e.conflicts.length });
+        return t(e.dropped ? 'stashPopped' : 'stashApplied', { count: e.paths.length });
+      case 'stash-dropped':
+        return e.index === null ? t('stashCleared') : t('stashDropped', { index: e.index });
       case 'commit-created':
         if (e.parents.length > 1) return t('mergeCommit', { hash: shortHash(e.hash) });
+        if (e.reverts) {
+          return t('reverted', { hash: shortHash(e.hash), old: shortHash(e.reverts) });
+        }
+        if (e.copies) return t('copied', { hash: shortHash(e.hash), old: shortHash(e.copies) });
         return e.replaces
           ? t('amended', { old: shortHash(e.replaces), hash: shortHash(e.hash) })
           : t('commit', { hash: shortHash(e.hash) });

@@ -1,0 +1,101 @@
+{
+  "id": "4.2",
+  "world": 4,
+  "title": "Step back",
+  "goal": "Your last two commits came too fast. Throw \"Add debug notes\" away completely, and undo \"Add the soup recipe\" but keep the recipe staged.",
+  "story": {
+    "intro": "Oops, two commits too many. One holds debug notes nobody should ever see. The other is a soup recipe you want to finish before committing. git reset moves your branch back, and its mode decides what happens to the changes.",
+    "outro": "You stepped back twice: --hard threw a commit and its files away, --soft kept the changes waiting in the staging area. (--mixed, the default, would have kept them unstaged.)"
+  },
+  "start": {
+    "files": {
+      "book.txt": "Recipe book\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the book\"",
+      "echo \"Soup: water, beets\" > soup.txt",
+      "git add soup.txt",
+      "git commit -m \"Add the soup recipe\"",
+      "echo \"testing 123\" > debug.txt",
+      "git add debug.txt",
+      "git commit -m \"Add debug notes\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-lacks",
+      "label": "main no longer has \"Add debug notes\"",
+      "branch": "main",
+      "message": "Add debug notes"
+    },
+    {
+      "type": "file-absent",
+      "label": "debug.txt is gone from your folder",
+      "path": "debug.txt"
+    },
+    {
+      "type": "branch-lacks",
+      "label": "main no longer has \"Add the soup recipe\"",
+      "branch": "main",
+      "message": "Add the soup recipe"
+    },
+    {
+      "type": "file-staged",
+      "label": "soup.txt waits in the staging area",
+      "path": "soup.txt"
+    },
+    {
+      "type": "file-exists",
+      "label": "soup.txt is still in your folder",
+      "path": "soup.txt"
+    },
+    {
+      "type": "branch-contains",
+      "label": "\"Start the book\" stays",
+      "branch": "main",
+      "message": "Start the book"
+    }
+  ],
+  "hints": [
+    "The newest commit has to vanish with its file; the one before it only stops being a commit. Two steps, newest first.",
+    "git reset --hard HEAD~1 removes the last commit and its changes. Then git reset --soft HEAD~1 removes the next one but keeps its changes staged.",
+    "Type: git reset --hard HEAD~1, git reset --soft HEAD~1"
+  ],
+  "mistakes": [
+    {
+      "goal": 4,
+      "example": "git reset --hard HEAD~2",
+      "text": "--hard threw the soup recipe away together with the commits. Press Undo, then go one step at a time: git reset --hard HEAD~1 first, then git reset --soft HEAD~1."
+    }
+  ],
+  "par": 3,
+  "solution": ["git reset --hard HEAD~1", "git reset --soft HEAD~1"],
+  "translations": {
+    "ka": {
+      "title": "ნაბიჯი უკან",
+      "goal": "ბოლო ორი კომიტი ნაჩქარევი იყო. „Add debug notes“ მთლიანად გადააგდე, „Add the soup recipe“ კი გააუქმე, მაგრამ რეცეპტი მომზადებული დატოვე.",
+      "story": {
+        "intro": "უი, ორი კომიტი ზედმეტია. ერთში გამართვის ჩანაწერებია, რომლებიც არავინ უნდა ნახოს. მეორე წვნიანის რეცეპტია, რომლის დასრულებაც დაკომიტებამდე გინდა. git reset ბრანჩს უკან გადაწევს, მისი რეჟიმი კი წყვეტს, რა მოუვა ცვლილებებს.",
+        "outro": "ორჯერ დაიხიე უკან: --hard-მა კომიტი და მისი ფაილები გადააგდო, --soft-მა კი ცვლილებები მოსამზადებელ არეში დაგიტოვა. (--mixed, ნაგულისხმევი რეჟიმი, მათ მოუმზადებლად დატოვებდა.)"
+      },
+      "goals": [
+        "main-ში „Add debug notes“ აღარ არის",
+        "debug.txt საქაღალდიდან გაქრა",
+        "main-ში „Add the soup recipe“ აღარ არის",
+        "soup.txt მოსამზადებელ არეში გელოდება",
+        "soup.txt ისევ საქაღალდეშია",
+        "„Start the book“ რჩება"
+      ],
+      "hints": [
+        "უახლესი კომიტი თავის ფაილთან ერთად უნდა გაქრეს, მის წინა კომიტს კი უბრალოდ კომიტობა უნდა მოეხსნას. ორი ნაბიჯი, უახლესიდან დაწყებული.",
+        "git reset --hard HEAD~1 ბოლო კომიტს და მის ცვლილებებს შლის. მერე git reset --soft HEAD~1 შემდეგს შლის, მაგრამ მის ცვლილებებს მომზადებულს ტოვებს.",
+        "აკრიფე: git reset --hard HEAD~1, git reset --soft HEAD~1"
+      ],
+      "mistakes": [
+        "--hard-მა კომიტებთან ერთად წვნიანის რეცეპტიც გადააგდო. დააჭირე „უკან“ და ნაბიჯ-ნაბიჯ იმოქმედე: ჯერ git reset --hard HEAD~1, მერე git reset --soft HEAD~1."
+      ]
+    }
+  }
+}

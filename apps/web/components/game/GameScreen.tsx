@@ -23,7 +23,7 @@ import {
   sessionKey,
   starsFor,
 } from '@/lib/progress';
-import { buildScene, describeEvents, describeScene } from '@/lib/scene';
+import { buildScene, copyOrigins, describeEvents, describeScene } from '@/lib/scene';
 import { useProgress } from '@/lib/use-progress';
 
 type Tab = 'goal' | 'files' | 'graph' | 'terminal';
@@ -151,6 +151,8 @@ export function GameScreen({
 
   const scene = useMemo(() => buildScene(repo), [repo]);
   const caption = describeEvents(lastEvents, tEvents);
+  // Cherry-picked and rebased commits fly in from the commit they copy.
+  const origins = useMemo(() => copyOrigins(lastEvents), [lastEvents]);
   const results = level ? checkGoals(repo, level.goals) : [];
   const solved = level !== undefined && results.every(Boolean);
   // Hedi explains a common slip, like `git add .` staging a file that had to stay out.
@@ -396,6 +398,7 @@ export function GameScreen({
     <FileTree
       files={scene.files}
       initialized={scene.initialized}
+      stash={scene.stash}
       contents={repo.worktree}
       onRun={level ? undefined : submit}
     />
@@ -435,7 +438,7 @@ export function GameScreen({
         </AnimatePresence>
       </div>
       <div aria-hidden className="hs-dots min-h-0 flex-1">
-        <CommitGraph scene={scene} />
+        <CommitGraph scene={scene} origins={origins} />
       </div>
     </div>
   );

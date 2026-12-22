@@ -86,6 +86,7 @@ function Pill({
 function CommitNode({
   commit,
   at,
+  from,
   isHead,
   pending = false,
   pendingLabel = '',
@@ -93,6 +94,8 @@ function CommitNode({
 }: {
   commit: SceneCommit;
   at: Point;
+  /** Where a copied commit (cherry-pick, rebase) flies in from: the commit it copies. */
+  from?: Point;
   isHead: boolean;
   /** A commit the learner has yet to make, in the goal preview: dashed, with no hash. */
   pending?: boolean;
@@ -104,10 +107,12 @@ function CommitNode({
   const subject = commit.subject.length > 14 ? `${commit.subject.slice(0, 13)}…` : commit.subject;
   return (
     <motion.g
-      initial={{ x: at.x, y: at.y, opacity: 0 }}
+      initial={
+        from ? { x: from.x, y: from.y - 36, opacity: 0.5 } : { x: at.x, y: at.y, opacity: 0 }
+      }
       animate={{ x: at.x, y: at.y, opacity: 1 }}
       exit={{ opacity: 0, transition: { duration: 0.25 } }}
-      transition={spring}
+      transition={from ? { ...spring, stiffness: 140, damping: 20 } : spring}
     >
       <title>{pending ? pendingLabel : `${commit.short} ${commit.subject}`}</title>
       <motion.g initial={{ scale: 0 }} animate={{ scale: 1 }} transition={bouncy}>
@@ -269,14 +274,19 @@ export function CommitGraph({
   scene,
   pending,
   fit = false,
+  origins,
 }: {
   scene: SceneModel;
   /** Goal preview: commits still to be made, drawn dashed. */
   pending?: ReadonlySet<string>;
   /** Shrink the whole graph into its box instead of scrolling, for a small preview. */
   fit?: boolean;
+  /** New commit to the commit it copies, so copies fly in from their original. */
+  origins?: ReadonlyMap<string, string>;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  // Positions from the previous render: a rebased commit's original may be gone by now.
+  const lastPos = useRef(new Map<string, Point>());
   const g = useTranslations('graph');
 
   // Labels stacked above each commit, in a stable order (default branch first).
@@ -303,8 +313,15 @@ export function CommitGraph({
   const headCommit = scene.commits.find((c) => c.hash === scene.head.hash);
   const headAt = scene.head.hash ? pos.get(scene.head.hash) : undefined;
 
+  useEffect(() => {
+    lastPos.current = pos;
+  });
+
   // The commit that `git commit` would make next, while something is staged or a merge waits.
-  const mergeAt = scene.merge ? pos.get(scene.merge.hash) : undefined;
+  // A waiting merge draws its second parent; a cherry-pick, revert or rebase step draws a
+  // dashed link from the commit it copies or undoes.
+  const waiting = scene.merge && scene.merge.kind !== 'stash' ? scene.merge : null;
+  const mergeAt = waiting ? pos.get(waiting.hash) : undefined;
   const ghost: Point | null = unborn
     ? { x: LEFT, y: top }
     : (scene.stagedCount > 0 || scene.merge) && headAt && headCommit
@@ -497,8 +514,9 @@ export function CommitGraph({
                   x2={-R}
                   y2={0}
                   stroke={BRAND}
-                  strokeWidth={3}
-                  strokeDasharray="5 5"
+                  strokeWidth={waiting?.kind === 'merge' ? 3 : 2}
+                  strokeDasharray={waiting?.kind === 'merge' ? '5 5' : '2 5'}
+                  strokeLinecap="round"
                 />
               )}
               <motion.circle
@@ -517,10 +535,60 @@ export function CommitGraph({
                 fill="#8a837a"
                 fontFamily="var(--font-body)"
               >
-                {unborn ? g('firstCommit') : mergeAt ? g('mergeCommit') : g('nextCommit')}
+                {unborn
+                  ? g('firstCommit')
+                  : !mergeAt
+                    ? g('nextCommit')
+                    : waiting?.kind === 'merge'
+                      ? g('mergeCommit')
+                      : waiting?.kind === 'revert'
+                        ? g('revertCommit')
+                        : g('copyCommit')}
               </text>
             </motion.g>
           )}
+        </AnimatePresence>
+
+        {/* A revert points back at the commit it undoes with a dotted arc below the lanes. */}
+        <AnimatePresence initial={false}>
+          {scene.commits.map((c) => {
+            const a = c.reverts ? pos.get(c.reverts) : undefined;
+            const b = pos.get(c.hash);
+            if (!a || !b) return null;
+            const dip = Math.max(a.y, b.y) + R + 34;
+            const mid = (a.x + b.x) / 2;
+            const d = `M ${a.x} ${a.y + R} C ${a.x} ${dip}, ${b.x} ${dip}, ${b.x} ${b.y + R + 4}`;
+            return (
+              <motion.g
+                key={`revert-${c.hash}`}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+              >
+                <motion.path
+                  d={d}
+                  fill="none"
+                  stroke={BRAND}
+                  strokeWidth={2}
+                  strokeDasharray="2 5"
+                  strokeLinecap="round"
+                  initial={{ pathLength: 0 }}
+                  animate={{ pathLength: 1 }}
+                  transition={{ duration: 0.7, ease: 'easeOut' }}
+                />
+                <text
+                  x={mid}
+                  y={dip - 6}
+                  textAnchor="middle"
+                  fontSize={10}
+                  fontFamily="var(--font-body)"
+                  fill={BRAND}
+                >
+                  {g('undoes')}
+                </text>
+              </motion.g>
+            );
+          })}
         </AnimatePresence>
 
         <AnimatePresence initial={false}>
@@ -529,6 +597,10 @@ export function CommitGraph({
               key={c.hash}
               commit={c}
               at={pos.get(c.hash)!}
+              from={(() => {
+                const origin = origins?.get(c.hash);
+                return origin ? (pos.get(origin) ?? lastPos.current.get(origin)) : undefined;
+              })()}
               isHead={c.hash === scene.head.hash}
               pending={pending?.has(c.hash)}
               pendingLabel={g('yourCommit')}

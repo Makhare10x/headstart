@@ -1,0 +1,94 @@
+{
+  "id": "4.3",
+  "world": 4,
+  "title": "Safe undo",
+  "goal": "The khachapuri price went up by mistake, and the whole team already has that commit. Undo it without rewriting history.",
+  "story": {
+    "intro": "The café's price list is shared: everyone on the team already pulled these commits. Erasing a commit they have would confuse them all. git revert undoes a commit by adding a new one that does the opposite.",
+    "outro": "Safe! The mistake is still in history, and a new commit cancels it out. That's how you undo shared work. reset is for commits only you have."
+  },
+  "start": {
+    "files": {
+      "prices.txt": "Khachapuri: 10\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Open the café\"",
+      "echo \"Khachapuri: 15\" > prices.txt",
+      "git commit -am \"Raise the price\"",
+      "echo \"Lobiani: 8\" > lobiani.txt",
+      "git add lobiani.txt",
+      "git commit -m \"Add lobiani\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "file-contains",
+      "label": "prices.txt says Khachapuri: 10 again",
+      "path": "prices.txt",
+      "text": "Khachapuri: 10"
+    },
+    {
+      "type": "branch-contains",
+      "label": "\"Raise the price\" stays in history",
+      "branch": "main",
+      "message": "Raise the price"
+    },
+    {
+      "type": "branch-contains",
+      "label": "main has a commit that reverts it",
+      "branch": "main",
+      "message": "Revert \"Raise the price\""
+    },
+    {
+      "type": "branch-contains",
+      "label": "\"Add lobiani\" stays too",
+      "branch": "main",
+      "message": "Add lobiani"
+    },
+    {
+      "type": "clean-worktree",
+      "label": "Nothing is left to commit"
+    }
+  ],
+  "hints": [
+    "You need a new commit that does the opposite of an older one. Find the commit with git log --oneline.",
+    "git revert <commit> makes that opposite commit for you. The price commit is the one before the latest: HEAD~1.",
+    "Type: git revert HEAD~1"
+  ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git reset --hard HEAD~2",
+      "text": "reset erased commits your team already has, so their history and yours no longer match. Press Undo and use git revert HEAD~1: it adds a new commit and keeps history as it is."
+    }
+  ],
+  "par": 3,
+  "solution": ["git log --oneline", "git revert HEAD~1"],
+  "translations": {
+    "ka": {
+      "title": "უსაფრთხო გაუქმება",
+      "goal": "ხაჭაპურის ფასი შეცდომით გაიზარდა და ეს კომიტი მთელ გუნდს უკვე აქვს. გააუქმე ისე, რომ ისტორია არ გადაწერო.",
+      "story": {
+        "intro": "კაფეს ფასების სია საერთოა: ეს კომიტები გუნდის ყველა წევრს უკვე აქვს. კომიტის წაშლა, რომელიც მათ აქვთ, ყველას დააბნევს. git revert კომიტს ახალი კომიტით აუქმებს, რომელიც საპირისპიროს აკეთებს.",
+        "outro": "უსაფრთხოდ გაუქმდა! შეცდომა ისტორიაში ისევ არის, ახალი კომიტი კი მას აბათილებს. საერთო სამუშაოს ასე აუქმებენ. reset მხოლოდ იმ კომიტებისთვისაა, რომლებიც მარტო შენ გაქვს."
+      },
+      "goals": [
+        "prices.txt-ში ისევ წერია Khachapuri: 10",
+        "„Raise the price“ ისტორიაში რჩება",
+        "main-ში არის კომიტი, რომელიც მას აუქმებს",
+        "„Add lobiani“-ც რჩება",
+        "დასაკომიტებელი აღარაფერი დარჩა"
+      ],
+      "hints": [
+        "გჭირდება ახალი კომიტი, რომელიც ძველის საპირისპიროს აკეთებს. კომიტი git log --oneline-ით მოძებნე.",
+        "git revert <კომიტი> ამ საპირისპირო კომიტს შენ ნაცვლად შექმნის. ფასის კომიტი ბოლოს წინაა: HEAD~1.",
+        "აკრიფე: git revert HEAD~1"
+      ],
+      "mistakes": [
+        "reset-მა წაშალა კომიტები, რომლებიც გუნდს უკვე აქვს, ამიტომ მათი და შენი ისტორია აღარ ემთხვევა. დააჭირე „უკან“ და გამოიყენე git revert HEAD~1: ის ახალ კომიტს ამატებს და ისტორიას უცვლელს ტოვებს."
+      ]
+    }
+  }
+}

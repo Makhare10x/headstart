@@ -17,7 +17,13 @@ export function isValidBranchName(name: string): boolean {
 function list(run: Run, repo: GitRepo): ExecResult {
   const current = repo.head.kind === 'branch' ? repo.head.name : null;
   if (repo.head.kind === 'detached') {
-    run.lines([[paint(`* (HEAD detached at ${shortHash(repo.head.hash)})`, 'green')]]);
+    const rebasing = repo.sequence?.kind === 'rebase' ? repo.sequence : undefined;
+    const label = rebasing
+      ? rebasing.branch
+        ? `no branch, rebasing ${rebasing.branch}`
+        : 'no branch, rebasing detached HEAD'
+      : `HEAD detached at ${shortHash(repo.head.hash)}`;
+    run.lines([[paint(`* (${label})`, 'green')]]);
   }
   for (const name of Object.keys(repo.branches).sort()) {
     if (name === current) run.lines([[paint(`* ${name}`, 'green')]]);

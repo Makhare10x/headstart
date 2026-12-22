@@ -1,13 +1,18 @@
 import type { Locale } from '@/i18n/config';
 import { commandDocs } from './commands';
 import { branches } from './concepts/branches';
+import { cherryPick } from './concepts/cherry-pick';
 import { commits } from './concepts/commits';
 import { diff } from './concepts/diff';
 import { head } from './concepts/head';
 import { history } from './concepts/history';
 import { merging } from './concepts/merging';
+import { rebase } from './concepts/rebase';
 import { repository } from './concepts/repository';
+import { reset } from './concepts/reset';
+import { revert } from './concepts/revert';
 import { staging } from './concepts/staging';
+import { stash } from './concepts/stash';
 import { switching } from './concepts/switching';
 import { terminal } from './concepts/terminal';
 import { threeAreas } from './concepts/three-areas';
@@ -30,6 +35,11 @@ export const concepts: Concept[] = [
   switching,
   head,
   merging,
+  reset,
+  revert,
+  rebase,
+  cherryPick,
+  stash,
 ];
 
 export const findConcept = (slug: string): Concept | undefined =>

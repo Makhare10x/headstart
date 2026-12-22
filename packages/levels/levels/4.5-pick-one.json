@@ -1,0 +1,99 @@
+{
+  "id": "4.5",
+  "world": 4,
+  "title": "Pick one",
+  "goal": "The experiment branch fixed the price typo, but its spicy menu is not ready. Copy only the fix to main.",
+  "story": {
+    "intro": "On the experiment branch you tried a spicy menu, and on the way you fixed a typo in the prices. The menu is not ready for guests, but the fix is needed now. git cherry-pick copies one single commit onto your branch.",
+    "outro": "Picked! main got a copy of the fix with a new hash, and the spicy experiment stays on its own branch until it's ready."
+  },
+  "start": {
+    "files": {
+      "prices.txt": "Khachapuri: 1O\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Open the café\"",
+      "git switch -c experiment",
+      "echo \"Spicy menu\" > spicy.txt",
+      "git add spicy.txt",
+      "git commit -m \"Start a spicy menu\"",
+      "echo \"Khachapuri: 10\" > prices.txt",
+      "git commit -am \"Fix the price typo\"",
+      "echo \"- spicy lobio\" >> spicy.txt",
+      "git commit -am \"Add spicy lobio\"",
+      "git switch main"
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-contains",
+      "label": "main has \"Fix the price typo\"",
+      "branch": "main",
+      "message": "Fix the price typo"
+    },
+    {
+      "type": "branch-lacks",
+      "label": "main has no \"Start a spicy menu\"",
+      "branch": "main",
+      "message": "Start a spicy menu"
+    },
+    {
+      "type": "branch-lacks",
+      "label": "main has no \"Add spicy lobio\"",
+      "branch": "main",
+      "message": "Add spicy lobio"
+    },
+    {
+      "type": "file-contains",
+      "label": "prices.txt says Khachapuri: 10",
+      "path": "prices.txt",
+      "text": "Khachapuri: 10"
+    },
+    {
+      "type": "head-on-branch",
+      "label": "You are on main",
+      "branch": "main"
+    }
+  ],
+  "hints": [
+    "You want one commit from experiment, not all of them. Find it with git log --oneline --all.",
+    "git cherry-pick <commit> copies just that commit onto your current branch. The fix is one before the tip of experiment: experiment~1.",
+    "Type: git cherry-pick experiment~1"
+  ],
+  "mistakes": [
+    {
+      "goal": 1,
+      "example": "git merge experiment",
+      "text": "A merge brings in every commit of experiment, the unfinished spicy menu too. Press Undo and copy just the fix: git cherry-pick experiment~1."
+    }
+  ],
+  "par": 3,
+  "solution": ["git log --oneline --all", "git cherry-pick experiment~1"],
+  "translations": {
+    "ka": {
+      "title": "ერთი არჩევანი",
+      "goal": "experiment ბრანჩზე ფასის შეცდომა გასწორდა, მაგრამ ცხარე მენიუ ჯერ მზად არ არის. main-ზე მხოლოდ გასწორება გადაიტანე.",
+      "story": {
+        "intro": "experiment ბრანჩზე ცხარე მენიუ სცადე და გზად ფასებში შეცდომაც გაასწორე. მენიუ სტუმრებისთვის ჯერ მზად არ არის, გასწორება კი ახლავე საჭიროა. git cherry-pick შენს ბრანჩზე მხოლოდ ერთ კომიტს აკოპირებს.",
+        "outro": "აირჩიე! main-მა გასწორების ასლი ახალი ჰეშით მიიღო, ცხარე ექსპერიმენტი კი თავის ბრანჩზე რჩება, სანამ მზად არ იქნება."
+      },
+      "goals": [
+        "main-ში არის „Fix the price typo“",
+        "main-ში „Start a spicy menu“ არ არის",
+        "main-ში „Add spicy lobio“ არ არის",
+        "prices.txt-ში წერია Khachapuri: 10",
+        "main-ზე ხარ"
+      ],
+      "hints": [
+        "experiment-იდან ერთი კომიტი გჭირდება და არა ყველა. იპოვე ის git log --oneline --all-ით.",
+        "git cherry-pick <კომიტი> მიმდინარე ბრანჩზე მხოლოდ ამ კომიტს აკოპირებს. გასწორება experiment-ის ბოლოს წინაა: experiment~1.",
+        "აკრიფე: git cherry-pick experiment~1"
+      ],
+      "mistakes": [
+        "გაერთიანება experiment-ის ყველა კომიტს მოიტანს, დაუმთავრებელ ცხარე მენიუსაც. დააჭირე „უკან“ და მხოლოდ გასწორება გადაიტანე: git cherry-pick experiment~1."
+      ]
+    }
+  }
+}

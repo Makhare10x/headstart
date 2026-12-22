@@ -7,6 +7,7 @@ import {
   resolveRevision,
   shortHash,
 } from '../core';
+import { waitingOperation, waitingTip } from '../operation';
 import { getStatus } from '../status';
 import type { ExecResult, FileMap, GitRepo, Hash, TreeMap } from '../types';
 import { isValidBranchName } from './git-branch';
@@ -326,18 +327,31 @@ function createAndSwitch(run: Run, repo: GitRepo, name: string): ExecResult {
   return moveTo(run, repo, { kind: 'branch', name, created: true });
 }
 
-/** Moving HEAD in the middle of a merge: `switch` refuses, `checkout` refuses only with conflicts. */
+/**
+ * Moving HEAD while an operation waits: `switch` refuses, `checkout` refuses only with conflicts.
+ * Leftover conflicts from `git stash pop` block both until they are resolved.
+ */
 function blockedByMerge(verb: Verb, run: Run, repo: GitRepo): ExecResult | null {
-  if (!repo.merge) return null;
-  const conflicted = Object.keys(repo.merge.conflicts).sort();
-  const tip = {
-    en: 'A merge is waiting. Finish it with git commit, or undo it with git merge --abort, then move.',
-    ka: 'გაერთიანება დაუსრულებელია. ჯერ git commit-ით დაასრულე ან git merge --abort-ით გააუქმე და მერე გადადი.',
-  };
-  if (verb === 'switch') {
+  const operation = waitingOperation(repo);
+  if (!operation) return null;
+  const conflicted = Object.keys(repo.merge?.conflicts ?? {}).sort();
+  const tip =
+    operation === 'merge'
+      ? {
+          en: 'A merge is waiting. Finish it with git commit, or undo it with git merge --abort, then move.',
+          ka: 'გაერთიანება დაუსრულებელია. ჯერ git commit-ით დაასრულე ან git merge --abort-ით გააუქმე და მერე გადადი.',
+        }
+      : waitingTip(operation);
+  if (verb === 'switch' && operation !== 'stash') {
+    const doing = {
+      merge: 'merging',
+      'cherry-pick': 'cherry-picking',
+      revert: 'reverting',
+      rebase: 'rebasing',
+    };
     return run
-      .err('fatal: cannot switch branch while merging')
-      .err('Consider "git merge --quit" or "git worktree add".')
+      .err(`fatal: cannot switch branch while ${doing[operation]}`)
+      .err(`Consider "git ${operation} --quit" or "git worktree add".`)
       .tip(tip)
       .fail(128);
   }

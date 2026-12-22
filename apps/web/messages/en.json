@@ -52,6 +52,10 @@
       "3": {
         "title": "Merge River",
         "text": "Bring branches back together, sort out conflicts and know when to back out."
+      },
+      "4": {
+        "title": "Time Tower",
+        "text": "Fix your last commit, step back in time, undo safely, move and copy commits, and park unfinished work."
       }
     },
     "start": "Start: level {id}",
@@ -214,7 +218,10 @@
       "modified": "staged",
       "deleted": "staged delete",
       "renamed": "staged rename"
-    }
+    },
+    "stash": "Stash drawer",
+    "stashHint": "git stash pop brings the newest back",
+    "stashFiles": "{count, plural, one {# file} other {# files}}"
   },
   "graph": {
     "label": "Commit graph",
@@ -225,7 +232,10 @@
     "mergeCommit": "merge commit",
     "yourCommit": "your commit",
     "older": "older",
-    "newer": "newer"
+    "newer": "newer",
+    "copyCommit": "the copy",
+    "revertCommit": "the undo",
+    "undoes": "undoes"
   },
   "scene": {
     "notRepo": "This folder is not a Git repository yet.",
@@ -235,7 +245,10 @@
     "commits": "{count, plural, one {{count} commit; the latest is \"{subject}\".} other {{count} commits; the latest is \"{subject}\".}}",
     "branches": "Branches: {list}.",
     "files": "{changed} file(s) changed in the working directory, {staged} staged.",
-    "merging": "{count, plural, one {A merge is waiting to be finished; {count} file is in conflict.} other {A merge is waiting to be finished; {count} files are in conflict.}}"
+    "merging": "{count, plural, one {A merge is waiting to be finished; {count} file is in conflict.} other {A merge is waiting to be finished; {count} files are in conflict.}}",
+    "waiting": "A {operation} is waiting to be finished; {count, plural, one {# file is in conflict.} other {# files are in conflict.}}",
+    "rebasing": "A rebase is in progress; {count, plural, =0 {no commits are left.} one {# commit is left.} other {# commits are left.}}",
+    "stashed": "{count, plural, one {# entry is saved in the stash.} other {# entries are saved in the stash.}}"
   },
   "events": {
     "branchAndSwitch": "New branch {name}, and HEAD moved onto it",
@@ -256,7 +269,20 @@
     "mergeCommit": "Merge commit {hash} joins two branches",
     "conflict": "{count, plural, one {{name} could not be merged by itself: {count} file has a conflict} other {{name} could not be merged by itself: {count} files have conflicts}}",
     "resolved": "Conflict in {path} marked as resolved",
-    "mergeAborted": "Merge aborted: everything is back as it was"
+    "mergeAborted": "Merge aborted: everything is back as it was",
+    "reset": "{branch} moved back to {hash} ({mode, select, soft {--soft: the changes wait in the staging area} mixed {--mixed: the changes are back in your files, unstaged} other {--hard: the changes are gone}})",
+    "resetFiles": "{mode, select, hard {Files and staging area are back to the last commit} soft {Nothing moved} other {Staging area is back to the last commit}}",
+    "pickConflict": "{operation} of {hash} stopped: {count, plural, one {# file has a conflict} other {# files have conflicts}}",
+    "operationAborted": "{operation} aborted: everything is back as it was",
+    "rebased": "{branch} now starts from {onto}: its commits were copied on top",
+    "stashSaved": "{count, plural, one {# changed file went into the stash drawer} other {# changed files went into the stash drawer}}",
+    "stashPopped": "{count, plural, one {# file came back from the stash, and the entry was dropped} other {# files came back from the stash, and the entry was dropped}}",
+    "stashApplied": "{count, plural, one {# file came back from the stash; the entry stays saved} other {# files came back from the stash; the entry stays saved}}",
+    "stashConflict": "The stash clashed with your commits: {count, plural, one {# file has a conflict} other {# files have conflicts}}",
+    "stashDropped": "Entry number {index} was thrown out of the stash",
+    "stashCleared": "The stash is empty now",
+    "reverted": "New commit {hash} undoes {old}",
+    "copied": "{hash} is a copy of {old}"
   },
   "notFound": {
     "title": "Page not found",
