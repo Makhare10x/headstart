@@ -63,7 +63,7 @@ function push(
     if (status.untracked.length > 0) {
       run.tip({
         en: 'git stash leaves new, untracked files alone. Add -u to put them away too: git stash -u',
-        ka: 'git stash ახალ, თვალყურდაუდევნელ ფაილებს არ ეხება. მათ გადასადებად -u დაამატე: git stash -u',
+        ka: 'git stash ახალ, თვალყურდაუდევნელ (untracked) ფაილებს არ ეხება. მათ გადასადებად -u დაამატე: git stash -u',
       });
     }
     return run.done();
@@ -131,7 +131,7 @@ function push(
   if (!quiet) run.out(`Saved working directory and index state ${text}`);
   run.tip({
     en: 'Your changes are saved in the stash and the working directory is clean again. Bring them back later with git stash pop.',
-    ka: 'შენი ცვლილებები stash-შია შენახული, სამუშაო საქაღალდე კი ისევ სუფთაა. მოგვიანებით git stash pop-ით დააბრუნე.',
+    ka: 'შენი ცვლილებები გადანახვაშია (stash) შენახული, სამუშაო საქაღალდე კი ისევ სუფთაა. მოგვიანებით git stash pop-ით დააბრუნე.',
   });
   return run.done();
 }
@@ -143,7 +143,7 @@ function pickEntry(run: Run, repo: GitRepo, name: string | undefined): number | 
     run.err('No stash entries found.');
     run.tip({
       en: 'The stash is empty. Save changes into it with git stash first.',
-      ka: 'stash ცარიელია. ჯერ ცვლილებები git stash-ით შეინახე.',
+      ka: 'გადანახვა (stash) ცარიელია. ჯერ ცვლილებები git stash-ით შეინახე.',
     });
     return null;
   }
@@ -227,7 +227,7 @@ function apply(
     if (pop) run.out('The stash entry is kept in case you need it again.');
     run.tip({
       en: 'You changed the same files the stash holds. Commit or restore your changes first, then try again.',
-      ka: 'შენ იგივე ფაილები შეცვალე, რომლებიც stash-შია. ჯერ ცვლილებები დაკომიტე ან გააუქმე და მერე ისევ სცადე.',
+      ka: 'შენ იგივე ფაილები შეცვალე, რომლებიც გადანახვაშია (stash). ჯერ ცვლილებები დაკომიტე ან გააუქმე და მერე ისევ სცადე.',
     });
     return run.fail(1);
   }
@@ -277,7 +277,7 @@ function apply(
     if (pop) run.out('The stash entry is kept in case you need it again.');
     run.tip({
       en: `The stash and your commits changed the same lines of ${conflicted[0]}. Fix the file, git add it, then remove the entry with git stash drop.`,
-      ka: `stash-მა და შენმა კომიტებმა ${conflicted[0]}-ის ერთი და იგივე ხაზები შეცვალეს. გაასწორე ფაილი, მოამზადე git add-ით და მერე ჩანაწერი git stash drop-ით წაშალე.`,
+      ka: `გადანახულმა ცვლილებებმა (stash) და შენმა კომიტებმა ${conflicted[0]}-ის ერთი და იგივე ხაზები შეცვალეს. გაასწორე ფაილი, მოამზადე git add-ით და მერე ჩანაწერი git stash drop-ით წაშალე.`,
     });
     return run.fail(1);
   }

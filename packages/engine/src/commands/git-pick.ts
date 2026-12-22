@@ -152,7 +152,7 @@ export function pickStep(
     run.err(`fatal: ${kind} failed`);
     run.tip({
       en: `You have staged changes. Commit them first, or unstage them with git restore --staged, then ${kind} again.`,
-      ka: `მომზადებული ცვლილებები გაქვს. ჯერ დაკომიტე ან git restore --staged-ით მოხსენი და მერე ისევ სცადე ${kind}.`,
+      ka: `მომზადებული ცვლილებები გაქვს. ჯერ დაკომიტე ან git restore --staged-ით მოხსენი და მერე ისევ სცადე git ${kind}.`,
     });
     return 'failed';
   }
@@ -345,11 +345,11 @@ function dropStep(run: Run, repo: GitRepo): void {
 const NOTHING: Record<'cherry-pick' | 'revert', Localized> = {
   'cherry-pick': {
     en: 'No cherry-pick is waiting, so there is nothing to continue, skip or abort.',
-    ka: 'დაუსრულებელი cherry-pick არ არის, ამიტომ გასაგრძელებელი, გამოსატოვებელი ან გასაუქმებელი არაფერია.',
+    ka: 'დაუსრულებელი ამორჩევა (cherry-pick) არ არის, ამიტომ გასაგრძელებელი, გამოსატოვებელი ან გასაუქმებელი არაფერია.',
   },
   revert: {
     en: 'No revert is waiting, so there is nothing to continue, skip or abort.',
-    ka: 'დაუსრულებელი revert არ არის, ამიტომ გასაგრძელებელი, გამოსატოვებელი ან გასაუქმებელი არაფერია.',
+    ka: 'დაუსრულებელი გაუქმება (revert) არ არის, ამიტომ გასაგრძელებელი, გამოსატოვებელი ან გასაუქმებელი არაფერია.',
   },
 };
 

@@ -71,7 +71,7 @@ function finish(run: Run, repo: GitRepo): ExecResult {
   }
   run.tip({
     en: `Your ${count === 1 ? 'commit now sits' : `${count} commits now sit`} on top of ${shortHash(seq.onto!)} as new copies, so the history is one straight line. The old commits are no longer on any branch.`,
-    ka: `შენი ${count === 1 ? 'კომიტი' : `${count} კომიტი`} ახლა ${shortHash(seq.onto!)}-ის თავზეა, როგორც ახალი ასლები, ამიტომ ისტორია ერთი სწორი ხაზია. ძველი კომიტები არცერთ ბრანჩზე აღარ არის.`,
+    ka: `შენი ${count === 1 ? 'კომიტი' : `${count} კომიტი`} ახლა ${shortHash(seq.onto!)}-ის თავზეა, როგორც ახალი ასლები ახალი ჰეშებით (hash), ამიტომ ისტორია ერთი სწორი ხაზია. ძველი კომიტები არცერთ ბრანჩზე აღარ არის.`,
   });
   return run.done();
 }
@@ -95,7 +95,7 @@ function noRebase(run: Run): ExecResult {
     .err('fatal: no rebase in progress')
     .tip({
       en: 'No rebase is waiting, so there is nothing to continue, skip or abort.',
-      ka: 'დაუსრულებელი rebase არ არის, ამიტომ გასაგრძელებელი, გამოსატოვებელი ან გასაუქმებელი არაფერია.',
+      ka: 'დაუსრულებელი ბაზის შეცვლა (rebase) არ არის, ამიტომ გასაგრძელებელი, გამოსატოვებელი ან გასაუქმებელი არაფერია.',
     })
     .fail(128);
 }
@@ -188,7 +188,7 @@ export function gitRebase(run: Run, repo: GitRepo, args: string[]): ExecResult {
         .err('fatal: HEADstart does not support interactive rebase yet')
         .tip({
           en: 'Interactive rebase (git rebase -i) arrives in the Expert world. For now, rebase a whole branch with git rebase <branch>.',
-          ka: 'ინტერაქტიული rebase (git rebase -i) ექსპერტების სამყაროში გამოჩნდება. ჯერჯერობით მთელი ბრანჩი git rebase <ბრანჩი>-ით გადაიტანე.',
+          ka: 'ბაზის ინტერაქტიული შეცვლა (git rebase -i) ექსპერტების სამყაროში გამოჩნდება. ჯერჯერობით მთელი ბრანჩი git rebase <ბრანჩი>-ით გადაიტანე.',
         })
         .fail(128);
     } else if (arg.startsWith('-')) {
@@ -204,7 +204,7 @@ export function gitRebase(run: Run, repo: GitRepo, args: string[]): ExecResult {
     run.err(ALREADY_REBASING.join('\n'));
     run.tip({
       en: 'A rebase is already waiting. Go on with git rebase --continue, or undo it with git rebase --abort.',
-      ka: 'rebase უკვე დაწყებულია. გააგრძელე git rebase --continue-ით ან გააუქმე git rebase --abort-ით.',
+      ka: 'ბაზის შეცვლა (rebase) უკვე დაწყებულია. გააგრძელე git rebase --continue-ით ან გააუქმე git rebase --abort-ით.',
     });
     return run.fail(128);
   }
@@ -265,7 +265,7 @@ export function gitRebase(run: Run, repo: GitRepo, args: string[]): ExecResult {
     run.err('error: Please commit or stash them.');
     run.tip({
       en: 'Rebase needs a clean working directory. Commit your changes, or put them aside with git stash, then rebase.',
-      ka: 'rebase-ს სუფთა სამუშაო საქაღალდე სჭირდება. დაკომიტე ცვლილებები ან git stash-ით გადადე და მერე გაუშვი rebase.',
+      ka: 'ბაზის შეცვლას (rebase) სუფთა სამუშაო საქაღალდე სჭირდება. დაკომიტე ცვლილებები ან git stash-ით გადადე და მერე ისევ სცადე.',
     });
     return run.fail(1);
   }

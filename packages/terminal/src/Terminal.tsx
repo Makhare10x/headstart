@@ -57,6 +57,8 @@ export interface TerminalProps {
   className?: string;
   /** Accessible names, for other languages. */
   labels?: { terminal?: string; input?: string };
+  /** Only shows the log, with no input line: for lessons, where commands run by tapping. */
+  readOnly?: boolean;
 }
 
 const KIND_CLASS: Record<TerminalLineKind, string> = {
@@ -79,6 +81,7 @@ export function Terminal({
   prompt = '$',
   className = '',
   labels = {},
+  readOnly = false,
 }: TerminalProps) {
   const [line, setLine] = useState('');
   const [history, setHistory] = useState(createHistory);
@@ -133,7 +136,7 @@ export function Terminal({
         className="hs-term-log"
         role="log"
         aria-live="polite"
-        onClick={() => inputRef.current?.focus()}
+        onClick={() => (readOnly ? undefined : inputRef.current?.focus())}
       >
         {entries.length === 0 && placeholder && (
           <div className="hs-term-placeholder">{placeholder}</div>
@@ -162,7 +165,7 @@ export function Terminal({
         ))}
         <div ref={endRef} />
       </div>
-      {chips.length > 0 && (
+      {!readOnly && chips.length > 0 && (
         <div className="hs-term-chips">
           {chips.map((chip) => (
             <button
@@ -176,24 +179,26 @@ export function Terminal({
           ))}
         </div>
       )}
-      <label className="hs-term-input-row">
-        <span className="hs-term-prompt" aria-hidden>
-          {prompt}
-        </span>
-        <input
-          ref={inputRef}
-          aria-label={labels.input ?? 'Type a command'}
-          value={line}
-          onChange={(e) => setLine(e.target.value)}
-          onKeyDown={onKeyDown}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="send"
-          className="hs-term-input"
-        />
-      </label>
+      {!readOnly && (
+        <label className="hs-term-input-row">
+          <span className="hs-term-prompt" aria-hidden>
+            {prompt}
+          </span>
+          <input
+            ref={inputRef}
+            aria-label={labels.input ?? 'Type a command'}
+            value={line}
+            onChange={(e) => setLine(e.target.value)}
+            onKeyDown={onKeyDown}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            className="hs-term-input"
+          />
+        </label>
+      )}
     </section>
   );
 }

@@ -23,6 +23,7 @@
     "The command that creates a new repository is git init.",
     "Type: git init"
   ],
+  "guided": true,
   "par": 1,
   "solution": ["git init"],
   "translations": {

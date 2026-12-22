@@ -24,6 +24,13 @@ college, aged 17+). Full feature plan: https://claude.ai/artifact/Pb2qTx3ExUGFyk
   the georgian-grammar skill (`.claude/skills/georgian-grammar/SKILL.md`; load it before writing
   any Georgian). Git terms: კომიტი, ბრანჩი, რეპოზიტორი, მოსამზადებელი არე (staging area),
   სამუშაო საქაღალდე. Informal შენ for students.
+- Borrowed technical words (22 Dec 2026): write a real Georgian word, with the English word in
+  brackets the first time it appears in each text (a level, lesson, story, docs page, interface
+  message or tip): ანაბეჭდი (snapshot), ჰეში (hash), თვალყურდაუდევნელი (untracked), წინ გადაწევა
+  (fast-forward), გადანახვა (stash), ბაზის შეცვლა (rebase), ამორჩევა (cherry-pick), შესწორება
+  (amend), გაუქმება (revert), უკან დაბრუნება (reset), მოწყვეტილი HEAD (detached HEAD), განსხვავება
+  (diff). კომიტი, ბრანჩი, რეპოზიტორი and კონფლიქტი stay as they are. Commands (`git stash pop`)
+  are never translated.
 - Style: a bright, playful take on the 10x design system (9 Dec 2026): warm paper ground
   `#fff7ec`, white cards with 2px ink outlines, hard ink offset shadows, brand-red `#ce2a4c` for
   actions, 10x accents for branches and file states, rounder corners (6/10/16px), no emoji. The
@@ -101,6 +108,20 @@ levels: no typing, Hedi talks the learner through one of a few fixed scenes (`co
 support; the rules live in `apps/web/lib/story.ts` (a button only works on the step that asks for
 it; finishing a stop gives three stars). `stopIds` is the whole road (stories, then levels), used
 for unlocking and prev/next links; `/[lang]/level/0.x` renders the story screen.
+
+Lessons (`packages/levels/src/lesson.ts`, files `levels/<world>.<letter>-*.json`, like `1.a`) are
+watch-and-tap stops before the levels of each new topic: no typing, Hedi explains each step and
+the learner taps Run to execute the step's real command (`run`, optionally `fails: true` to show
+an error), with quiz questions in between. `before` names the level a lesson leads into; `stopIds`
+puts each lesson right before it. The level after a lesson is `guided`: the game shows the next
+command of its solution (`apps/web/lib/guide.ts`) and offers it as the first chip. The rules live in
+`apps/web/lib/lesson.ts`; `components/lesson/LessonScreen.tsx` uses the real game store, graph,
+file tree and a read-only terminal. Every new topic gets a lesson. Tests run every lesson command
+and require a full Georgian translation. A stop added later is open when any later stop is done,
+so saved progress never shows a lock between finished levels.
+A level may only need commands the learner has met: `test/taught.test.ts` fails when a solution
+uses a command form (`echo >`, `git reset --hard`, `git switch -c`) that no earlier lesson ran and
+no earlier level used. When it fails, add a step to the lesson before, or a new lesson.
 
 Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
 `Concept` per file in `docs/concepts/`, listed in reading order in `docs/index.ts`. Each holds

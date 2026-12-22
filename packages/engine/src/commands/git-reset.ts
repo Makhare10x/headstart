@@ -220,7 +220,7 @@ export function gitReset(run: Run, repo: GitRepo, args: string[]): ExecResult {
   if (lost > 0 && from) {
     run.tip({
       en: `${lost} commit${lost === 1 ? ' is' : 's are'} no longer on any branch. They still exist: git reset --hard ${shortHash(from)} would bring them back, as long as you remember that hash.`,
-      ka: `${lost} კომიტი არცერთ ბრანჩზე აღარ არის. ისინი მაინც არსებობს: git reset --hard ${shortHash(from)} მათ დააბრუნებს, თუ ეს ჰეში გემახსოვრება.`,
+      ka: `${lost} კომიტი არცერთ ბრანჩზე აღარ არის. ისინი მაინც არსებობს: git reset --hard ${shortHash(from)} მათ დააბრუნებს, თუ ეს ჰეში (hash) გემახსოვრება.`,
     });
   } else if (chosen === 'hard' && dirtyBefore) {
     run.tip({

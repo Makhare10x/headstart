@@ -292,13 +292,13 @@ describe('World 4 in the scene', () => {
     );
     const r = execute(state, 'git rebase main');
     expect(describeEvents(r.events)).toMatch(
-      /^rebase of [0-9a-f]{7} stopped: 1 file has a conflict$/,
+      /^The rebase of [0-9a-f]{7} stopped: 1 file has a conflict$/,
     );
     const scene = buildScene(r.state);
     expect(scene.merge?.kind).toBe('rebase');
     expect(scene.rebase).toEqual({ branch: 'side', left: 0 });
     expect(describeEvents(execute(r.state, 'git rebase --abort').events)).toBe(
-      'rebase aborted: everything is back as it was',
+      'The rebase was aborted: everything is back as it was',
     );
   });
 });

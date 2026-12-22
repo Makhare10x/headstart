@@ -248,6 +248,9 @@ export function buildScene(state: RepoState): SceneModel {
   };
 }
 
+/** ICU select keys cannot hold a hyphen, so messages choose on `cherry_pick`. */
+const selectKey = (operation: string) => operation.replace('-', '_');
+
 /** A plain-language summary of the repository, for screen readers. */
 export function describeScene(scene: SceneModel, t = english('scene')): string {
   if (!scene.initialized) return t('notRepo');
@@ -274,7 +277,10 @@ export function describeScene(scene: SceneModel, t = english('scene')): string {
     parts.push(
       scene.merge.kind === 'merge'
         ? t('merging', { count: scene.merge.conflicts.length })
-        : t('waiting', { operation: scene.merge.kind, count: scene.merge.conflicts.length }),
+        : t('waiting', {
+            operation: selectKey(scene.merge.kind),
+            count: scene.merge.conflicts.length,
+          }),
     );
   }
   if (scene.rebase) parts.push(t('rebasing', { count: scene.rebase.left }));
@@ -322,12 +328,12 @@ export function describeEvents(events: EngineEvent[], t = english('events')): st
         });
       case 'pick-conflict':
         return t('pickConflict', {
-          operation: e.operation,
+          operation: selectKey(e.operation),
           hash: shortHash(e.hash),
           count: e.paths.length,
         });
       case 'operation-aborted':
-        return t('operationAborted', { operation: e.operation });
+        return t('operationAborted', { operation: selectKey(e.operation) });
       case 'rebase-finished':
         return t('rebased', { branch: e.branch ?? 'HEAD', onto: shortHash(e.onto) });
       case 'stash-saved':

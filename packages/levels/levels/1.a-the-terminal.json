@@ -1,0 +1,121 @@
+{
+  "id": "1.a",
+  "world": 1,
+  "before": "1.1",
+  "title": "The terminal",
+  "goal": "Meet the few terminal commands you need: ls, cat, touch and echo.",
+  "start": {
+    "files": {
+      "notes.txt": "Buy bread\n"
+    },
+    "setup": []
+  },
+  "steps": [
+    {
+      "say": "Before Git, meet the terminal. You type a command, press Enter, and it answers. Here you just tap Run. ls lists the files in your folder.",
+      "run": "ls"
+    },
+    {
+      "say": "cat shows what is inside a file.",
+      "run": "cat notes.txt"
+    },
+    {
+      "say": "touch makes a new, empty file. Make one called todo.txt.",
+      "run": "touch todo.txt"
+    },
+    {
+      "say": "Check with ls: there are two files now.",
+      "run": "ls"
+    },
+    {
+      "say": "echo writes text. With > after it, the text goes into a file and replaces what was there.",
+      "run": "echo \"Learn Git\" > todo.txt"
+    },
+    {
+      "say": "Look inside.",
+      "run": "cat todo.txt"
+    },
+    {
+      "say": "With >> the text is added as a new line at the end instead.",
+      "run": "echo \"Play HEADstart\" >> todo.txt"
+    },
+    {
+      "say": "Both lines are there.",
+      "run": "cat todo.txt",
+      "question": {
+        "prompt": "What does > do in echo \"hi\" > file.txt?",
+        "options": [
+          "Replaces the text of file.txt with hi",
+          "Adds hi as a new last line",
+          "Deletes file.txt"
+        ],
+        "answer": 0,
+        "wrong": "That was >>. A single > starts the file over.",
+        "right": "Right. > replaces, >> adds at the end."
+      }
+    },
+    {
+      "say": "One more check, and you are ready for Git.",
+      "question": {
+        "prompt": "How do you make a new, empty file called answer.txt?",
+        "options": ["touch answer.txt", "cat answer.txt", "ls answer.txt"],
+        "answer": 0,
+        "wrong": "cat reads a file and ls lists files. Which command makes one?",
+        "right": "Right. And echo \"text\" > answer.txt makes a file with text in it."
+      }
+    }
+  ],
+  "outro": "That is all the terminal you need. Type help in any level to see every command.",
+  "translations": {
+    "ka": {
+      "title": "ტერმინალი",
+      "goal": "გაიცანი ტერმინალის ის რამდენიმე ბრძანება, რომელიც დაგჭირდება: ls, cat, touch და echo.",
+      "steps": [
+        {
+          "say": "Git-მდე ტერმინალი გაიცანი. აკრეფ ბრძანებას, დააჭერ Enter-ს და ის გპასუხობს. აქ უბრალოდ „გაშვებას“ დააჭერ. ls საქაღალდეში არსებულ ფაილებს ჩამოთვლის."
+        },
+        {
+          "say": "cat გაჩვენებს, რა წერია ფაილში."
+        },
+        {
+          "say": "touch ახალ, ცარიელ ფაილს ქმნის. შექმენი todo.txt."
+        },
+        {
+          "say": "შეამოწმე ls-ით: ახლა ორი ფაილია."
+        },
+        {
+          "say": "echo ტექსტს წერს. თუ მის შემდეგ > დგას, ტექსტი ფაილში ჩაიწერება და იქ არსებულს ჩაანაცვლებს."
+        },
+        {
+          "say": "შიგნით ჩაიხედე."
+        },
+        {
+          "say": ">>-ით კი ტექსტი ბოლოში ახალ სტრიქონად დაემატება."
+        },
+        {
+          "say": "ორივე სტრიქონი ადგილზეა.",
+          "question": {
+            "prompt": "რას აკეთებს > ბრძანებაში echo \"hi\" > file.txt?",
+            "options": [
+              "file.txt-ის ტექსტს hi-ით ჩაანაცვლებს",
+              "hi-ს ბოლო სტრიქონად დაამატებს",
+              "file.txt-ს წაშლის"
+            ],
+            "wrong": "ეს >> იყო. ერთი > ფაილს თავიდან იწყებს.",
+            "right": "სწორია. > ანაცვლებს, >> კი ბოლოში ამატებს."
+          }
+        },
+        {
+          "say": "კიდევ ერთი შემოწმება და Git-ისთვის მზად ხარ.",
+          "question": {
+            "prompt": "როგორ შექმნი ახალ, ცარიელ ფაილს სახელად answer.txt?",
+            "options": ["touch answer.txt", "cat answer.txt", "ls answer.txt"],
+            "wrong": "cat ფაილს კითხულობს, ls კი ფაილებს ჩამოთვლის. რომელი ბრძანება ქმნის ფაილს?",
+            "right": "სწორია. echo \"text\" > answer.txt კი ფაილს ტექსტით შექმნის."
+          }
+        }
+      ],
+      "outro": "ტერმინალიდან მეტი არაფერი დაგჭირდება. ნებისმიერ დონეში აკრიფე help და ყველა ბრძანებას ნახავ."
+    }
+  }
+}

@@ -23,12 +23,17 @@ export function abortCommand(operation: Operation): string | null {
   return operation === 'stash' ? null : `git ${operation} --abort`;
 }
 
-const NAMES: Record<Operation, Localized> = {
-  merge: { en: 'merge', ka: 'გაერთიანება' },
-  'cherry-pick': { en: 'cherry-pick', ka: 'cherry-pick' },
-  revert: { en: 'revert', ka: 'revert' },
-  rebase: { en: 'rebase', ka: 'rebase' },
-  stash: { en: 'stash', ka: 'stash' },
+/** The operation's name: English, and Georgian in the nominative and genitive cases. */
+const NAMES: Record<Operation, { en: string; ka: string; kaOf: string }> = {
+  merge: { en: 'merge', ka: 'გაერთიანება', kaOf: 'გაერთიანების' },
+  'cherry-pick': {
+    en: 'cherry-pick',
+    ka: 'ამორჩევა (cherry-pick)',
+    kaOf: 'ამორჩევის (cherry-pick)',
+  },
+  revert: { en: 'revert', ka: 'გაუქმება (revert)', kaOf: 'გაუქმების (revert)' },
+  rebase: { en: 'rebase', ka: 'ბაზის შეცვლა (rebase)', kaOf: 'ბაზის შეცვლის (rebase)' },
+  stash: { en: 'stash', ka: 'გადანახვა (stash)', kaOf: 'გადანახვის (stash)' },
 };
 
 /** "Every conflict is resolved" advice for the operation, shown after the last `git add`. */
@@ -42,13 +47,13 @@ export function resolvedTip(operation: Operation): Localized {
   if (operation === 'stash') {
     return {
       en: 'Every conflict is resolved. The stash entry is still saved: remove it with git stash drop when you no longer need it.',
-      ka: 'ყველა კონფლიქტი გადაწყვეტილია. stash-ის ჩანაწერი ისევ შენახულია: როცა აღარ დაგჭირდება, git stash drop-ით წაშალე.',
+      ka: 'ყველა კონფლიქტი გადაწყვეტილია. გადანახვის (stash) ჩანაწერი ისევ შენახულია: როცა აღარ დაგჭირდება, git stash drop-ით წაშალე.',
     };
   }
   const command = finishCommand(operation);
   return {
     en: `Every conflict is resolved. Run ${command} to go on with the ${NAMES[operation].en}.`,
-    ka: `ყველა კონფლიქტი გადაწყვეტილია. ${NAMES[operation].ka}-ის გასაგრძელებლად გაუშვი ${command}.`,
+    ka: `ყველა კონფლიქტი გადაწყვეტილია. ${NAMES[operation].kaOf} გასაგრძელებლად გაუშვი ${command}.`,
   };
 }
 
@@ -63,7 +68,7 @@ export function waitingTip(operation: Operation): Localized {
   if (operation === 'stash') {
     return {
       en: 'The stashed changes clashed with yours. Fix the conflicts and git add the files first.',
-      ka: 'stash-ის ცვლილებები შენს ცვლილებებს დაეჯახა. ჯერ კონფლიქტები გაასწორე და ფაილები git add-ით მოამზადე.',
+      ka: 'გადანახული ცვლილებები (stash) შენს ცვლილებებს დაეჯახა. ჯერ კონფლიქტები გაასწორე და ფაილები git add-ით მოამზადე.',
     };
   }
   const name = NAMES[operation];

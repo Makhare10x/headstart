@@ -57,6 +57,7 @@
       "text": "That added a third commit, and the typo is still in history. Press Undo, git add desserts.txt, then use git commit --amend -m \"Link the dessert list\" to replace the last commit."
     }
   ],
+  "guided": true,
   "par": 3,
   "solution": ["git add desserts.txt", "git commit --amend -m \"Link the dessert list\""],
   "translations": {
@@ -65,7 +66,7 @@
       "goal": "ბოლო კომიტის შეტყობინებაში შეცდომაა და desserts.txt დაგავიწყდა. ახალი კომიტის ნაცვლად ეს კომიტი გაასწორე.",
       "story": {
         "intro": "კეთილი იყოს შენი მობრძანება დროის კოშკში! აქ წარსულის შეცვლა შეგიძლია. ჯერ რამე პატარა: ახლახან კომიტი შეცდომით გააკეთე და ერთი ფაილი დაგავიწყდა. ნამდვილი Git ბოლო კომიტის თავიდან გაკეთების საშუალებას გაძლევს.",
-        "outro": "გასწორდა! git commit --amend-მა ბოლო კომიტი ახლით ჩაანაცვლა: ისტორიაში იგივე ადგილი, უკეთესი შიგთავსი. amend მხოლოდ იმ კომიტებზე გამოიყენე, რომლებიც სხვას ჯერ არ აქვს."
+        "outro": "გასწორდა! git commit --amend-მა ბოლო კომიტი ახლით ჩაანაცვლა: ისტორიაში იგივე ადგილი, უკეთესი შიგთავსი. შესწორება (amend) მხოლოდ იმ კომიტებზე გამოიყენე, რომლებიც სხვას ჯერ არ აქვს."
       },
       "goals": [
         "main-ში არის „Link the dessert list“, სწორად დაწერილი",

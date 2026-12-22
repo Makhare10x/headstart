@@ -1,0 +1,135 @@
+{
+  "id": "3.b",
+  "world": 3,
+  "before": "3.3",
+  "title": "Conflicts",
+  "goal": "See a merge stop on a conflict, choose the text, and finish with git add and git commit.",
+  "start": {
+    "files": {
+      "title.txt": "Recipes from grandma\n",
+      "soups.txt": "Soups\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the recipe book\"",
+      "git switch -c rename",
+      "echo \"Best recipes in Tbilisi\" > title.txt",
+      "git commit -am \"Rename the book\"",
+      "git switch main",
+      "echo \"Our family recipes\" > title.txt",
+      "git commit -am \"Pick a family title\""
+    ]
+  },
+  "steps": [
+    {
+      "say": "Both branches changed the same line of title.txt, each in its own way. Try the merge and see what Git does.",
+      "run": "git merge rename"
+    },
+    {
+      "say": "Git stopped: it cannot guess which title wins. It wrote both into the file. Look inside.",
+      "run": "cat title.txt"
+    },
+    {
+      "say": "The markers split the two versions.",
+      "question": {
+        "prompt": "What is between <<<<<<< HEAD and =======?",
+        "options": [
+          "Your branch's version, from main",
+          "The version from rename",
+          "Both versions mixed"
+        ],
+        "answer": 0,
+        "wrong": "HEAD is where you are. Which branch are you on?",
+        "right": "Right. The top part is yours, the part after ======= comes from rename."
+      }
+    },
+    {
+      "say": "Not ready to choose yet? git merge --abort cancels the merge and puts everything back as it was.",
+      "run": "git merge --abort"
+    },
+    {
+      "say": "Everything is back. Now merge again, and this time solve the conflict.",
+      "run": "git merge rename"
+    },
+    {
+      "say": "You decide. Write the final title over the whole file, without the markers.",
+      "run": "echo \"Our family recipes\" > title.txt"
+    },
+    {
+      "say": "Mark the conflict as resolved by staging the file.",
+      "run": "git add title.txt"
+    },
+    {
+      "say": "Finish the merge with a commit.",
+      "run": "git commit"
+    },
+    {
+      "say": "Done: a merge commit with your choice. If a merge ever gets too messy, git merge --abort puts everything back as it was before.",
+      "question": {
+        "prompt": "When can you use git merge --abort?",
+        "options": [
+          "While a merge waits for you to fix conflicts",
+          "After the merge commit is made",
+          "Only before git merge"
+        ],
+        "answer": 0,
+        "wrong": "--abort cancels a merge that is still waiting. Is a finished merge still waiting?",
+        "right": "Right. While Git waits, --abort is a safe way back."
+      }
+    }
+  ],
+  "outro": "Conflicts are not errors: Git just asks you to choose. Solve one yourself next.",
+  "translations": {
+    "ka": {
+      "title": "კონფლიქტები",
+      "goal": "ნახე, როგორ ჩერდება გაერთიანება კონფლიქტზე, აირჩიე ტექსტი და დაასრულე git add-ით და git commit-ით.",
+      "steps": [
+        {
+          "say": "ორივე ბრანჩმა title.txt-ის ერთი და იგივე სტრიქონი შეცვალა, თავისებურად. სცადე გაერთიანება და ნახე, რას იზამს Git."
+        },
+        {
+          "say": "Git გაჩერდა: მას არ შეუძლია გამოიცნოს, რომელი სათაური უნდა დარჩეს. მან ორივე ფაილში ჩაწერა. შიგნით ჩაიხედე."
+        },
+        {
+          "say": "ნიშნები ორ ვერსიას ერთმანეთისგან ჰყოფს.",
+          "question": {
+            "prompt": "რა წერია <<<<<<< HEAD-სა და =======-ს შორის?",
+            "options": ["შენი ბრანჩის ვერსია, main-იდან", "rename-ის ვერსია", "ორივე ვერსია ერთად"],
+            "wrong": "HEAD იქ არის, სადაც შენ ხარ. რომელ ბრანჩზე ხარ?",
+            "right": "სწორია. ზედა ნაწილი შენია, ======= ხაზის შემდეგ კი rename-იდან მოდის."
+          }
+        },
+        {
+          "say": "ჯერ არჩევანისთვის მზად არ ხარ? git merge --abort გაერთიანებას გააუქმებს და ყველაფერს ისე დააბრუნებს, როგორც იყო."
+        },
+        {
+          "say": "ყველაფერი დაბრუნდა. ახლა ისევ გააერთიანე და ამჯერად კონფლიქტი მოაგვარე."
+        },
+        {
+          "say": "შენ წყვეტ. მთელ ფაილში საბოლოო სათაური ჩაწერე, ნიშნების გარეშე."
+        },
+        {
+          "say": "კონფლიქტი გადაწყვეტილად მონიშნე: ფაილი მოამზადე."
+        },
+        {
+          "say": "გაერთიანება კომიტით დაასრულე."
+        },
+        {
+          "say": "მზადაა: გაერთიანების კომიტი შენი არჩევანით. თუ გაერთიანება ძალიან აირია, git merge --abort ყველაფერს ისე დააბრუნებს, როგორც მანამდე იყო.",
+          "question": {
+            "prompt": "როდის შეგიძლია გამოიყენო git merge --abort?",
+            "options": [
+              "სანამ გაერთიანება კონფლიქტების გასწორებას გელოდება",
+              "გაერთიანების კომიტის შემდეგ",
+              "მხოლოდ git merge-მდე"
+            ],
+            "wrong": "--abort აუქმებს გაერთიანებას, რომელიც ჯერ კიდევ გელოდება. დასრულებული გაერთიანება ისევ გელოდება?",
+            "right": "სწორია. სანამ Git გელოდება, --abort უკან დაბრუნების უსაფრთხო გზაა."
+          }
+        }
+      ],
+      "outro": "კონფლიქტი შეცდომა არ არის: Git უბრალოდ არჩევანს გთხოვს. შემდეგ ერთ-ერთი თავად მოაგვარე."
+    }
+  }
+}

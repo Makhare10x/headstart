@@ -114,7 +114,7 @@ export const gitReset: CommandDoc = {
         {
           type: 'note',
           tone: 'tip',
-          text: 'სამი რეჟიმი და ისიც, როდის სჯობს [revert](revert), ახსნილია გვერდზე [ისტორიის გადაწერა reset-ით](reset).',
+          text: 'სამი რეჟიმი და ისიც, როდის სჯობს [გაუქმება (revert)](revert), ახსნილია გვერდზე [ისტორიის გადაწერა: უკან დაბრუნება (reset)](reset).',
         },
       ],
     },
@@ -137,7 +137,7 @@ export const gitRevert: CommandDoc = {
       syntax: 'git revert --continue | --skip | --abort',
       text: {
         en: 'After a conflict: finish, skip this commit, or cancel the whole revert.',
-        ka: 'კონფლიქტის შემდეგ: დაასრულე, ეს კომიტი გამოტოვე ან მთელი revert გააუქმე.',
+        ka: 'კონფლიქტის შემდეგ: დაასრულე, ეს კომიტი გამოტოვე ან მთელი გაუქმება (revert) შეწყვიტე.',
       },
     },
   ],
@@ -167,7 +167,7 @@ export const gitRevert: CommandDoc = {
       flag: '--continue',
       text: {
         en: 'Commit the resolved revert and go on.',
-        ka: 'გადაწყვეტილ revert-ს აკომიტებს და აგრძელებს.',
+        ka: 'გადაწყვეტილ გაუქმებას (revert) აკომიტებს და აგრძელებს.',
       },
     },
     {
@@ -181,7 +181,7 @@ export const gitRevert: CommandDoc = {
       flag: '--abort',
       text: {
         en: 'Go back to how things were before the revert.',
-        ka: 'revert-მდე არსებულ მდგომარეობას აბრუნებს.',
+        ka: 'გაუქმებამდე (revert) არსებულ მდგომარეობას აბრუნებს.',
       },
     },
   ],
@@ -222,7 +222,7 @@ export const gitRevert: CommandDoc = {
         {
           type: 'note',
           tone: 'tip',
-          text: 'რატომ და როდის სჯობს revert reset-ს: [საერთო კომიტების გაუქმება revert-ით](revert).',
+          text: 'რატომ და როდის სჯობს გაუქმება (revert) უკან დაბრუნებას (reset): [საერთო კომიტების გაუქმება (revert)](revert).',
         },
       ],
     },
@@ -252,7 +252,7 @@ export const gitCherryPick: CommandDoc = {
       syntax: 'git cherry-pick --continue | --skip | --abort',
       text: {
         en: 'After a conflict: finish, skip this commit, or cancel the whole cherry-pick.',
-        ka: 'კონფლიქტის შემდეგ: დაასრულე, ეს კომიტი გამოტოვე ან მთელი cherry-pick გააუქმე.',
+        ka: 'კონფლიქტის შემდეგ: დაასრულე, ეს კომიტი გამოტოვე ან მთელი ამორჩევა (cherry-pick) გააუქმე.',
       },
     },
   ],
@@ -289,7 +289,7 @@ export const gitCherryPick: CommandDoc = {
       flag: '--abort',
       text: {
         en: 'Go back to how things were before the cherry-pick.',
-        ka: 'cherry-pick-მდე არსებულ მდგომარეობას აბრუნებს.',
+        ka: 'ამორჩევამდე (cherry-pick) არსებულ მდგომარეობას აბრუნებს.',
       },
     },
   ],
@@ -320,7 +320,7 @@ export const gitCherryPick: CommandDoc = {
     },
     ka: {
       summary:
-        'სხვა ბრანჩიდან ერთ კომიტს (ან რამდენიმეს) შენს ბრანჩზე აკოპირებს. ასლს იგივე ცვლილება და შეტყობინება აქვს და ახალი ჰეში.',
+        'სხვა ბრანჩიდან ერთ კომიტს (ან რამდენიმეს) შენს ბრანჩზე აკოპირებს. ასლს იგივე ცვლილება და შეტყობინება აქვს და ახალი ჰეში (hash).',
       body: [
         {
           type: 'example',
@@ -330,7 +330,7 @@ export const gitCherryPick: CommandDoc = {
         {
           type: 'note',
           tone: 'tip',
-          text: 'მეტი გვერდზე [კომიტის კოპირება cherry-pick-ით](cherry-pick).',
+          text: 'მეტი გვერდზე [კომიტის ამორჩევა (cherry-pick)](cherry-pick).',
         },
       ],
     },
@@ -397,7 +397,7 @@ export const gitRebase: CommandDoc = {
       flag: '--abort',
       text: {
         en: 'Put your branch back where it was before the rebase.',
-        ka: 'ბრანჩს rebase-მდე არსებულ ადგილზე აბრუნებს.',
+        ka: 'ბრანჩს ბაზის შეცვლამდე (rebase) არსებულ ადგილზე აბრუნებს.',
       },
     },
   ],
@@ -439,7 +439,7 @@ export const gitRebase: CommandDoc = {
         {
           type: 'note',
           tone: 'tip',
-          text: 'კონფლიქტები rebase-ის დროს და როდის არ უნდა გამოიყენო: [ბრანჩის rebase](rebase).',
+          text: 'კონფლიქტები ბაზის შეცვლისას (rebase) და როდის არ უნდა გამოიყენო: [ბრანჩის ბაზის შეცვლა (rebase)](rebase).',
         },
       ],
     },
@@ -469,21 +469,21 @@ export const gitStash: CommandDoc = {
       syntax: 'git stash show [-p] [<stash>]',
       text: {
         en: 'Show what an entry changes, as a summary or (with -p) as a diff.',
-        ka: 'გაჩვენებს, რას ცვლის ჩანაწერი: მოკლედ ან (-p-ით) diff-ის სახით.',
+        ka: 'გაჩვენებს, რას ცვლის ჩანაწერი: მოკლედ ან (-p-ით) განსხვავების (diff) სახით.',
       },
     },
     {
       syntax: 'git stash pop [<stash>]',
       text: {
         en: 'Put an entry back into your files and remove it from the stash.',
-        ka: 'ჩანაწერს ფაილებში აბრუნებს და stash-იდან შლის.',
+        ka: 'ჩანაწერს ფაილებში აბრუნებს და გადანახვიდან (stash) შლის.',
       },
     },
     {
       syntax: 'git stash apply [<stash>]',
       text: {
         en: 'Put an entry back into your files and keep it in the stash.',
-        ka: 'ჩანაწერს ფაილებში აბრუნებს და stash-ში ტოვებს.',
+        ka: 'ჩანაწერს ფაილებში აბრუნებს და გადანახვაში (stash) ტოვებს.',
       },
     },
     {
@@ -499,7 +499,7 @@ export const gitStash: CommandDoc = {
       flag: '-u, --include-untracked',
       text: {
         en: 'Save new, untracked files too.',
-        ka: 'ახალ, თვალყურდაუდევნელ ფაილებსაც ინახავს.',
+        ka: 'ახალ, თვალყურდაუდევნელ (untracked) ფაილებსაც ინახავს.',
       },
     },
     {
@@ -553,12 +553,12 @@ export const gitStash: CommandDoc = {
         {
           type: 'example',
           example: 'roundTrip',
-          caption: 'კარაქის ხაზი stash-ში მიდის და pop-ით ბრუნდება.',
+          caption: 'კარაქის ხაზი გადანახვაში (stash) მიდის და pop-ით ბრუნდება.',
         },
         {
           type: 'note',
           tone: 'tip',
-          text: 'როდის გამოგადგება stash და რა ქნა, თუ pop კონფლიქტს იწვევს: [სამუშაოს გადადება stash-ით](stash).',
+          text: 'როდის გამოგადგება გადანახვა (stash) და რა ქნა, თუ pop კონფლიქტს იწვევს: [სამუშაოს გადანახვა (stash)](stash).',
         },
       ],
     },

@@ -1,0 +1,119 @@
+{
+  "id": "4.a",
+  "world": 4,
+  "before": "4.1",
+  "title": "Fix and step back",
+  "goal": "Redo the last commit with --amend, and move a branch back with git reset in its three modes.",
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n",
+      "desserts.txt": "Desserts\n- pakhlava\n"
+    },
+    "setup": [
+      "git init",
+      "git add menu.txt",
+      "git commit -m \"Start the menu\"",
+      "echo \"- see desserts.txt\" >> menu.txt",
+      "git commit -am \"Link the dessrt list\""
+    ]
+  },
+  "steps": [
+    {
+      "say": "Look at the last commit: its message has a typo, and desserts.txt was forgotten.",
+      "run": "git log --oneline"
+    },
+    {
+      "say": "First stage the forgotten file.",
+      "run": "git add desserts.txt"
+    },
+    {
+      "say": "git commit --amend replaces the last commit with a new one: the staged file goes in, and -m gives it the right message.",
+      "run": "git commit --amend -m \"Link the dessert list\""
+    },
+    {
+      "say": "Still two commits, but the last one has a new hash: it is a new commit in the old one's place.",
+      "question": {
+        "prompt": "What did --amend do?",
+        "options": ["Replaced the last commit", "Added a third commit", "Deleted desserts.txt"],
+        "answer": 0,
+        "wrong": "Count the commits in the graph. Did their number change?",
+        "right": "Right. Amend replaces the last commit; it never adds one."
+      }
+    },
+    {
+      "say": "Now step back in time. git reset moves your branch to an older commit. With --soft, the changes of that commit wait in the staging area.",
+      "run": "git reset --soft HEAD~1"
+    },
+    {
+      "say": "The commit is gone from main, but nothing is lost: look.",
+      "run": "git status"
+    },
+    {
+      "say": "--mixed (the default) would put the changes back in your files, unstaged. --hard throws them away completely.",
+      "question": {
+        "prompt": "Which reset throws your changes away?",
+        "options": ["--hard", "--soft", "--mixed"],
+        "answer": 0,
+        "wrong": "Two modes keep the changes, one does not. Which one sounds the most final?",
+        "right": "Right. Use --hard only when you really want the changes gone."
+      }
+    },
+    {
+      "say": "Commit the staged changes again, and history is back in shape.",
+      "run": "git commit -m \"Link the dessert list\""
+    },
+    {
+      "say": "Last, see --hard: it moves the branch back and throws the changes away. Try it on the last commit.",
+      "run": "git reset --hard HEAD~1"
+    }
+  ],
+  "outro": "Amend fixes the last commit, reset moves your branch back. Use both only on commits nobody else has yet.",
+  "translations": {
+    "ka": {
+      "title": "გასწორება და ნაბიჯი უკან",
+      "goal": "ბოლო კომიტი --amend-ით თავიდან გააკეთე და ბრანჩი git reset-ის სამი რეჟიმით უკან გადაწიე.",
+      "steps": [
+        {
+          "say": "შეხედე ბოლო კომიტს: შეტყობინებაში შეცდომაა და desserts.txt დაგავიწყდა."
+        },
+        {
+          "say": "ჯერ დავიწყებული ფაილი მოამზადე."
+        },
+        {
+          "say": "git commit --amend ბოლო კომიტს ახლით ჩაანაცვლებს: მომზადებული ფაილი მასში მოხვდება, -m კი სწორ შეტყობინებას მისცემს."
+        },
+        {
+          "say": "კომიტი ისევ ორია, მაგრამ ბოლოს ახალი ჰეში (hash) აქვს: ეს ახალი კომიტია ძველის ადგილზე.",
+          "question": {
+            "prompt": "რა გააკეთა --amend-მა?",
+            "options": ["ბოლო კომიტი ჩაანაცვლა", "მესამე კომიტი დაამატა", "desserts.txt წაშალა"],
+            "wrong": "დათვალე კომიტები გრაფში. შეიცვალა მათი რაოდენობა?",
+            "right": "სწორია. შესწორება (amend) ბოლო კომიტს ცვლის და არასდროს ამატებს ახალს."
+          }
+        },
+        {
+          "say": "ახლა დროში ნაბიჯი უკან გადადგი. git reset ბრანჩს უფრო ძველ კომიტზე გადაწევს. --soft-ით ამ კომიტის ცვლილებები მოსამზადებელ არეში დაგელოდება."
+        },
+        {
+          "say": "კომიტი main-იდან გაქრა, მაგრამ არაფერი დაკარგულა: შეხედე."
+        },
+        {
+          "say": "--mixed (ნაგულისხმევი) ცვლილებებს ფაილებში, მოუმზადებლად დააბრუნებდა. --hard კი მათ მთლიანად გადააგდებს.",
+          "question": {
+            "prompt": "უკან დაბრუნების (reset) რომელი რეჟიმი გადააგდებს შენს ცვლილებებს?",
+            "options": ["--hard", "--soft", "--mixed"],
+            "wrong": "ორი რეჟიმი ცვლილებებს ინახავს, ერთი კი არა. რომელი ჟღერს ყველაზე საბოლოოდ?",
+            "right": "სწორია. --hard მხოლოდ მაშინ გამოიყენე, როცა ცვლილებების გაქრობა ნამდვილად გინდა."
+          }
+        },
+        {
+          "say": "მომზადებული ცვლილებები ისევ დაკომიტე და ისტორია წესრიგში დადგება."
+        },
+        {
+          "say": "ბოლოს --hard ნახე: ის ბრანჩს უკან გადაწევს და ცვლილებებს გადააგდებს. სცადე ბოლო კომიტზე."
+        }
+      ],
+      "outro": "შესწორება (amend) ბოლო კომიტს ასწორებს, უკან დაბრუნება (reset) კი ბრანჩს უკან გადაწევს. ორივე მხოლოდ იმ კომიტებზე გამოიყენე, რომლებიც სხვას ჯერ არ აქვს."
+    }
+  }
+}

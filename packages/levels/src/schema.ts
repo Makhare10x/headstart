@@ -113,6 +113,11 @@ export const levelSchema = z.object({
   /** Three tiers: a nudge, the concept, then the exact command. */
   hints: z.tuple([z.string(), z.string(), z.string()]),
   mistakes: z.array(mistakeSchema).default([]),
+  /**
+   * The first level after a lesson: the game shows the next command of `solution` to type, so
+   * the learner succeeds once with help before solving levels alone.
+   */
+  guided: z.boolean().default(false),
   /** The ideal number of commands, for the second star. */
   par: z.number().int().min(1),
   /**

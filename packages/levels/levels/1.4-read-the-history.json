@@ -2,9 +2,9 @@
   "id": "1.4",
   "world": 1,
   "title": "Read the history",
-  "goal": "Find the commit that added cheese to the recipe and write its short hash into answer.txt.",
+  "goal": "Find the commit that added cheese to the recipe and write its short hash into answer.txt with echo, for example: echo 1a2b3c4 > answer.txt",
   "story": {
-    "intro": "Every commit remembers who made it, when and why. Somebody added cheese to the recipe. Which commit was it?",
+    "intro": "Every commit remembers who made it, when and why. Somebody added cheese to the recipe. Which commit was it? When you find it, remember the terminal lesson: echo writes text, and > puts that text into a file.",
     "outro": "Found it! Every commit has its own hash, like a name. Seven characters are usually enough to point at it."
   },
   "start": {
@@ -32,25 +32,25 @@
     }
   ],
   "hints": [
-    "git log shows the history, newest commit first.",
-    "git log --oneline shows one commit per line: its short hash, then its message.",
-    "Type git log --oneline and find \"Add cheese\". Then type echo with that hash, like: echo 1a2b3c4 > answer.txt"
+    "git log --oneline shows one commit per line: its short hash first, then its message. Find \"Add cheese\".",
+    "echo writes text. With > after it, the text goes into a file: echo hello > answer.txt makes answer.txt with hello inside. Check it with cat answer.txt.",
+    "Type git log --oneline and find \"Add cheese\". Then type echo, that hash, > and the file name, like: echo 1a2b3c4 > answer.txt"
   ],
   "par": 2,
   "solution": ["git log --oneline", "echo 9f19296 > answer.txt"],
   "translations": {
     "ka": {
       "title": "ისტორიის კითხვა",
-      "goal": "იპოვე კომიტი, რომელმაც რეცეპტს ყველი დაამატა, და მისი მოკლე ჰეში answer.txt ფაილში ჩაწერე.",
+      "goal": "იპოვე კომიტი, რომელმაც რეცეპტს ყველი დაამატა, და მისი მოკლე ჰეში (hash) answer.txt ფაილში echo-თი ჩაწერე, მაგალითად: echo 1a2b3c4 > answer.txt",
       "story": {
-        "intro": "ყველა კომიტს ახსოვს, ვინ შექმნა ის, როდის და რატომ. ვიღაცამ რეცეპტს ყველი დაამატა. რომელ კომიტში მოხდა ეს?",
-        "outro": "იპოვე! ყველა კომიტს საკუთარი ჰეში აქვს, როგორც სახელი. მასზე მისათითებლად, ჩვეულებრივ, შვიდი სიმბოლოც საკმარისია."
+        "intro": "ყველა კომიტს ახსოვს, ვინ შექმნა ის, როდის და რატომ. ვიღაცამ რეცეპტს ყველი დაამატა. რომელ კომიტში მოხდა ეს? როცა იპოვი, გაიხსენე ტერმინალის გაკვეთილი: echo ტექსტს წერს, > კი ამ ტექსტს ფაილში ჩაწერს.",
+        "outro": "იპოვე! ყველა კომიტს საკუთარი ჰეში (hash) აქვს, როგორც სახელი. მასზე მისათითებლად, ჩვეულებრივ, შვიდი სიმბოლოც საკმარისია."
       },
-      "goals": ["answer.txt-ში იმ კომიტის ჰეშია, რომელმაც ყველი დაამატა"],
+      "goals": ["answer.txt-ში იმ კომიტის ჰეშია (hash), რომელმაც ყველი დაამატა"],
       "hints": [
-        "git log ისტორიას გაჩვენებს, ყველაზე ახალი კომიტით დაწყებული.",
-        "git log --oneline თითო კომიტს ერთ ხაზზე აჩვენებს: ჯერ მოკლე ჰეშს, მერე შეტყობინებას.",
-        "აკრიფე git log --oneline და იპოვე „Add cheese“. მერე ის ჰეში echo-თი ჩაწერე, მაგალითად: echo 1a2b3c4 > answer.txt"
+        "git log --oneline თითო კომიტს ერთ ხაზზე აჩვენებს: ჯერ მოკლე ჰეშს (hash), მერე შეტყობინებას. იპოვე „Add cheese“.",
+        "echo ტექსტს წერს. თუ მის შემდეგ > დგას, ტექსტი ფაილში ჩაიწერება: echo hello > answer.txt შექმნის answer.txt-ს, რომელშიც hello წერია. შეამოწმე cat answer.txt-ით.",
+        "აკრიფე git log --oneline და იპოვე „Add cheese“. მერე აკრიფე echo, ის ჰეში, > და ფაილის სახელი, მაგალითად: echo 1a2b3c4 > answer.txt"
       ]
     }
   }

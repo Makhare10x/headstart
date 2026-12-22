@@ -75,4 +75,11 @@ describe('<Terminal />', () => {
     expect(screen.getByText('fatal: no commits yet').className).toBe('hs-term-err');
     expect(screen.getByText('→ Make a commit first.')).toBeTruthy();
   });
+  it('shows only the log when read-only', () => {
+    const entries: TerminalEntry[] = [{ id: 1, command: 'git init', output: [] }];
+    render(<Terminal entries={entries} onSubmit={() => {}} chips={['git status']} readOnly />);
+    expect(screen.queryByRole('textbox')).toBeNull();
+    expect(screen.queryByText('git status')).toBeNull();
+    expect(screen.getByText('git init')).toBeTruthy();
+  });
 });
