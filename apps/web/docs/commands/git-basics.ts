@@ -448,7 +448,7 @@ export const gitCommit: CommandDoc = {
       ],
     },
     ka: {
-      summary: 'მომზადებულ ცვლილებებს ისტორიაში ახალ სნეპშოტად ინახავს, მესიჯით.',
+      summary: 'მომზადებულ ცვლილებებს ისტორიაში ახალ ანაბეჭდად (snapshot) ინახავს, მესიჯით.',
       body: [
         {
           type: 'example',
@@ -493,7 +493,7 @@ export const gitLog: CommandDoc = {
       flag: '--oneline',
       text: {
         en: 'One line per commit: short hash and title.',
-        ka: 'თითო კომიტზე ერთი ხაზი: მოკლე ჰეში და სათაური.',
+        ka: 'თითო კომიტზე ერთი ხაზი: მოკლე ჰეში (hash) და სათაური.',
       },
     },
     {
@@ -560,7 +560,8 @@ export const gitLog: CommandDoc = {
       ],
     },
     ka: {
-      summary: 'ისტორიას გიჩვენებს: ყოველ კომიტს თავისი ჰეშით, ავტორით, თარიღითა და მესიჯით.',
+      summary:
+        'ისტორიას გიჩვენებს: ყოველ კომიტს თავისი ჰეშით (hash), ავტორით, თარიღითა და მესიჯით.',
       body: [
         { type: 'example', example: 'oneline', caption: 'მთელი ისტორია, მერე მხოლოდ ბოლო ორი.' },
         { type: 'example', example: 'graph', caption: 'ყველა ბრანჩი, გრაფად დახატული.' },

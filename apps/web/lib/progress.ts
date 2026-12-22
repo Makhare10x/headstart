@@ -43,11 +43,19 @@ export function recordResult(progress: Progress, id: string, result: LevelResult
 
 export const isDone = (progress: Progress, id: string): boolean => id in progress.levels;
 
-/** The first level is always open; every other one opens when the level before it is done. */
+/**
+ * The first stop is always open; every other one opens when the stop before it is done. A stop
+ * added to the road later (like a new lesson) is open too when any stop after it is done, so
+ * learners never find a lock between levels they already finished.
+ */
 export function isUnlocked(progress: Progress, ids: readonly string[], id: string): boolean {
   const i = ids.indexOf(id);
   if (i <= 0) return i === 0;
-  return isDone(progress, id) || isDone(progress, ids[i - 1] as string);
+  return (
+    isDone(progress, id) ||
+    isDone(progress, ids[i - 1] as string) ||
+    ids.slice(i + 1).some((later) => isDone(progress, later))
+  );
 }
 
 /** The level to play next: the first one not done yet, or the last one when all are done. */

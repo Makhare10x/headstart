@@ -1,0 +1,87 @@
+{
+  "id": "4.1",
+  "world": 4,
+  "title": "Fix the last commit",
+  "goal": "Your last commit has a typo in its message and forgot desserts.txt. Fix that commit instead of making a new one.",
+  "story": {
+    "intro": "Welcome to the Time Tower! Here you can change the past. First, something small: you just made a commit with a typo, and you forgot a file. Real Git lets you redo the last commit.",
+    "outro": "Fixed! git commit --amend replaced the last commit with a new one: same place in history, better content. Only amend commits nobody else has yet."
+  },
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n",
+      "desserts.txt": "Desserts\n- pakhlava\n"
+    },
+    "setup": [
+      "git init",
+      "git add menu.txt",
+      "git commit -m \"Start the menu\"",
+      "echo \"- see desserts.txt\" >> menu.txt",
+      "git commit -am \"Link the dessrt list\""
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-contains",
+      "label": "main has \"Link the dessert list\", spelled right",
+      "branch": "main",
+      "message": "Link the dessert list"
+    },
+    {
+      "type": "branch-lacks",
+      "label": "The misspelled commit is gone from main",
+      "branch": "main",
+      "message": "Link the dessrt list"
+    },
+    {
+      "type": "file-committed",
+      "label": "desserts.txt is in the last commit",
+      "path": "desserts.txt"
+    },
+    {
+      "type": "commit-count",
+      "label": "Still just two commits",
+      "atLeast": 2,
+      "atMost": 2
+    }
+  ],
+  "hints": [
+    "Git can replace the latest commit instead of adding another one. What flag does git commit have for that?",
+    "Stage the forgotten file with git add, then run git commit --amend with the right message. The new commit takes the old one's place.",
+    "Type: git add desserts.txt, git commit --amend -m \"Link the dessert list\""
+  ],
+  "mistakes": [
+    {
+      "goal": 3,
+      "example": "git commit --allow-empty -m \"Link the dessert list\"",
+      "text": "That added a third commit, and the typo is still in history. Press Undo, git add desserts.txt, then use git commit --amend -m \"Link the dessert list\" to replace the last commit."
+    }
+  ],
+  "guided": true,
+  "par": 3,
+  "solution": ["git add desserts.txt", "git commit --amend -m \"Link the dessert list\""],
+  "translations": {
+    "ka": {
+      "title": "ბოლო კომიტის გასწორება",
+      "goal": "ბოლო კომიტის შეტყობინებაში შეცდომაა და desserts.txt დაგავიწყდა. ახალი კომიტის ნაცვლად ეს კომიტი გაასწორე.",
+      "story": {
+        "intro": "კეთილი იყოს შენი მობრძანება დროის კოშკში! აქ წარსულის შეცვლა შეგიძლია. ჯერ რამე პატარა: ახლახან კომიტი შეცდომით გააკეთე და ერთი ფაილი დაგავიწყდა. ნამდვილი Git ბოლო კომიტის თავიდან გაკეთების საშუალებას გაძლევს.",
+        "outro": "გასწორდა! git commit --amend-მა ბოლო კომიტი ახლით ჩაანაცვლა: ისტორიაში იგივე ადგილი, უკეთესი შიგთავსი. შესწორება (amend) მხოლოდ იმ კომიტებზე გამოიყენე, რომლებიც სხვას ჯერ არ აქვს."
+      },
+      "goals": [
+        "main-ში არის „Link the dessert list“, სწორად დაწერილი",
+        "შეცდომიანი კომიტი main-ში აღარ არის",
+        "desserts.txt ბოლო კომიტშია",
+        "კომიტი ისევ მხოლოდ ორია"
+      ],
+      "hints": [
+        "Git-ს შეუძლია ბოლო კომიტი ჩაანაცვლოს, ახლის დამატების ნაცვლად. git commit-ის რომელი ფლაგი აკეთებს ამას?",
+        "დავიწყებული ფაილი git add-ით მოამზადე, მერე გაუშვი git commit --amend სწორი შეტყობინებით. ახალი კომიტი ძველის ადგილს დაიკავებს.",
+        "აკრიფე: git add desserts.txt, git commit --amend -m \"Link the dessert list\""
+      ],
+      "mistakes": [
+        "ამით მესამე კომიტი დაემატა, შეცდომა კი ისტორიაში ისევ დარჩა. დააჭირე „უკან“, გაუშვი git add desserts.txt და მერე git commit --amend -m \"Link the dessert list\", რომ ბოლო კომიტი ჩაანაცვლო."
+      ]
+    }
+  }
+}

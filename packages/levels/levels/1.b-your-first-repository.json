@@ -1,0 +1,94 @@
+{
+  "id": "1.b",
+  "world": 1,
+  "before": "1.1",
+  "title": "Your first repository",
+  "goal": "See how git init turns a folder into a repository, and what git status tells you.",
+  "start": {
+    "files": {
+      "notes.txt": "Buy bread\n",
+      "todo.txt": "Learn Git\n"
+    },
+    "setup": []
+  },
+  "steps": [
+    {
+      "say": "Here is a project folder with two files. Git is not watching it yet. Tap Run to ask Git what it sees.",
+      "run": "git status",
+      "fails": true
+    },
+    {
+      "say": "Git says this is not a repository. git init turns the folder into one: Git makes a hidden .git folder where it will keep every snapshot of your work.",
+      "run": "git init"
+    },
+    {
+      "say": "Now ask again.",
+      "run": "git status"
+    },
+    {
+      "say": "Git sees both files, but calls them untracked.",
+      "question": {
+        "prompt": "What does untracked mean?",
+        "options": [
+          "Git sees the file, but does not save it yet",
+          "The file is broken",
+          "Git already saved the file"
+        ],
+        "answer": 0,
+        "wrong": "Not quite. Nothing is broken and nothing is saved yet. Git has only noticed the file.",
+        "right": "Right. Git noticed the file, but it is not part of any snapshot yet."
+      }
+    },
+    {
+      "say": "Every Git project starts like this: git init once per folder, then git status whenever you wonder what is going on.",
+      "question": {
+        "prompt": "How often do you run git init in one project?",
+        "options": ["Once", "Before every commit", "Every day"],
+        "answer": 0,
+        "wrong": "git init only creates the repository. After that it is already there.",
+        "right": "Right. Once is enough; git status is the one you run all the time."
+      }
+    }
+  ],
+  "outro": "You made a repository! In the next level you do it yourself, in a real terminal.",
+  "translations": {
+    "ka": {
+      "title": "შენი პირველი რეპოზიტორი",
+      "goal": "ნახე, როგორ აქცევს git init საქაღალდეს რეპოზიტორად და რას გეუბნება git status.",
+      "steps": [
+        {
+          "say": "აი, პროექტის საქაღალდე ორი ფაილით. Git მას ჯერ არ აკვირდება. დააჭირე „გაშვებას“ და ჰკითხე Git-ს, რას ხედავს."
+        },
+        {
+          "say": "Git ამბობს, რომ ეს რეპოზიტორი არ არის. git init საქაღალდეს რეპოზიტორად აქცევს: Git ქმნის დამალულ .git საქაღალდეს, სადაც შენი სამუშაოს ყველა ანაბეჭდს (snapshot) შეინახავს."
+        },
+        {
+          "say": "ახლა ისევ ჰკითხე."
+        },
+        {
+          "say": "Git ორივე ფაილს ხედავს, მაგრამ მათ თვალყურდაუდევნელს (untracked) უწოდებს.",
+          "question": {
+            "prompt": "რას ნიშნავს თვალყურდაუდევნელი ფაილი?",
+            "options": [
+              "Git ფაილს ხედავს, მაგრამ ჯერ არ ინახავს",
+              "ფაილი გაფუჭებულია",
+              "Git-მა ფაილი უკვე შეინახა"
+            ],
+            "wrong": "არა ზუსტად. არაფერი გაფუჭებულა და ჯერ არც არაფერი შენახულა. Git-მა ფაილი მხოლოდ შენიშნა.",
+            "right": "სწორია. Git-მა ფაილი შენიშნა, მაგრამ ის ჯერ არცერთ ანაბეჭდში არ არის."
+          }
+        },
+        {
+          "say": "ყველა Git პროექტი ასე იწყება: git init თითო საქაღალდეზე ერთხელ, git status კი ყოველთვის, როცა გაინტერესებს, რა ხდება.",
+          "question": {
+            "prompt": "რამდენჯერ უშვებ git init-ს ერთ პროექტში?",
+            "options": ["ერთხელ", "ყოველი კომიტის წინ", "ყოველდღე"],
+            "wrong": "git init მხოლოდ რეპოზიტორს ქმნის. ამის შემდეგ ის უკვე არსებობს.",
+            "right": "სწორია. ერთხელ საკმარისია; git status კი ის ბრძანებაა, რომელსაც სულ უშვებ."
+          }
+        }
+      ],
+      "outro": "რეპოზიტორი შექმენი! შემდეგ დონეში ამას თავად გააკეთებ, ნამდვილ ტერმინალში."
+    }
+  }
+}

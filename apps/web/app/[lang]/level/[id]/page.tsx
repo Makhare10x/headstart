@@ -1,8 +1,17 @@
-import { levels, localizeLevel, localizeStory, stopIds, stories } from '@headstart/levels';
+import {
+  lessons,
+  levels,
+  localizeLesson,
+  localizeLevel,
+  localizeStory,
+  stopIds,
+  stories,
+} from '@headstart/levels';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getMessages, setRequestLocale } from 'next-intl/server';
 import { GameScreen, type LevelPath } from '@/components/game/GameScreen';
+import { LessonScreen } from '@/components/lesson/LessonScreen';
 import { StoryScreen } from '@/components/story/StoryScreen';
 import { conceptsForLevel } from '@/docs';
 import { isLocale, type Locale } from '@/i18n/config';
@@ -15,6 +24,8 @@ export function generateStaticParams() {
 function titleOf(id: string, lang: Locale): string {
   const story = stories.find((s) => s.id === id);
   if (story) return localizeStory(story, lang).title;
+  const lesson = lessons.find((l) => l.id === id);
+  if (lesson) return localizeLesson(lesson, lang).title;
   const level = levels.find((l) => l.id === id);
   return level ? localizeLevel(level, lang).title : id;
 }
@@ -39,6 +50,16 @@ async function findStop(params: PageProps<'/[lang]/level/[id]'>['params']) {
       nextWorld,
     };
   }
+  const lesson = lessons.find((l) => l.id === id);
+  if (lesson) {
+    return {
+      kind: 'lesson' as const,
+      lesson: localizeLesson(lesson, lang),
+      // A lesson explains the same concepts as the level it leads into.
+      docs: conceptsForLevel(lesson.before, lang),
+      path,
+    };
+  }
   const level = levels.find((l) => l.id === id);
   if (!level) return undefined;
   return {
@@ -54,7 +75,8 @@ export async function generateMetadata({
 }: PageProps<'/[lang]/level/[id]'>): Promise<Metadata> {
   const found = await findStop(params);
   if (!found) return { title: 'HEADstart' };
-  const { id, title } = found.kind === 'story' ? found.story : found.level;
+  const { id, title } =
+    found.kind === 'story' ? found.story : found.kind === 'lesson' ? found.lesson : found.level;
   return { title: `${id} ${title} · HEADstart` };
 }
 
@@ -69,6 +91,16 @@ export default async function LevelPage({ params }: PageProps<'/[lang]/level/[id
         story={found.story}
         path={found.path}
         nextWorld={found.nextWorld}
+        docs={found.docs}
+      />
+    );
+  }
+  if (found.kind === 'lesson') {
+    return (
+      <LessonScreen
+        key={found.lesson.id}
+        lesson={found.lesson}
+        path={found.path}
         docs={found.docs}
       />
     );

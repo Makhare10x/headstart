@@ -24,6 +24,13 @@ college, aged 17+). Full feature plan: https://claude.ai/artifact/Pb2qTx3ExUGFyk
   the georgian-grammar skill (`.claude/skills/georgian-grammar/SKILL.md`; load it before writing
   any Georgian). Git terms: კომიტი, ბრანჩი, რეპოზიტორი, მოსამზადებელი არე (staging area),
   სამუშაო საქაღალდე. Informal შენ for students.
+- Borrowed technical words (22 Dec 2026): write a real Georgian word, with the English word in
+  brackets the first time it appears in each text (a level, lesson, story, docs page, interface
+  message or tip): ანაბეჭდი (snapshot), ჰეში (hash), თვალყურდაუდევნელი (untracked), წინ გადაწევა
+  (fast-forward), გადანახვა (stash), ბაზის შეცვლა (rebase), ამორჩევა (cherry-pick), შესწორება
+  (amend), გაუქმება (revert), უკან დაბრუნება (reset), მოწყვეტილი HEAD (detached HEAD), განსხვავება
+  (diff). კომიტი, ბრანჩი, რეპოზიტორი and კონფლიქტი stay as they are. Commands (`git stash pop`)
+  are never translated.
 - Style: a bright, playful take on the 10x design system (9 Dec 2026): warm paper ground
   `#fff7ec`, white cards with 2px ink outlines, hard ink offset shadows, brand-red `#ce2a4c` for
   actions, 10x accents for branches and file states, rounder corners (6/10/16px), no emoji. The
@@ -102,6 +109,20 @@ support; the rules live in `apps/web/lib/story.ts` (a button only works on the s
 it; finishing a stop gives three stars). `stopIds` is the whole road (stories, then levels), used
 for unlocking and prev/next links; `/[lang]/level/0.x` renders the story screen.
 
+Lessons (`packages/levels/src/lesson.ts`, files `levels/<world>.<letter>-*.json`, like `1.a`) are
+watch-and-tap stops before the levels of each new topic: no typing, Hedi explains each step and
+the learner taps Run to execute the step's real command (`run`, optionally `fails: true` to show
+an error), with quiz questions in between. `before` names the level a lesson leads into; `stopIds`
+puts each lesson right before it. The level after a lesson is `guided`: the game shows the next
+command of its solution (`apps/web/lib/guide.ts`) and offers it as the first chip. The rules live in
+`apps/web/lib/lesson.ts`; `components/lesson/LessonScreen.tsx` uses the real game store, graph,
+file tree and a read-only terminal. Every new topic gets a lesson. Tests run every lesson command
+and require a full Georgian translation. A stop added later is open when any later stop is done,
+so saved progress never shows a lock between finished levels.
+A level may only need commands the learner has met: `test/taught.test.ts` fails when a solution
+uses a command form (`echo >`, `git reset --hard`, `git switch -c`) that no earlier lesson ran and
+no earlier level used. When it fails, add a step to the lesson before, or a new lesson.
+
 Concept docs (`apps/web/docs`, pages at `/[lang]/docs` and `/[lang]/docs/[slug]`): one typed
 `Concept` per file in `docs/concepts/`, listed in reading order in `docs/index.ts`. Each holds
 `en` and `ka` texts with the same blocks in the same order (`h`, `p`, `list`, `note`, `table`,
@@ -147,7 +168,7 @@ Internationalization (`apps/web`, next-intl 4):
 - Web tests in `apps/web/test` are `.ts` only (no JSX transform there), so keep testable logic in
   `lib/` or `i18n/`, not in components.
 
-## Roadmap (MVP = worlds 0 to 3)
+## Roadmap (MVP = worlds 0 to 3, now done; World 4 added)
 
 Done: engine core (init, status, add, commit, log, branch, switch, checkout, shell helpers,
 coloured output), diff (worktree, `--staged`, `HEAD`, two commits, paths), restore (`--staged`,
@@ -166,12 +187,27 @@ World 0 "The Archive": three no-typing story stops (0.1 to 0.3: copies, snapshot
 `-k`, folders), with rename detection in `status`, `diff`, `commit` and `merge`.
 Goal preview: the Goal panel draws the graph after the level's solution (`lib/goal-preview.ts`),
 commits still to make dashed; hidden for levels that do not change the graph.
-Next: playtesting with beginners and polish.
+World 4 "Time Tower" (levels 4.1 to 4.6): `commit --amend` level, `git reset` (`--soft`, `--mixed`,
+`--hard`, paths), `git revert` (`-n`, `-m`, `--continue`, `--skip`, `--abort`), `git cherry-pick`
+(several commits, `A..B`, `-x`, `-n`, conflicts), `git rebase` (`<upstream> [<branch>]`, `--onto`,
+conflicts, `--continue`, `--skip`, `--abort`; no `-i` yet) and `git stash` (`push`/`save`, `-u`, `-m`,
+`list`, `show [-p]`, `pop`, `apply [--index]`, `drop`, `clear`). All checked against real Git 2.54.
+The graph shows copies flying in from their original, a dotted arc from a revert to the commit it
+undoes, and a stash drawer under the staging area; concept and command pages for each.
+Next: World 5 (remotes: clone, fetch, pull, push, tag), playtesting with beginners and polish.
 
 `packages/engine/src/merge3.ts` is a line-based 3-way merge checked against `git merge-file`
 (changes on neighbouring lines conflict, as in Git). While a merge waits, `repo.merge` holds
 `MERGE_HEAD`, `ORIG_HEAD`, the prepared message and the unmerged paths; the staging area keeps
 "our" version of each unmerged path instead of Git's three stages.
+
+Waiting operations: `repo.merge` holds any stop on conflicts, with `kind` (`merge` when absent,
+`cherry-pick`, `revert`, `rebase`, `stash`) and an optional `theirs` tree for `diff --cc`; the helpers
+in `operation.ts` name the finish and abort commands. `repo.sequence` keeps the commits a
+cherry-pick, revert or rebase still has to replay (`commands/git-pick.ts` has the shared `pickStep`).
+During a rebase HEAD is detached on the new commits until the last step. `repo.stash` keeps entries
+as snapshots plus Git's stash commit id; stash commits are never added to `commits`, so the graph
+does not show them. `merge-trees.ts` is the 3-way snapshot merge every one of these uses.
 
 `packages/engine/src/renames.ts` pairs deleted and added paths into renames like Git: identical
 content first, then pairs of at least 50% similarity (Git's chunk count). The engine stores no

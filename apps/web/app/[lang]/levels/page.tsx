@@ -1,4 +1,12 @@
-import { levels, localizeLevel, localizeStory, stories } from '@headstart/levels';
+import {
+  lessons,
+  levels,
+  localizeLesson,
+  localizeLevel,
+  localizeStory,
+  stopIds,
+  stories,
+} from '@headstart/levels';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -29,10 +37,17 @@ export default async function LevelsPage({ params }: PageProps<'/[lang]/levels'>
       n,
       title: worldTexts[n]?.title ?? tr('levels.world', { n }),
       text: worldTexts[n]?.text ?? '',
-      levels: [
-        ...stories.filter((s) => s.world === n).map((raw) => localizeStory(raw, lang)),
-        ...levels.filter((l) => l.world === n).map((raw) => localizeLevel(raw, lang)),
-      ].map(({ id, title, goal }) => ({ id, title, goal })),
+      // In road order: stories, then each level with the lessons that lead into it.
+      levels: stopIds
+        .map((id) => {
+          const story = stories.find((x) => x.id === id);
+          if (story) return { ...localizeStory(story, lang), lesson: false };
+          const lesson = lessons.find((x) => x.id === id);
+          if (lesson) return { ...localizeLesson(lesson, lang), lesson: true };
+          return { ...localizeLevel(levels.find((x) => x.id === id)!, lang), lesson: false };
+        })
+        .filter((stop) => stop.world === n)
+        .map(({ id, title, goal, lesson }) => ({ id, title, goal, lesson })),
     }));
   return (
     <main className="mx-auto flex min-h-dvh max-w-[760px] flex-col gap-8 px-4 py-8 sm:px-6">

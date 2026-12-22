@@ -1,0 +1,129 @@
+{
+  "id": "4.c",
+  "world": 4,
+  "before": "4.4",
+  "title": "Move and copy commits",
+  "goal": "Replay a branch on top of main with git rebase, and copy one commit with git cherry-pick.",
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n- khachapuri\n",
+      "prices.txt": "Khachapuri: 1O\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the menu\"",
+      "git switch -c fix",
+      "echo \"Khachapuri: 10\" > prices.txt",
+      "git commit -am \"Fix the price typo\"",
+      "echo \"Spicy menu\" > spicy.txt",
+      "git add spicy.txt",
+      "git commit -m \"Try a spicy menu\"",
+      "git switch main",
+      "git switch -c photos",
+      "echo \"khachapuri.jpg\" > photos.txt",
+      "git add photos.txt",
+      "git commit -m \"Add photo list\"",
+      "echo \"lobiani.jpg\" >> photos.txt",
+      "git commit -am \"Add more photos\"",
+      "git switch main",
+      "echo \"- soup\" >> menu.txt",
+      "git commit -am \"Add soup to the menu\"",
+      "git switch photos"
+    ]
+  },
+  "steps": [
+    {
+      "say": "You are on photos. Since you started it, main got a new commit, and the fix branch has two commits too. See the whole picture.",
+      "run": "git log --oneline --graph --all"
+    },
+    {
+      "say": "git rebase main takes the commits of photos that main lacks and replays them, one by one, on top of main.",
+      "run": "git rebase main"
+    },
+    {
+      "say": "One straight line. Watch the hashes: the photo commits are new copies.",
+      "question": {
+        "prompt": "What happened to the old photo commits?",
+        "options": [
+          "They were replaced by copies on top of main",
+          "They were merged into main",
+          "They were deleted with their files"
+        ],
+        "answer": 0,
+        "wrong": "Is there a merge commit in the graph? Did the photo files disappear?",
+        "right": "Right. Rebase copies your commits onto the new base, then your branch moves to the copies."
+      }
+    },
+    {
+      "say": "Now the fix branch: main needs the price fix, but not the spicy menu. Go to main first.",
+      "run": "git switch main"
+    },
+    {
+      "say": "git cherry-pick copies one single commit onto your branch. The fix is one before the tip of fix: fix~1.",
+      "run": "git cherry-pick fix~1"
+    },
+    {
+      "say": "main got a copy of the fix with a new hash; the spicy menu stayed on fix.",
+      "question": {
+        "prompt": "When is cherry-pick the right tool?",
+        "options": [
+          "You need one commit from another branch",
+          "You want every commit of a branch",
+          "You want to undo a commit"
+        ],
+        "answer": 0,
+        "wrong": "cherry-pick picks one cherry, not the whole tree.",
+        "right": "Right. For a whole branch you merge or rebase; for one commit you cherry-pick."
+      }
+    }
+  ],
+  "outro": "rebase moves a whole branch, cherry-pick copies one commit. Both make new copies with new hashes.",
+  "translations": {
+    "ka": {
+      "title": "კომიტების გადატანა და კოპირება",
+      "goal": "ბრანჩი main-ის თავზე git rebase-ით გადაიტანე და ერთი კომიტი git cherry-pick-ით დააკოპირე.",
+      "steps": [
+        {
+          "say": "photos-ზე ხარ. მას შემდეგ, რაც ის დაიწყე, main-ზე ახალი კომიტი გაჩნდა, fix ბრანჩზე კი ორი კომიტია. მთელ სურათს შეხედე."
+        },
+        {
+          "say": "git rebase main იღებს photos-ის კომიტებს, რომლებიც main-ს არ აქვს, და მათ სათითაოდ main-ის თავზე აწყობს."
+        },
+        {
+          "say": "ერთი სწორი ხაზია. დააკვირდი ჰეშებს (hash): ფოტოების კომიტები ახალი ასლებია.",
+          "question": {
+            "prompt": "რა მოუვიდა ფოტოების ძველ კომიტებს?",
+            "options": [
+              "მათ main-ის თავზე ასლები ჩაენაცვლა",
+              "main-ს შეუერთდნენ",
+              "ფაილებთან ერთად წაიშალნენ"
+            ],
+            "wrong": "გრაფში გაერთიანების კომიტი არის? ფოტოების ფაილები გაქრა?",
+            "right": "სწორია. ბაზის შეცვლა (rebase) შენს კომიტებს ახალ საფუძველზე აკოპირებს, ბრანჩი კი ასლებზე გადადის."
+          }
+        },
+        {
+          "say": "ახლა fix ბრანჩი: main-ს ფასის გასწორება სჭირდება, ცხარე მენიუ კი არა. ჯერ main-ზე გადადი."
+        },
+        {
+          "say": "git cherry-pick შენს ბრანჩზე მხოლოდ ერთ კომიტს აკოპირებს. გასწორება fix-ის ბოლოს წინაა: fix~1."
+        },
+        {
+          "say": "main-მა გასწორების ასლი ახალი ჰეშით მიიღო; ცხარე მენიუ fix-ზე დარჩა.",
+          "question": {
+            "prompt": "როდის არის ამორჩევა (cherry-pick) სწორი გზა?",
+            "options": [
+              "როცა სხვა ბრანჩიდან ერთი კომიტი გჭირდება",
+              "როცა ბრანჩის ყველა კომიტი გინდა",
+              "როცა კომიტის გაუქმება გინდა"
+            ],
+            "wrong": "ამორჩევა (cherry-pick) ერთ ბალს კრეფს და არა მთელ ხეს.",
+            "right": "სწორია. მთელი ბრანჩისთვის გაერთიანებას (merge) ან ბაზის შეცვლას იყენებ, ერთი კომიტისთვის კი ამორჩევას."
+          }
+        }
+      ],
+      "outro": "ბაზის შეცვლა (rebase) მთელ ბრანჩს გადაიტანს, ამორჩევა (cherry-pick) კი ერთ კომიტს აკოპირებს. ორივე ახალ ასლებს ქმნის ახალი ჰეშებით (hash)."
+    }
+  }
+}

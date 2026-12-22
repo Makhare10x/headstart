@@ -6,8 +6,12 @@ import { gitInit } from './commands/git-init';
 import { gitLog } from './commands/git-log';
 import { gitMerge } from './commands/git-merge';
 import { gitMv } from './commands/git-mv';
+import { gitCherryPick, gitRevert } from './commands/git-pick';
+import { gitRebase } from './commands/git-rebase';
+import { gitReset } from './commands/git-reset';
 import { gitRestore } from './commands/git-restore';
 import { gitRm } from './commands/git-rm';
+import { gitStash } from './commands/git-stash';
 import { gitStatus } from './commands/git-status';
 import { gitCheckout, gitSwitch } from './commands/git-switch';
 import { cat, clear, echo, ls, pwd, rm, touch } from './commands/shell';
@@ -22,13 +26,18 @@ const GIT_COMMANDS: Record<string, GitHandler> = {
   add: gitAdd,
   branch: gitBranch,
   checkout: gitCheckout,
+  'cherry-pick': gitCherryPick,
   commit: gitCommit,
   diff: gitDiff,
   log: gitLog,
   merge: gitMerge,
   mv: gitMv,
+  rebase: gitRebase,
+  reset: gitReset,
   restore: gitRestore,
+  revert: gitRevert,
   rm: gitRm,
+  stash: gitStash,
   status: gitStatus,
   switch: gitSwitch,
 };
@@ -37,19 +46,14 @@ const GIT_COMMANDS: Record<string, GitHandler> = {
 const PLANNED_GIT_COMMANDS = new Set([
   'bisect',
   'blame',
-  'cherry-pick',
   'clone',
   'config',
   'fetch',
   'pull',
   'push',
-  'rebase',
   'reflog',
   'remote',
-  'reset',
-  'revert',
   'show',
-  'stash',
   'tag',
 ]);
 

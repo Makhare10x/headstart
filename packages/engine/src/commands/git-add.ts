@@ -7,6 +7,7 @@ import {
   type Run,
 } from '../core';
 import { hasConflictMarkers } from '../merge3';
+import { resolvedTip } from '../operation';
 import type { ExecResult, GitRepo } from '../types';
 
 /** Stages the given paths; shared by `git add` and `git commit -a`. Returns the number of files staged. */
@@ -115,10 +116,10 @@ export function gitAdd(run: Run, repo: GitRepo, args: string[]): ExecResult {
       ka: `${marked[0]}-ში კონფლიქტის ნიშნები (<<<<<<<, =======, >>>>>>>) ისევ დარჩა. Git-მა ფაილი მაინც მოამზადა. დაკომიტებამდე ფაილი გაასწორე და ისევ git add გაუშვი.`,
     });
   } else if (wasConflicted.length > 0 && Object.keys(repo.merge?.conflicts ?? {}).length === 0) {
-    run.tip({
-      en: 'Every conflict is resolved. Run git commit to finish the merge.',
-      ka: 'ყველა კონფლიქტი გადაწყვეტილია. გაერთიანების დასასრულებლად გაუშვი git commit.',
-    });
+    const operation = repo.merge?.kind ?? 'merge';
+    // A stash pop has nothing to finish: once its conflicts are resolved, it is over.
+    if (operation === 'stash') delete repo.merge;
+    run.tip(resolvedTip(operation));
   }
   return run.done();
 }

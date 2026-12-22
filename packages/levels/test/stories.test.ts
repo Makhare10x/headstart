@@ -7,7 +7,7 @@ const count = (story: Story, action: string) =>
 describe('World 0 stories', () => {
   it('come first on the road, in order, with unique ids', () => {
     expect(stories.map((s) => s.id)).toEqual(['0.1', '0.2', '0.3']);
-    expect(stopIds.slice(0, 4)).toEqual(['0.1', '0.2', '0.3', '1.1']);
+    expect(stopIds.slice(0, 6)).toEqual(['0.1', '0.2', '0.3', '1.a', '1.b', '1.1']);
     expect(new Set(stopIds).size).toBe(stopIds.length);
   });
 

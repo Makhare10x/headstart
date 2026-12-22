@@ -78,7 +78,7 @@ export function fileDiff(
 function combinedDiff(run: Run, repo: GitRepo, path: string): StyledLine[] {
   const merge = repo.merge!;
   const oursBlob = headFiles(repo)[path];
-  const theirsBlob = repo.commits[merge.head]!.files[path];
+  const theirsBlob = (merge.theirs ?? repo.commits[merge.head]!.files)[path];
   const work = rawLines(run.state.worktree[path] ?? '');
   const parents = [oursBlob, theirsBlob].map((blob) =>
     rawLines(blob === undefined ? '' : repo.blobs[blob]!),

@@ -77,3 +77,20 @@ export function StarRow({ count, className = 'h-4 w-4' }: { count: number; class
     </span>
   );
 }
+
+/** An open book: a lesson on the level map. */
+export function BookIcon({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} aria-hidden>
+      <path
+        d="M3 5.5c3-1 6-1 9 1 3-2 6-2 9-1v13c-3-1-6-1-9 1-3-2-6-2-9-1z"
+        fill="currentColor"
+        fillOpacity={0.15}
+        stroke="currentColor"
+        strokeWidth={2}
+        strokeLinejoin="round"
+      />
+      <path d="M12 6.5v13" stroke="currentColor" strokeWidth={2} />
+    </svg>
+  );
+}

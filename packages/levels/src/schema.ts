@@ -10,6 +10,8 @@ export const goalSchema = z.discriminatedUnion('type', [
     label: z.string(),
     /** Commits reachable from HEAD. */
     atLeast: z.number().int().min(1),
+    /** At most this many, to check that a commit was replaced rather than added. */
+    atMost: z.number().int().min(1).optional(),
   }),
   z.object({ type: z.literal('file-committed'), label: z.string(), path: z.string() }),
   z.object({ type: z.literal('clean-worktree'), label: z.string() }),
@@ -18,6 +20,16 @@ export const goalSchema = z.discriminatedUnion('type', [
   /** The file is the same in the working directory, the staging area and the last commit. */
   z.object({ type: z.literal('file-unchanged'), label: z.string(), path: z.string() }),
   z.object({ type: z.literal('file-exists'), label: z.string(), path: z.string() }),
+  z.object({ type: z.literal('file-absent'), label: z.string(), path: z.string() }),
+  /** The working copy of the file contains this text. */
+  z.object({
+    type: z.literal('file-contains'),
+    label: z.string(),
+    path: z.string(),
+    text: z.string().min(1),
+  }),
+  /** The working copy of the file differs from the last commit (uncommitted work). */
+  z.object({ type: z.literal('file-modified'), label: z.string(), path: z.string() }),
   z.object({
     type: z.literal('file-names-commit'),
     label: z.string(),
@@ -59,8 +71,12 @@ export const goalSchema = z.discriminatedUnion('type', [
   }),
   /** The latest commit on `branch` is a merge commit (two parents). */
   z.object({ type: z.literal('merge-commit'), label: z.string(), branch: z.string() }),
-  /** No merge is waiting for `git commit` or `git merge --abort`. */
+  /** No merge, cherry-pick, revert or rebase is waiting for the learner. */
   z.object({ type: z.literal('no-merge-in-progress'), label: z.string() }),
+  /** No merge commit anywhere in the branch's history: one straight line. */
+  z.object({ type: z.literal('linear-history'), label: z.string(), branch: z.string() }),
+  /** Nothing is saved in `git stash`. */
+  z.object({ type: z.literal('stash-empty'), label: z.string() }),
   /** Neither the working copy nor the last commit of the file holds conflict markers. */
   z.object({ type: z.literal('no-conflict-markers'), label: z.string(), path: z.string() }),
 ]);
@@ -97,6 +113,11 @@ export const levelSchema = z.object({
   /** Three tiers: a nudge, the concept, then the exact command. */
   hints: z.tuple([z.string(), z.string(), z.string()]),
   mistakes: z.array(mistakeSchema).default([]),
+  /**
+   * The first level after a lesson: the game shows the next command of `solution` to type, so
+   * the learner succeeds once with help before solving levels alone.
+   */
+  guided: z.boolean().default(false),
   /** The ideal number of commands, for the second star. */
   par: z.number().int().min(1),
   /**

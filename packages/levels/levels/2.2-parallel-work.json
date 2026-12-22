@@ -4,7 +4,7 @@
   "title": "Parallel work",
   "goal": "Add a salad on the salads branch and a soup on main, so the history splits in two.",
   "story": {
-    "intro": "Two cooks, two ideas, one recipe book. Each branch can grow on its own.",
+    "intro": "Two cooks, two ideas, one recipe book. Each branch can grow on its own. Tip: echo \"text\" >> file.txt adds a line at the end of a file.",
     "outro": "Look at the graph: two lines grow from one commit. That's a split history, and in World 3 you'll join it back together."
   },
   "start": {
@@ -53,7 +53,7 @@
       "title": "პარალელური მუშაობა",
       "goal": "დაამატე სალათი salads ბრანჩზე და წვნიანი main-ზე, რომ ისტორია ორად გაიყოს.",
       "story": {
-        "intro": "ორი მზარეული, ორი იდეა, ერთი რეცეპტების წიგნი. თითოეულ ბრანჩს დამოუკიდებლად შეუძლია ზრდა.",
+        "intro": "ორი მზარეული, ორი იდეა, ერთი რეცეპტების წიგნი. თითოეულ ბრანჩს დამოუკიდებლად შეუძლია ზრდა. რჩევა: echo \"text\" >> file.txt ფაილს ბოლოში ახალ სტრიქონს უმატებს.",
         "outro": "შეხედე გრაფს: ერთი კომიტიდან ორი ხაზი იზრდება. ეს გაყოფილი ისტორიაა, მესამე სამყაროში კი მას ისევ გააერთიანებ."
       },
       "goals": [

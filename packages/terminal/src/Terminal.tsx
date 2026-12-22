@@ -1,4 +1,5 @@
 import { type KeyboardEvent, type ReactNode, useEffect, useRef, useState } from 'react';
+import { type HashPart, insertHash, splitHashes } from './hashes';
 import { createHistory, historyDown, historyUp, pushHistory } from './history';
 
 export type TerminalLineKind = 'out' | 'err' | 'tip';
@@ -20,23 +21,54 @@ export interface TerminalEntry {
 
 const expandTabs = (text: string) => text.replaceAll('\t', '        ');
 
+/** Tapping a hash in the output: puts it into the input line, with its accessible name. */
+interface HashAction {
+  onHash: (hash: string) => void;
+  label: string;
+}
+
+/** Text with every commit hash as a button that puts the hash into the input line. */
+function Linked({ text, hashes }: { text: string; hashes?: HashAction }) {
+  if (!hashes) return <>{text}</>;
+  return (
+    <>
+      {splitHashes(text).map((part: HashPart, i) =>
+        typeof part === 'string' ? (
+          part
+        ) : (
+          <button
+            // biome-ignore lint/suspicious/noArrayIndexKey: output text never changes
+            key={i}
+            type="button"
+            className="hs-term-hash"
+            title={`${hashes.label}: ${part.hash}`}
+            aria-label={`${hashes.label}: ${part.hash}`}
+            onClick={(event) => {
+              event.stopPropagation();
+              hashes.onHash(part.hash);
+            }}
+          >
+            {part.hash}
+          </button>
+        ),
+      )}
+    </>
+  );
+}
+
 /** Renders coloured spans with `hs-term-<color>` classes, so the app picks the exact shades. */
-function Spans({ spans }: { spans: TerminalSpan[] }) {
+function Spans({ spans, hashes }: { spans: TerminalSpan[]; hashes?: HashAction }) {
   return (
     <>
       {spans.map((span, i) => {
-        const classes = [
-          span.color ? `hs-term-${span.color}` : '',
-          span.bold ? 'hs-term-bold' : '',
-        ].join(' ');
-        const text = expandTabs(span.text);
-        return classes.trim() ? (
+        const classes = [span.color ? `hs-term-${span.color}` : '', span.bold ? 'hs-term-bold' : '']
+          .join(' ')
+          .trim();
+        return (
           // biome-ignore lint/suspicious/noArrayIndexKey: spans never move or change
-          <span key={i} className={classes.trim()}>
-            {text}
+          <span key={i} className={classes || undefined}>
+            <Linked text={expandTabs(span.text)} hashes={hashes} />
           </span>
-        ) : (
-          text
         );
       })}
     </>
@@ -55,8 +87,13 @@ export interface TerminalProps {
   placeholder?: ReactNode;
   prompt?: string;
   className?: string;
-  /** Accessible names, for other languages. */
-  labels?: { terminal?: string; input?: string };
+  /**
+   * Accessible names, for other languages. `hash` names the button on a commit hash in the
+   * output, which puts the hash into the input line.
+   */
+  labels?: { terminal?: string; input?: string; hash?: string };
+  /** Only shows the log, with no input line: for lessons, where commands run by tapping. */
+  readOnly?: boolean;
 }
 
 const KIND_CLASS: Record<TerminalLineKind, string> = {
@@ -79,6 +116,7 @@ export function Terminal({
   prompt = '$',
   className = '',
   labels = {},
+  readOnly = false,
 }: TerminalProps) {
   const [line, setLine] = useState('');
   const [history, setHistory] = useState(createHistory);
@@ -116,6 +154,19 @@ export function Terminal({
     }
   }
 
+  /** Tapping a hash in the output adds it to the command being typed. */
+  function pickHash(hash: string) {
+    const next = insertHash(line, hash);
+    setLine(next);
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus();
+    requestAnimationFrame(() => input.setSelectionRange(next.length, next.length));
+  }
+  const hashes: HashAction | undefined = readOnly
+    ? undefined
+    : { onHash: pickHash, label: labels.hash ?? 'Put in the command line' };
+
   function pickChip(chip: string) {
     setLine(chip);
     const input = inputRef.current;
@@ -133,7 +184,7 @@ export function Terminal({
         className="hs-term-log"
         role="log"
         aria-live="polite"
-        onClick={() => inputRef.current?.focus()}
+        onClick={() => (readOnly ? undefined : inputRef.current?.focus())}
       >
         {entries.length === 0 && placeholder && (
           <div className="hs-term-placeholder">{placeholder}</div>
@@ -150,11 +201,11 @@ export function Terminal({
               // biome-ignore lint/suspicious/noArrayIndexKey: output lines never move or change
               <p key={i} className={KIND_CLASS[out.kind]}>
                 {out.kind === 'tip' ? (
-                  `→ ${out.text}`
+                  <Linked text={`→ ${out.text}`} hashes={hashes} />
                 ) : out.spans ? (
-                  <Spans spans={out.spans} />
+                  <Spans spans={out.spans} hashes={hashes} />
                 ) : (
-                  expandTabs(out.text)
+                  <Linked text={expandTabs(out.text)} hashes={hashes} />
                 )}
               </p>
             ))}
@@ -162,7 +213,7 @@ export function Terminal({
         ))}
         <div ref={endRef} />
       </div>
-      {chips.length > 0 && (
+      {!readOnly && chips.length > 0 && (
         <div className="hs-term-chips">
           {chips.map((chip) => (
             <button
@@ -176,24 +227,26 @@ export function Terminal({
           ))}
         </div>
       )}
-      <label className="hs-term-input-row">
-        <span className="hs-term-prompt" aria-hidden>
-          {prompt}
-        </span>
-        <input
-          ref={inputRef}
-          aria-label={labels.input ?? 'Type a command'}
-          value={line}
-          onChange={(e) => setLine(e.target.value)}
-          onKeyDown={onKeyDown}
-          autoCapitalize="off"
-          autoComplete="off"
-          autoCorrect="off"
-          spellCheck={false}
-          enterKeyHint="send"
-          className="hs-term-input"
-        />
-      </label>
+      {!readOnly && (
+        <label className="hs-term-input-row">
+          <span className="hs-term-prompt" aria-hidden>
+            {prompt}
+          </span>
+          <input
+            ref={inputRef}
+            aria-label={labels.input ?? 'Type a command'}
+            value={line}
+            onChange={(e) => setLine(e.target.value)}
+            onKeyDown={onKeyDown}
+            autoCapitalize="off"
+            autoComplete="off"
+            autoCorrect="off"
+            spellCheck={false}
+            enterKeyHint="send"
+            className="hs-term-input"
+          />
+        </label>
+      )}
     </section>
   );
 }

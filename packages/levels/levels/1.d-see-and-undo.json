@@ -1,0 +1,120 @@
+{
+  "id": "1.d",
+  "world": 1,
+  "before": "1.5",
+  "title": "See and undo changes",
+  "goal": "Read a change line by line with git diff, then undo it with git restore.",
+  "start": {
+    "files": {
+      "recipe.txt": "Khachapuri\n- cheese\n",
+      "passwords.txt": "1234\n"
+    },
+    "setup": [
+      "git init",
+      "git add recipe.txt",
+      "git commit -m \"Add recipe\"",
+      "echo \"- ketchup\" >> recipe.txt"
+    ]
+  },
+  "steps": [
+    {
+      "say": "Someone changed recipe.txt since the last commit. What exactly changed? git diff shows it line by line.",
+      "run": "git diff"
+    },
+    {
+      "say": "Lines with + were added, lines with - were removed. Lines without a sign did not change.",
+      "question": {
+        "prompt": "What does the green + line show?",
+        "options": ["A line that was added", "A line that was removed", "A line that is the same"],
+        "answer": 0,
+        "wrong": "Look at the sign at the start of the line: + or -?",
+        "right": "Right. Ketchup was added to the recipe."
+      }
+    },
+    {
+      "say": "Ketchup on khachapuri was a mistake. git restore throws the change away and brings back the version from the last commit.",
+      "run": "git restore recipe.txt"
+    },
+    {
+      "say": "Check the file.",
+      "run": "cat recipe.txt"
+    },
+    {
+      "say": "Another slip: git add . stages everything, passwords.txt too.",
+      "run": "git add ."
+    },
+    {
+      "say": "git diff compares your files with the staging area. To see what is staged, the changes that go into the next commit, add --staged.",
+      "run": "git diff --staged"
+    },
+    {
+      "say": "git restore --staged takes a file out of the staging area. The file itself stays in your folder.",
+      "run": "git restore --staged passwords.txt"
+    },
+    {
+      "say": "Check with the short status.",
+      "run": "git status -s",
+      "question": {
+        "prompt": "What is the difference between git restore and git restore --staged?",
+        "options": [
+          "restore throws a change away; --staged only unstages it",
+          "They do the same thing",
+          "--staged deletes the file"
+        ],
+        "answer": 0,
+        "wrong": "Look at passwords.txt: is it still in the folder?",
+        "right": "Right. --staged only touches the staging area. Plain restore changes your file, so use it with care."
+      }
+    }
+  ],
+  "outro": "Now you can see every change before you commit it, and undo the ones you don't want.",
+  "translations": {
+    "ka": {
+      "title": "ცვლილებების ნახვა და გაუქმება",
+      "goal": "ცვლილება git diff-ით სტრიქონ-სტრიქონ წაიკითხე და მერე git restore-ით გააუქმე.",
+      "steps": [
+        {
+          "say": "ბოლო კომიტის შემდეგ ვიღაცამ recipe.txt შეცვალა. ზუსტად რა შეიცვალა? git diff ამას სტრიქონ-სტრიქონ გაჩვენებს."
+        },
+        {
+          "say": "+ ნიშნიანი სტრიქონები დაემატა, - ნიშნიანი კი წაიშალა. უნიშნო სტრიქონები არ შეცვლილა.",
+          "question": {
+            "prompt": "რას გვიჩვენებს მწვანე + სტრიქონი?",
+            "options": ["დამატებულ სტრიქონს", "წაშლილ სტრიქონს", "უცვლელ სტრიქონს"],
+            "wrong": "შეხედე ნიშანს სტრიქონის დასაწყისში: + თუ -?",
+            "right": "სწორია. რეცეპტს კეტჩუპი დაემატა."
+          }
+        },
+        {
+          "say": "კეტჩუპი ხაჭაპურზე შეცდომა იყო. git restore ცვლილებას გადააგდებს და ბოლო კომიტის ვერსიას დააბრუნებს."
+        },
+        {
+          "say": "შეამოწმე ფაილი."
+        },
+        {
+          "say": "კიდევ ერთი შეცდომა: git add . ყველაფერს ამზადებს, passwords.txt-საც."
+        },
+        {
+          "say": "git diff შენს ფაილებს მოსამზადებელ არეს ადარებს. მომზადებულის, ანუ შემდეგ კომიტში მოსახვედრი ცვლილებების სანახავად, --staged დაამატე."
+        },
+        {
+          "say": "git restore --staged ფაილს მოსამზადებელი არიდან ამოიღებს. თავად ფაილი საქაღალდეში რჩება."
+        },
+        {
+          "say": "შეამოწმე მოკლე სტატუსით.",
+          "question": {
+            "prompt": "რა განსხვავებაა git restore-სა და git restore --staged-ს შორის?",
+            "options": [
+              "restore ცვლილებას გადააგდებს; --staged მხოლოდ მომზადებიდან ხსნის",
+              "ერთსა და იმავეს აკეთებს",
+              "--staged ფაილს შლის"
+            ],
+            "wrong": "შეხედე passwords.txt-ს: ის ისევ საქაღალდეშია?",
+            "right": "სწორია. --staged მხოლოდ მოსამზადებელ არეს ეხება. უბრალო restore კი ფაილს ცვლის, ამიტომ ფრთხილად გამოიყენე."
+          }
+        }
+      ],
+      "outro": "ახლა ყველა ცვლილებას დაკომიტებამდე ხედავ და იმას, რაც არ გინდა, აუქმებ."
+    }
+  }
+}

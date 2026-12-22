@@ -49,6 +49,7 @@
     "git log --graph --oneline --all draws branches as lines. Follow the line from \"Add secret spice\" up to a branch name.",
     "Type git log --graph --oneline --all, then: git switch dinner"
   ],
+  "guided": true,
   "par": 2,
   "solution": ["git log --graph --oneline --all", "git switch dinner"],
   "translations": {

@@ -1,0 +1,106 @@
+{
+  "id": "1.c",
+  "world": 1,
+  "before": "1.2",
+  "title": "Stage, then commit",
+  "goal": "Pick the files for a snapshot with git add, save it with git commit, and see it in git log.",
+  "start": {
+    "files": {
+      "notes.txt": "Buy bread\n",
+      "passwords.txt": "1234\n"
+    },
+    "setup": ["git init"]
+  },
+  "steps": [
+    {
+      "say": "Git has three places: your folder (the working directory), the staging area, and the commits. Both files are only in your folder now. Look at the panel on the right."
+    },
+    {
+      "say": "You choose what goes into the next snapshot by staging it. Stage notes.txt.",
+      "run": "git add notes.txt"
+    },
+    {
+      "say": "notes.txt moved to the staging area. passwords.txt stays behind: you never want that in history. Check with git status.",
+      "run": "git status"
+    },
+    {
+      "say": "Green means staged, red means not staged.",
+      "question": {
+        "prompt": "Which file will the next commit save?",
+        "options": ["notes.txt", "passwords.txt", "Both files"],
+        "answer": 0,
+        "wrong": "A commit saves only what is in the staging area. Which file did you stage?",
+        "right": "Right. Only staged files go into the commit."
+      }
+    },
+    {
+      "say": "Now save the snapshot. The message after -m says what changed.",
+      "run": "git commit -m \"Add my notes\""
+    },
+    {
+      "say": "A commit appeared in the graph. git log lists the commits, newest first.",
+      "run": "git log --oneline"
+    },
+    {
+      "say": "Every commit has a hash: a short id like the one in front of the message. Git uses it to find the commit later.",
+      "question": {
+        "prompt": "What does a commit save?",
+        "options": [
+          "The files in the staging area",
+          "Every file in the folder",
+          "Only the message"
+        ],
+        "answer": 0,
+        "wrong": "Think back: passwords.txt was in the folder too. Is it in the commit?",
+        "right": "Right. A commit is a snapshot of the staging area, with a message, an author and a time."
+      }
+    }
+  ],
+  "outro": "git add chooses, git commit saves. That pair is the heart of Git. Now try it yourself.",
+  "translations": {
+    "ka": {
+      "title": "ჯერ მოამზადე, მერე დაკომიტე",
+      "goal": "აირჩიე ანაბეჭდის (snapshot) ფაილები git add-ით, შეინახე git commit-ით და ნახე git log-ში.",
+      "steps": [
+        {
+          "say": "Git-ს სამი ადგილი აქვს: შენი საქაღალდე (სამუშაო საქაღალდე), მოსამზადებელი არე და კომიტები. ახლა ორივე ფაილი მხოლოდ შენს საქაღალდეშია. შეხედე მარჯვენა პანელს."
+        },
+        {
+          "say": "შენ ირჩევ, რა მოხვდება შემდეგ ანაბეჭდში (snapshot): ამისთვის ფაილს ამზადებ. მოამზადე notes.txt."
+        },
+        {
+          "say": "notes.txt მოსამზადებელ არეში გადავიდა. passwords.txt ადგილზე დარჩა: ის ისტორიაში არასდროს უნდა მოხვდეს. შეამოწმე git status-ით."
+        },
+        {
+          "say": "მწვანე ნიშნავს მომზადებულს, წითელი კი მოუმზადებელს.",
+          "question": {
+            "prompt": "რომელ ფაილს შეინახავს შემდეგი კომიტი?",
+            "options": ["notes.txt", "passwords.txt", "ორივე ფაილს"],
+            "wrong": "კომიტი მხოლოდ იმას ინახავს, რაც მოსამზადებელ არეშია. რომელი ფაილი მოამზადე?",
+            "right": "სწორია. კომიტში მხოლოდ მომზადებული ფაილები ხვდება."
+          }
+        },
+        {
+          "say": "ახლა ანაბეჭდი შეინახე. -m-ის შემდეგ შეტყობინება ამბობს, რა შეიცვალა."
+        },
+        {
+          "say": "გრაფში კომიტი გამოჩნდა. git log კომიტებს ჩამოთვლის, უახლესიდან დაწყებული."
+        },
+        {
+          "say": "ყველა კომიტს ჰეში (hash) აქვს: მოკლე იდენტიფიკატორი, როგორიც შეტყობინების წინ წერია. Git მას კომიტის მოსაძებნად იყენებს.",
+          "question": {
+            "prompt": "რას ინახავს კომიტი?",
+            "options": [
+              "მოსამზადებელ არეში არსებულ ფაილებს",
+              "საქაღალდის ყველა ფაილს",
+              "მხოლოდ შეტყობინებას"
+            ],
+            "wrong": "გაიხსენე: passwords.txt-იც საქაღალდეში იყო. ის კომიტშია?",
+            "right": "სწორია. კომიტი მოსამზადებელი არის ანაბეჭდია შეტყობინებით, ავტორით და დროით."
+          }
+        }
+      ],
+      "outro": "git add ირჩევს, git commit ინახავს. ეს წყვილი Git-ის გულია. ახლა თავად სცადე."
+    }
+  }
+}

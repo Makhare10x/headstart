@@ -133,7 +133,7 @@ export const gitSwitch: CommandDoc = {
       syntax: 'git switch --detach <commit>',
       text: {
         en: 'Visit a commit without a branch (detached HEAD).',
-        ka: 'კომიტზე გადაგიყვანს ბრანჩის გარეშე (მოწყვეტილი HEAD).',
+        ka: 'კომიტზე გადაგიყვანს ბრანჩის გარეშე: HEAD მოწყვეტილი (detached) ხდება.',
       },
     },
   ],
@@ -222,7 +222,7 @@ export const gitCheckout: CommandDoc = {
       syntax: 'git checkout <commit>',
       text: {
         en: 'Visit a commit (detached HEAD), like `git switch --detach`.',
-        ka: 'კომიტზე გადაგიყვანს (მოწყვეტილი HEAD), როგორც `git switch --detach`.',
+        ka: 'კომიტზე გადაგიყვანს და HEAD მოწყვეტილი (detached) ხდება, როგორც `git switch --detach`-ით.',
       },
     },
   ],
@@ -307,21 +307,21 @@ export const gitMerge: CommandDoc = {
       flag: '--no-ff',
       text: {
         en: 'Always make a merge commit, even when a fast-forward is possible.',
-        ka: 'გაერთიანების კომიტს ყოველთვის ქმნის, მაშინაც, როცა fast-forward შესაძლებელია.',
+        ka: 'გაერთიანების კომიტს ყოველთვის ქმნის, მაშინაც, როცა წინ გადაწევა (fast-forward) შესაძლებელია.',
       },
     },
     {
       flag: '--ff-only',
       text: {
         en: 'Only fast-forward. If both branches have new commits, stop instead of merging.',
-        ka: 'მხოლოდ fast-forward. თუ ორივე ბრანჩზე ახალი კომიტებია, გაერთიანების ნაცვლად ჩერდება.',
+        ka: 'მხოლოდ წინ გადაწევა (fast-forward). თუ ორივე ბრანჩზე ახალი კომიტებია, გაერთიანების ნაცვლად ჩერდება.',
       },
     },
     {
       flag: '--ff',
       text: {
         en: 'Fast-forward when possible, otherwise make a merge commit (the default).',
-        ka: 'როცა შესაძლებელია, fast-forward-ს აკეთებს, თუ არა და, გაერთიანების კომიტს ქმნის (ნაგულისხმევი).',
+        ka: 'როცა შესაძლებელია, ბრანჩს წინ გადაწევს (fast-forward), თუ არა და, გაერთიანების კომიტს ქმნის (ნაგულისხმევი).',
       },
     },
     {
@@ -383,17 +383,18 @@ export const gitMerge: CommandDoc = {
     },
     ka: {
       summary:
-        'სხვა ბრანჩს იმ ბრანჩს უერთებს, რომელზეც დგახარ: თუ შენს ბრანჩზე ახალი არაფერია, fast-forward-ს აკეთებს, თუ არა და, გაერთიანების კომიტს ქმნის. კონფლიქტისას ჩერდება, სანამ არჩევანს არ გააკეთებ.',
+        'სხვა ბრანჩს იმ ბრანჩს უერთებს, რომელზეც დგახარ: თუ შენს ბრანჩზე ახალი არაფერია, მას წინ გადაწევს (fast-forward), თუ არა და, გაერთიანების კომიტს ქმნის. კონფლიქტისას ჩერდება, სანამ არჩევანს არ გააკეთებ.',
       body: [
         {
           type: 'example',
           example: 'noFf',
-          caption: 'fast-forward შესაძლებელი იყო, მაგრამ --no-ff მაინც ქმნის გაერთიანების კომიტს.',
+          caption:
+            'წინ გადაწევა (fast-forward) შესაძლებელი იყო, მაგრამ --no-ff მაინც ქმნის გაერთიანების კომიტს.',
         },
         {
           type: 'note',
           tone: 'tip',
-          text: 'fast-forward, გაერთიანების კომიტი და კონფლიქტები ნაბიჯ-ნაბიჯ ახსნილია გვერდზე [გაერთიანება](merging).',
+          text: 'წინ გადაწევა (fast-forward), გაერთიანების კომიტი და კონფლიქტები ნაბიჯ-ნაბიჯ ახსნილია გვერდზე [გაერთიანება](merging).',
         },
       ],
     },

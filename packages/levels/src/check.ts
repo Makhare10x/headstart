@@ -23,8 +23,11 @@ export function checkGoal(state: RepoState, goal: Goal): boolean {
         !getStatus(state)!.staged.some((c) => c.path === goal.path) &&
         head?.files[goal.path] === undefined
       );
-    case 'commit-count':
-      return head !== null && reachableCommits(repo, [head.hash]).length >= goal.atLeast;
+    case 'commit-count': {
+      if (!head) return false;
+      const count = reachableCommits(repo, [head.hash]).length;
+      return count >= goal.atLeast && (goal.atMost === undefined || count <= goal.atMost);
+    }
     case 'file-committed':
       return head?.files[goal.path] !== undefined;
     case 'clean-worktree': {
@@ -47,6 +50,15 @@ export function checkGoal(state: RepoState, goal: Goal): boolean {
     }
     case 'file-exists':
       return state.worktree[goal.path] !== undefined;
+    case 'file-absent':
+      return state.worktree[goal.path] === undefined;
+    case 'file-contains':
+      return state.worktree[goal.path]?.includes(goal.text) ?? false;
+    case 'file-modified': {
+      const content = state.worktree[goal.path];
+      const inWork = content === undefined ? undefined : hashBlob(content);
+      return inWork !== head?.files[goal.path];
+    }
     case 'file-names-commit': {
       // Accepts the full hash or a prefix of 4+ characters that points at one commit only.
       const answer = state.worktree[goal.path]?.trim().toLowerCase() ?? '';
@@ -85,7 +97,13 @@ export function checkGoal(state: RepoState, goal: Goal): boolean {
       return tip !== undefined && repo.commits[tip]!.parents.length === 2;
     }
     case 'no-merge-in-progress':
-      return repo.merge === undefined;
+      return repo.merge === undefined && repo.sequence === undefined;
+    case 'linear-history': {
+      const tip = repo.branches[goal.branch];
+      return tip !== undefined && reachableCommits(repo, [tip]).every((c) => c.parents.length < 2);
+    }
+    case 'stash-empty':
+      return (repo.stash ?? []).length === 0;
     case 'no-conflict-markers': {
       const blob = head?.files[goal.path];
       const committed = blob === undefined ? '' : (repo.blobs[blob] ?? '');

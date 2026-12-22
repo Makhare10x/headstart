@@ -150,3 +150,52 @@ describe('goal checks', () => {
     expect(checkGoals(tooMuch, l25.goals)).toEqual([true, true, false]);
   });
 });
+
+describe('World 4 goal checks', () => {
+  const run = (lines: string[], files: Record<string, string> = { 'a.txt': 'a\n' }) => {
+    let state = createRepoState({ files });
+    for (const line of lines) state = execute(state, line).state;
+    return state;
+  };
+  const base = ['git init', 'git add .', 'git commit -m one'];
+
+  it('counts commits between atLeast and atMost', () => {
+    const goal = { type: 'commit-count', label: '', atLeast: 1, atMost: 1 } as const;
+    expect(checkGoals(run(base), [goal])).toEqual([true]);
+    expect(checkGoals(run([...base, 'git commit --allow-empty -m two']), [goal])).toEqual([false]);
+  });
+
+  it('checks file contents, absence and uncommitted changes', () => {
+    const state = run([...base, 'echo b >> a.txt']);
+    expect(
+      checkGoals(state, [
+        { type: 'file-contains', label: '', path: 'a.txt', text: 'b' },
+        { type: 'file-absent', label: '', path: 'nope.txt' },
+        { type: 'file-modified', label: '', path: 'a.txt' },
+      ]),
+    ).toEqual([true, true, true]);
+    expect(checkGoals(run(base), [{ type: 'file-modified', label: '', path: 'a.txt' }])).toEqual([
+      false,
+    ]);
+  });
+
+  it('tells a straight history from one with a merge, and an empty stash', () => {
+    const forked = [
+      ...base,
+      'git switch -c side',
+      'echo s > s.txt',
+      'git add s.txt',
+      'git commit -m side',
+      'git switch main',
+      'echo m > m.txt',
+      'git add m.txt',
+      'git commit -m main',
+    ];
+    const linear = { type: 'linear-history', label: '', branch: 'main' } as const;
+    expect(checkGoals(run(forked), [linear])).toEqual([true]);
+    expect(checkGoals(run([...forked, 'git merge side']), [linear])).toEqual([false]);
+    const stash = { type: 'stash-empty', label: '' } as const;
+    expect(checkGoals(run([...base, 'echo b >> a.txt', 'git stash']), [stash])).toEqual([false]);
+    expect(checkGoals(run(base), [stash])).toEqual([true]);
+  });
+});

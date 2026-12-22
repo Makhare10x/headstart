@@ -1,0 +1,105 @@
+{
+  "id": "3.a",
+  "world": 3,
+  "before": "3.1",
+  "title": "Merging",
+  "goal": "Bring branches together: first a fast-forward, then a merge commit with two parents.",
+  "start": {
+    "files": {
+      "desserts.txt": "Desserts\n",
+      "salads.txt": "Salads\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the book\"",
+      "git switch -c salads",
+      "echo \"- tomato salad\" >> salads.txt",
+      "git commit -am \"Add tomato salad\"",
+      "git switch main",
+      "git switch -c desserts",
+      "echo \"- honey cake\" >> desserts.txt",
+      "git commit -am \"Add honey cake\"",
+      "git switch main"
+    ]
+  },
+  "steps": [
+    {
+      "say": "Two branches have new commits: desserts and salads. main has nothing new of its own. git merge brings another branch into the one you are on, so stay on main and merge desserts.",
+      "run": "git merge desserts"
+    },
+    {
+      "say": "main just slid forward to the honey cake commit. Git calls that a fast-forward.",
+      "question": {
+        "prompt": "Why was no new commit needed?",
+        "options": [
+          "main had no new commits of its own",
+          "Git skipped the merge",
+          "desserts was deleted"
+        ],
+        "answer": 0,
+        "wrong": "Before the merge, did main have any commit that desserts lacked?",
+        "right": "Right. When your branch has nothing new, Git just moves it forward."
+      }
+    },
+    {
+      "say": "Now main has a commit that salads lacks, and salads has one main lacks. Merge salads too.",
+      "run": "git merge salads"
+    },
+    {
+      "say": "This time Git made a merge commit. Look at the history as a graph.",
+      "run": "git log --oneline --graph"
+    },
+    {
+      "say": "The two lines join at the merge commit.",
+      "question": {
+        "prompt": "How many parents does a merge commit have?",
+        "options": ["Two: one from each branch", "One", "None"],
+        "answer": 0,
+        "wrong": "Follow the lines into the merge commit in the graph. How many come in?",
+        "right": "Right. That is what makes it a merge: it remembers both sides."
+      }
+    }
+  ],
+  "outro": "Fast-forward when there is nothing to join, a merge commit when both sides moved. Your turn.",
+  "translations": {
+    "ka": {
+      "title": "გაერთიანება",
+      "goal": "ბრანჩები გააერთიანე: ჯერ წინ გადაწევით (fast-forward), მერე გაერთიანების კომიტით ორი მშობლით.",
+      "steps": [
+        {
+          "say": "ორ ბრანჩზე ახალი კომიტებია: desserts და salads. main-ს საკუთარი ახალი არაფერი აქვს. git merge სხვა ბრანჩს იმ ბრანჩში მოიტანს, რომელზეც დგახარ, ამიტომ main-ზე დარჩი და desserts გააერთიანე."
+        },
+        {
+          "say": "main უბრალოდ წინ, თაფლის ნამცხვრის კომიტამდე გადაიწია. Git ამას წინ გადაწევას (fast-forward) უწოდებს.",
+          "question": {
+            "prompt": "რატომ არ დასჭირდა ახალი კომიტი?",
+            "options": [
+              "main-ს საკუთარი ახალი კომიტები არ ჰქონდა",
+              "Git-მა გაერთიანება გამოტოვა",
+              "desserts წაიშალა"
+            ],
+            "wrong": "გაერთიანებამდე main-ს ჰქონდა კომიტი, რომელიც desserts-ს არ ჰქონდა?",
+            "right": "სწორია. როცა შენს ბრანჩზე ახალი არაფერია, Git მას უბრალოდ წინ გადაწევს."
+          }
+        },
+        {
+          "say": "ახლა main-ს აქვს კომიტი, რომელიც salads-ს არ აქვს, salads-ს კი აქვს ისეთი, რომელიც main-ს არ აქვს. salads-იც გააერთიანე."
+        },
+        {
+          "say": "ამჯერად Git-მა გაერთიანების კომიტი შექმნა. ისტორიას გრაფის სახით შეხედე."
+        },
+        {
+          "say": "ორი ხაზი გაერთიანების კომიტში ერთდება.",
+          "question": {
+            "prompt": "რამდენი მშობელი ჰყავს გაერთიანების კომიტს?",
+            "options": ["ორი: თითო თითოეული ბრანჩიდან", "ერთი", "არცერთი"],
+            "wrong": "გრაფში გაყევი ხაზებს გაერთიანების კომიტამდე. რამდენი შედის მასში?",
+            "right": "სწორია. სწორედ ეს ხდის მას გაერთიანებად: მას ორივე მხარე ახსოვს."
+          }
+        }
+      ],
+      "outro": "წინ გადაწევა, როცა გასაერთიანებელი არაფერია, გაერთიანების კომიტი კი, როცა ორივე მხარე წავიდა წინ. შენი ჯერია."
+    }
+  }
+}

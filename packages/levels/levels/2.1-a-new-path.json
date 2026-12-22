@@ -30,6 +30,7 @@
     "git switch -c <name> does both in one step.",
     "Type: git switch -c dessert"
   ],
+  "guided": true,
   "par": 2,
   "solution": ["git switch -c dessert"],
   "translations": {

@@ -44,6 +44,7 @@
       "text": "git add . staged the cat's change in prices.txt too. Press Undo (or Reset), then add only menu.txt by its name."
     }
   ],
+  "guided": true,
   "par": 3,
   "solution": ["git diff", "git add menu.txt", "git diff --staged"],
   "translations": {

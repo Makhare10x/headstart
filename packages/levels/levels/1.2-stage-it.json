@@ -38,6 +38,7 @@
       "text": "git add . stages every file, so notes.txt went in too. Press Undo (or Reset), then add only recipe.txt by its name."
     }
   ],
+  "guided": true,
   "par": 2,
   "solution": ["git status", "git add recipe.txt"],
   "translations": {
@@ -46,7 +47,7 @@
       "goal": "მოათავსე recipe.txt მოსამზადებელ არეში, notes.txt კი გარეთ დატოვე.",
       "story": {
         "intro": "სანამ Git რამეს შეინახავს, შენ ირჩევ, რა შევა შიგნით. ამ მოსაცდელ ადგილს მოსამზადებელი არე (staging area) ჰქვია.",
-        "outro": "recipe.txt მომზადებულია, notes.txt კი გარეთ დარჩა. შენ წყვეტ, რა მოხვდება თითოეულ სნეპშოტში."
+        "outro": "recipe.txt მომზადებულია, notes.txt კი გარეთ დარჩა. შენ წყვეტ, რა მოხვდება თითოეულ ანაბეჭდში (snapshot)."
       },
       "goals": ["recipe.txt მომზადებულია", "notes.txt არ არის მომზადებული"],
       "hints": [

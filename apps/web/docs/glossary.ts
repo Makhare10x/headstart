@@ -59,7 +59,7 @@ export const glossary: GlossaryEntry[] = [
     concept: 'staging',
   },
   {
-    term: { en: 'tracked / untracked file', ka: 'თვალყურდევნებული / უცნობი ფაილი' },
+    term: { en: 'tracked / untracked file', ka: 'თვალყურდევნებული / თვალყურდაუდევნელი ფაილი' },
     meaning: {
       en: 'A file Git has saved before / a new file Git has never saved.',
       ka: 'ფაილი, რომელიც Git-ს უკვე შეუნახავს / ახალი ფაილი, რომელიც Git-ს არასოდეს შეუნახავს.',
@@ -70,7 +70,7 @@ export const glossary: GlossaryEntry[] = [
     term: { en: 'commit', ka: 'კომიტი' },
     meaning: {
       en: 'A saved snapshot of the project, with a message.',
-      ka: 'პროექტის შენახული სნეპშოტი, მესიჯით.',
+      ka: 'პროექტის შენახული ანაბეჭდი (snapshot), მესიჯით.',
     },
     concept: 'commits',
   },
@@ -107,7 +107,7 @@ export const glossary: GlossaryEntry[] = [
     concept: 'history',
   },
   {
-    term: { en: 'diff', ka: 'diff, განსხვავება' },
+    term: { en: 'diff', ka: 'განსხვავება' },
     meaning: {
       en: 'The lines added and removed between two versions.',
       ka: 'ორ ვერსიას შორის დამატებული და წაშლილი ხაზები.',
@@ -185,5 +185,53 @@ export const glossary: GlossaryEntry[] = [
       ka: 'ორივე ბრანჩმა ერთი და იგივე ხაზები შეცვალა, ამიტომ შედეგს შენ ირჩევ.',
     },
     concept: 'merging',
+  },
+  {
+    term: { en: 'amend', ka: 'შესწორება' },
+    meaning: {
+      en: 'Replace the last commit with a new one, with `git commit --amend`.',
+      ka: 'ბოლო კომიტის ახლით ჩანაცვლება `git commit --amend`-ით.',
+    },
+    concept: 'reset',
+  },
+  {
+    term: { en: 'reset', ka: 'უკან დაბრუნება' },
+    meaning: {
+      en: 'Move a branch back to an older commit; the mode decides what happens to the changes.',
+      ka: 'ბრანჩის უფრო ძველ კომიტზე დაბრუნება; რეჟიმი წყვეტს, რა მოუვა ცვლილებებს.',
+    },
+    concept: 'reset',
+  },
+  {
+    term: { en: 'revert', ka: 'გაუქმება' },
+    meaning: {
+      en: 'A new commit that undoes an older one, without rewriting history.',
+      ka: 'ახალი კომიტი, რომელიც ძველს აუქმებს ისტორიის გადაწერის გარეშე.',
+    },
+    concept: 'revert',
+  },
+  {
+    term: { en: 'rebase', ka: 'ბაზის შეცვლა' },
+    meaning: {
+      en: 'Replay the commits of a branch on top of another branch, as new copies.',
+      ka: 'ბრანჩის კომიტების სხვა ბრანჩის თავზე თავიდან აწყობა, ახალი ასლების სახით.',
+    },
+    concept: 'rebase',
+  },
+  {
+    term: { en: 'cherry-pick', ka: 'ამორჩევა' },
+    meaning: {
+      en: 'Copy one commit onto the branch you are on.',
+      ka: 'ერთი კომიტის კოპირება იმ ბრანჩზე, რომელზეც დგახარ.',
+    },
+    concept: 'cherry-pick',
+  },
+  {
+    term: { en: 'stash', ka: 'გადანახვა' },
+    meaning: {
+      en: 'A drawer for uncommitted changes, to bring back later.',
+      ka: 'უჯრა დაუკომიტებელი ცვლილებებისთვის, რომ მოგვიანებით დააბრუნო.',
+    },
+    concept: 'stash',
   },
 ];

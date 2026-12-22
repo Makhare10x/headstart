@@ -441,7 +441,7 @@ describe('git log', () => {
 
 describe('other git commands', () => {
   it('says honestly when a real command is not supported yet', () => {
-    const r = execute(runAll(['git init']).state, 'git rebase main');
+    const r = execute(runAll(['git init']).state, 'git push origin main');
     expect(r.exitCode).toBe(1);
     expect(gitText(r)).toMatch(/does not support it yet/);
   });

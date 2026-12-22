@@ -46,17 +46,67 @@ export interface GitRepo {
   index: TreeMap;
   /** Where HEAD has been, newest last. */
   reflog: ReflogEntry[];
-  /** Set while a merge has stopped to let the learner fix conflicts (Git's `MERGE_HEAD`). */
+  /**
+   * Set while a merge, cherry-pick, revert, rebase step or stash apply has stopped to let the
+   * learner fix conflicts (Git's `MERGE_HEAD`, `CHERRY_PICK_HEAD`, `REVERT_HEAD`).
+   */
   merge?: MergeInProgress;
+  /** Commits a cherry-pick, revert or rebase still has to replay (Git's sequencer). */
+  sequence?: Sequence;
+  /** Saved changes, newest first (`stash@{0}` is the first). */
+  stash?: StashEntry[];
+}
+
+/** The operation that stopped on a conflict. A missing kind means a merge (older saved games). */
+export type Operation = 'merge' | 'cherry-pick' | 'revert' | 'rebase' | 'stash';
+
+/** A cherry-pick, revert or rebase with more commits to go. */
+export interface Sequence {
+  kind: 'cherry-pick' | 'revert' | 'rebase';
+  /** Commits still to replay, in order. The one that stopped is not included. */
+  todo: Hash[];
+  /** Commits already replayed or tried, in order (the one that stopped is last). */
+  done: Hash[];
+  /** Where HEAD was before the operation, for `--abort`. */
+  origHead: Hash;
+  /** Rebase only: the branch being rebased (`null` for a detached HEAD). */
+  branch?: string | null;
+  /** Rebase only: the commit the branch is rebased onto. */
+  onto?: Hash;
+  /** Revert only: the `-m` parent number for merge commits. */
+  mainline?: number;
+}
+
+/** One `git stash` entry. Its files are blob hashes; the blobs live in `blobs`. */
+export interface StashEntry {
+  /** The id real Git would give the stash commit, printed by `git stash drop`. */
+  hash: Hash;
+  /** The text after `stash@{n}: `, like `WIP on main: 1a2b3c4 Add title`. */
+  message: string;
+  /** The commit HEAD pointed at when the changes were saved. */
+  base: Hash;
+  /** The staging area at that moment. */
+  index: TreeMap;
+  /** Tracked working-directory files at that moment. */
+  worktree: TreeMap;
+  /** Untracked files saved with `-u`. */
+  untracked: TreeMap;
 }
 
 /** How a path ended up unmerged, as `git status` names it. */
 export type ConflictKind = 'both-modified' | 'both-added' | 'deleted-by-us' | 'deleted-by-them';
 
-/** A merge waiting for `git commit` or `git merge --abort`. */
+/** A merge (or cherry-pick, revert, rebase step, stash apply) waiting for the learner. */
 export interface MergeInProgress {
-  /** The commit being merged in (`MERGE_HEAD`). */
+  /** What stopped; absent means `merge`. */
+  kind?: Operation;
+  /**
+   * The commit being merged in (`MERGE_HEAD`), picked or reverted (`CHERRY_PICK_HEAD`,
+   * `REVERT_HEAD`, the rebase step), or the stash's base commit.
+   */
   head: Hash;
+  /** The "theirs" side of the conflict when it is not `head`'s files (a revert, a stash). */
+  theirs?: TreeMap;
   /** Where HEAD was before the merge (`ORIG_HEAD`), for `--abort`. */
   origHead: Hash;
   /** The commit message waiting in `MERGE_MSG`. */
@@ -138,6 +188,10 @@ export type EngineEvent =
       changes: { path: string; change: FileChange }[];
       /** Set by `commit --amend`: the commit this one replaces. */
       replaces?: Hash;
+      /** Set by cherry-pick and rebase: the commit this one copies. */
+      copies?: Hash;
+      /** Set by revert: the commit this one undoes. */
+      reverts?: Hash;
     }
   | { type: 'ref-moved'; ref: string; from: Hash | null; to: Hash }
   | { type: 'branch-created'; name: string; hash: Hash }
@@ -156,6 +210,31 @@ export type EngineEvent =
   | { type: 'conflict-resolved'; path: string }
   /** `git merge --abort` put HEAD, the staging area and the files back as they were. */
   | { type: 'merge-aborted'; hash: Hash }
+  /** `git reset`: the branch (or detached HEAD) moved to `to`, in the given mode. */
+  | {
+      type: 'reset';
+      mode: 'soft' | 'mixed' | 'hard';
+      branch: string | null;
+      from: Hash | null;
+      to: Hash | null;
+    }
+  /** A cherry-pick, revert or rebase stopped on a conflict while replaying `hash`. */
+  | {
+      type: 'pick-conflict';
+      operation: 'cherry-pick' | 'revert' | 'rebase';
+      paths: string[];
+      hash: Hash;
+    }
+  /** `--abort` of a cherry-pick, revert or rebase: back to `hash`. */
+  | { type: 'operation-aborted'; operation: 'cherry-pick' | 'revert' | 'rebase'; hash: Hash }
+  /** `git rebase` finished: `branch` (or a detached HEAD) moved from `from` to `to`. */
+  | { type: 'rebase-finished'; branch: string | null; from: Hash; to: Hash; onto: Hash }
+  /** `git stash` saved changes as `stash@{0}` and cleaned the working directory. */
+  | { type: 'stash-saved'; message: string; paths: string[] }
+  /** `git stash apply` or `pop` brought saved changes back; `conflicts` lists clashes. */
+  | { type: 'stash-applied'; index: number; dropped: boolean; paths: string[]; conflicts: string[] }
+  /** `git stash drop` or `clear` threw entries away. */
+  | { type: 'stash-dropped'; index: number | null }
   /** `git diff` printed changes for these paths (none when nothing differs). */
   | { type: 'diff-shown'; paths: string[] }
   | { type: 'terminal-cleared' };

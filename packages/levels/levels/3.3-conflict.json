@@ -4,7 +4,7 @@
   "title": "Conflict!",
   "goal": "Merge rename into main. Both branches changed the book's title, so you pick the final one.",
   "story": {
-    "intro": "Two cooks renamed the recipe book at the same time, each in their own way. Git can't guess which title wins. That's a conflict, and it's your call.",
+    "intro": "Two cooks renamed the recipe book at the same time, each in their own way. Git can't guess which title wins. That's a conflict, and it's your call. Tip: echo \"text\" > file.txt replaces everything in a file with that text.",
     "outro": "Conflict solved! Git marks the clash, you choose the text, then git add and git commit finish the merge. Nothing scary about it."
   },
   "start": {
@@ -59,6 +59,7 @@
       "text": "That's the conflict! title.txt now holds both titles between the markers. Write one final title over the whole file, like echo \"Our family recipes\" > title.txt, then git add title.txt and git commit."
     }
   ],
+  "guided": true,
   "par": 6,
   "solution": [
     "git merge rename",
@@ -72,7 +73,7 @@
       "title": "კონფლიქტი!",
       "goal": "rename main-ში გააერთიანე. ორივე ბრანჩმა წიგნის სათაური შეცვალა, ამიტომ საბოლოო სათაურს შენ აირჩევ.",
       "story": {
-        "intro": "ორმა მზარეულმა რეცეპტების წიგნს ერთდროულად, თავისებურად გადაარქვა სახელი. Git ვერ გამოიცნობს, რომელი სათაური უნდა დარჩეს. ეს კონფლიქტია და გადაწყვეტილება შენზეა.",
+        "intro": "ორმა მზარეულმა რეცეპტების წიგნს ერთდროულად, თავისებურად გადაარქვა სახელი. Git ვერ გამოიცნობს, რომელი სათაური უნდა დარჩეს. ეს კონფლიქტია და გადაწყვეტილება შენზეა. რჩევა: echo \"text\" > file.txt ფაილის მთელ შიგთავსს ამ ტექსტით ჩაანაცვლებს.",
         "outro": "კონფლიქტი მოგვარებულია! Git შეჯახებას მონიშნავს, ტექსტს შენ ირჩევ, git add და git commit კი გაერთიანებას ასრულებს. საშიში არაფერია."
       },
       "goals": [

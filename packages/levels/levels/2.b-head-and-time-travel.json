@@ -1,0 +1,115 @@
+{
+  "id": "2.b",
+  "world": 2,
+  "before": "2.3",
+  "title": "HEAD and time travel",
+  "goal": "Read the graph, visit an old commit with a detached HEAD, and keep work there on a new branch.",
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the menu\"",
+      "echo \"- khachapuri\" >> menu.txt",
+      "git commit -am \"Add khachapuri\"",
+      "echo \"- lobiani\" >> menu.txt",
+      "git commit -am \"Add lobiani\"",
+      "git switch -c drinks",
+      "echo \"Drinks\" > drinks.txt",
+      "git add drinks.txt",
+      "git commit -m \"Start drinks\"",
+      "git switch main"
+    ]
+  },
+  "steps": [
+    {
+      "say": "HEAD is Hedi: the commit you are on right now. git log --graph --all draws every branch and shows where HEAD is.",
+      "run": "git log --oneline --graph --all"
+    },
+    {
+      "say": "HEAD -> main means HEAD stands on the branch main. You can also visit an old commit directly with git checkout (or git switch --detach). HEAD~2 means two commits before HEAD.",
+      "run": "git checkout HEAD~2"
+    },
+    {
+      "say": "HEAD is now detached: it points at a commit, not at a branch. The files are as they were back then.",
+      "run": "cat menu.txt"
+    },
+    {
+      "say": "Looking around is safe here. Making commits is the tricky part.",
+      "question": {
+        "prompt": "If you commit now, which branch moves forward?",
+        "options": ["None: the new commit is on no branch", "main", "drinks"],
+        "answer": 0,
+        "wrong": "HEAD is not on any branch right now. Which label could move?",
+        "right": "Right. A commit made here belongs to no branch, so it is easy to lose."
+      }
+    },
+    {
+      "say": "To keep work you start here, give it a branch name first. git switch -c makes a branch and moves HEAD onto it.",
+      "run": "git switch -c old-menu"
+    },
+    {
+      "say": "HEAD is attached again, to old-menu. Now go home to main.",
+      "run": "git switch main"
+    },
+    {
+      "say": "Everything is back to the newest version.",
+      "question": {
+        "prompt": "What does git switch main do to HEAD?",
+        "options": [
+          "Puts it back on the branch main",
+          "Deletes the branch old-menu",
+          "Makes a new commit"
+        ],
+        "answer": 0,
+        "wrong": "git switch only moves HEAD and changes your files to match.",
+        "right": "Right. HEAD follows main again, and old-menu stays for later."
+      }
+    }
+  ],
+  "outro": "You can find where you are, travel back in time and come home again. Next: read the graph yourself.",
+  "translations": {
+    "ka": {
+      "title": "HEAD და მოგზაურობა დროში",
+      "goal": "წაიკითხე გრაფი, ეწვიე ძველ კომიტს მოწყვეტილი HEAD-ით (detached HEAD) და იქ გაკეთებული სამუშაო ახალ ბრანჩზე შეინახე.",
+      "steps": [
+        {
+          "say": "HEAD ჰედია: კომიტი, რომელზეც ახლა დგახარ. git log --graph --all ყველა ბრანჩს ხატავს და გიჩვენებს, სად არის HEAD."
+        },
+        {
+          "say": "HEAD -> main ნიშნავს, რომ HEAD main ბრანჩზე დგას. ძველ კომიტს პირდაპირაც შეგიძლია ეწვიო git checkout-ით (ან git switch --detach-ით). HEAD~2 ნიშნავს ორი კომიტით HEAD-მდე."
+        },
+        {
+          "say": "HEAD ახლა მოწყვეტილია (detached HEAD): ის კომიტზე მიუთითებს და არა ბრანჩზე. ფაილები ისეთია, როგორიც მაშინ იყო."
+        },
+        {
+          "say": "აქ მიმოხედვა უსაფრთხოა. სახიფათო კომიტების გაკეთებაა.",
+          "question": {
+            "prompt": "თუ ახლა დაკომიტებ, რომელი ბრანჩი მიიწევს წინ?",
+            "options": ["არცერთი: ახალი კომიტი არცერთ ბრანჩზე არ იქნება", "main", "drinks"],
+            "wrong": "HEAD ახლა არცერთ ბრანჩზე არ დგას. რომელ იარლიყს შეუძლია გადაადგილება?",
+            "right": "სწორია. აქ გაკეთებული კომიტი არცერთ ბრანჩს არ ეკუთვნის, ამიტომ ადვილად იკარგება."
+          }
+        },
+        {
+          "say": "აქ დაწყებული სამუშაოს შესანახად ჯერ ბრანჩს სახელი დაარქვი. git switch -c ბრანჩს ქმნის და HEAD-ს მასზე გადაიტანს."
+        },
+        {
+          "say": "HEAD ისევ მიმაგრებულია, ამჯერად old-menu-ზე. ახლა main-ზე დაბრუნდი."
+        },
+        {
+          "say": "ყველაფერი ისევ უახლეს ვერსიას დაუბრუნდა.",
+          "question": {
+            "prompt": "რას უკეთებს git switch main HEAD-ს?",
+            "options": ["ისევ main ბრანჩზე აბრუნებს", "old-menu ბრანჩს შლის", "ახალ კომიტს ქმნის"],
+            "wrong": "git switch მხოლოდ HEAD-ს გადაადგილებს და ფაილებს შესაბამისად ცვლის.",
+            "right": "სწორია. HEAD ისევ main-ს მიყვება, old-menu კი მოგვიანებისთვის რჩება."
+          }
+        }
+      ],
+      "outro": "შეგიძლია გაიგო, სად ხარ, დროში უკან იმოგზაურო და ისევ შინ დაბრუნდე. შემდეგ: გრაფი თავად წაიკითხე."
+    }
+  }
+}

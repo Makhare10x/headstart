@@ -4,7 +4,7 @@ import { AnimatePresence, MotionConfig, motion } from 'motion/react';
 import Link from 'next/link';
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
-import { LockIcon, ResetIcon, StarIcon, StarRow } from '@/components/ui/Icons';
+import { BookIcon, LockIcon, ResetIcon, StarIcon, StarRow } from '@/components/ui/Icons';
 import {
   clearProgress,
   currentLevel,
@@ -19,6 +19,8 @@ export interface MapLevel {
   id: string;
   title: string;
   goal: string;
+  /** A watch-and-tap lesson rather than a level: drawn with a book instead of a number. */
+  lesson?: boolean;
 }
 
 export interface MapWorld {
@@ -229,6 +231,10 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                       const isCurrent = level.id === current && !result;
                       const left = i % 2 === 0;
                       const number = level.id.split('.')[1];
+                      const label = t(level.lesson ? 'lessonLabel' : 'levelLabel', {
+                        id: level.id,
+                        title: level.title,
+                      });
                       const status = result
                         ? t('starsOf', { n: result.stars })
                         : unlocked
@@ -245,7 +251,9 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                             style={{ maxWidth: 'calc(38% - 44px)' }}
                             aria-hidden
                           >
-                            <span className="font-mono text-[11px] text-muted">{level.id}</span>
+                            <span className="font-mono text-[11px] text-muted">
+                              {level.lesson ? `${t('lesson')} · ${level.id}` : level.id}
+                            </span>
                             <span
                               className={`font-ui text-sm leading-tight font-semibold uppercase sm:text-base ${unlocked ? 'text-ink' : 'text-muted'}`}
                             >
@@ -266,7 +274,7 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                               <Link
                                 ref={isCurrent ? currentRef : undefined}
                                 href={`/${locale}/level/${level.id}`}
-                                aria-label={`${t('levelLabel', { id: level.id, title: level.title })}. ${status}`}
+                                aria-label={`${label}. ${status}`}
                                 aria-current={isCurrent ? 'step' : undefined}
                                 className="group relative block"
                               >
@@ -289,13 +297,13 @@ export function LevelMap({ worlds }: { worlds: MapWorld[] }) {
                                   className={`flex h-16 w-16 items-center justify-center rounded-full border-[3px] border-ink font-ui text-2xl font-semibold shadow-pop ${isCurrent ? 'bg-brand text-white' : result ? 'text-white' : 'bg-card text-ink'}`}
                                   style={result ? { background: color.solid } : undefined}
                                 >
-                                  {number}
+                                  {level.lesson ? <BookIcon className="h-8 w-8" /> : number}
                                 </motion.span>
                               </Link>
                             ) : (
                               <span
                                 role="img"
-                                aria-label={`${t('levelLabel', { id: level.id, title: level.title })}. ${status}`}
+                                aria-label={`${label}. ${status}`}
                                 className="flex h-14 w-14 items-center justify-center rounded-full border-[3px] border-ink bg-sunken text-line-soft"
                               >
                                 <LockIcon className="h-6 w-6" />

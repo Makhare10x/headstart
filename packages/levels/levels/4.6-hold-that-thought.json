@@ -1,0 +1,100 @@
+{
+  "id": "4.6",
+  "world": 4,
+  "title": "Hold that thought",
+  "goal": "You are halfway through the new menu when the café's name needs fixing on main. Park your work, fix the name on main, then come back and bring your work back.",
+  "story": {
+    "intro": "You're writing the new menu on new-menu, and the line is not finished. Suddenly: the café's name is misspelled on main! Git won't let you switch with your half-done change in the way. git stash puts it in a drawer for later. Tip: echo \"text\" > file.txt replaces everything in a file with that text.",
+    "outro": "Back to work, nothing lost! git stash parked your change, the fix went to main, and git stash pop put the change back. Tip: git stash -u also parks new, untracked files."
+  },
+  "start": {
+    "files": {
+      "title.txt": "Café Tbilsi\n",
+      "menu.txt": "Menu\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Open the café\"",
+      "git switch -c new-menu",
+      "echo \"- khachapuri\" >> menu.txt",
+      "git commit -am \"Start the new menu\"",
+      "echo \"- lobio (ask the chef about\" >> menu.txt"
+    ]
+  },
+  "goals": [
+    {
+      "type": "branch-contains",
+      "label": "main has \"Fix the café name\"",
+      "branch": "main",
+      "message": "Fix the café name"
+    },
+    {
+      "type": "head-on-branch",
+      "label": "You are back on new-menu",
+      "branch": "new-menu"
+    },
+    {
+      "type": "file-contains",
+      "label": "Your lobio line is back in menu.txt",
+      "path": "menu.txt",
+      "text": "- lobio (ask the chef about"
+    },
+    {
+      "type": "file-modified",
+      "label": "The lobio line is still unfinished: not committed",
+      "path": "menu.txt"
+    },
+    {
+      "type": "stash-empty",
+      "label": "The stash is empty again"
+    }
+  ],
+  "hints": [
+    "Try git switch main and read why Git refuses. Your unfinished line has to go somewhere safe first.",
+    "git stash parks your changes and cleans the folder. Then switch to main, fix title.txt and commit. Back on new-menu, git stash pop brings your line back.",
+    "Type: git stash, git switch main, echo \"Café Tbilisi\" > title.txt, git commit -am \"Fix the café name\", git switch new-menu, git stash pop"
+  ],
+  "mistakes": [
+    {
+      "goal": 2,
+      "example": "git stash",
+      "text": "Your lobio line is not lost: it waits in the stash drawer. Now switch to main, fix the name and commit, then come back to new-menu and run git stash pop."
+    }
+  ],
+  "guided": true,
+  "par": 8,
+  "solution": [
+    "git stash",
+    "git switch main",
+    "echo \"Café Tbilisi\" > title.txt",
+    "git commit -am \"Fix the café name\"",
+    "git switch new-menu",
+    "git stash pop"
+  ],
+  "translations": {
+    "ka": {
+      "title": "ეს აზრი გადადე",
+      "goal": "ახალი მენიუს შუაში ხარ, როცა main-ზე კაფეს სახელის გასწორება გახდა საჭირო. სამუშაო გადადე, main-ზე სახელი გაასწორე, მერე დაბრუნდი და სამუშაოც დააბრუნე.",
+      "story": {
+        "intro": "new-menu-ზე ახალ მენიუს წერ და ხაზი ჯერ დაუმთავრებელია. უცებ: main-ზე კაფეს სახელი შეცდომით წერია! Git ბრანჩზე გადასვლის უფლებას არ მოგცემს, სანამ ნახევრად გაკეთებული ცვლილება ხელს უშლის. git stash მას მოგვიანებისთვის უჯრაში ინახავს. რჩევა: echo \"text\" > file.txt ფაილის მთელ შიგთავსს ამ ტექსტით ჩაანაცვლებს.",
+        "outro": "ისევ საქმეს უბრუნდები და არაფერი დაკარგულა! git stash-მა ცვლილება გადადო, გასწორება main-ზე მოხვდა, git stash pop-მა კი ცვლილება დააბრუნა. რჩევა: git stash -u ახალ, თვალყურდაუდევნელ (untracked) ფაილებსაც გადადებს."
+      },
+      "goals": [
+        "main-ში არის „Fix the café name“",
+        "ისევ new-menu-ზე ხარ",
+        "ლობიოს ხაზი menu.txt-ში დაბრუნდა",
+        "ლობიოს ხაზი ისევ დაუმთავრებელია: დაკომიტებული არ არის",
+        "გადანახვა (stash) ისევ ცარიელია"
+      ],
+      "hints": [
+        "სცადე git switch main და წაიკითხე, რატომ გეუბნება Git უარს. დაუმთავრებელი ხაზი ჯერ სადმე უსაფრთხოდ უნდა შეინახო.",
+        "git stash ცვლილებებს გადადებს და საქაღალდეს ასუფთავებს. მერე main-ზე გადადი, title.txt გაასწორე და დაკომიტე. new-menu-ზე დაბრუნებისას git stash pop ხაზს დაგიბრუნებს.",
+        "აკრიფე: git stash, git switch main, echo \"Café Tbilisi\" > title.txt, git commit -am \"Fix the café name\", git switch new-menu, git stash pop"
+      ],
+      "mistakes": [
+        "ლობიოს ხაზი არ დაკარგულა: ის გადანახვის (stash) უჯრაში გელოდება. ახლა main-ზე გადადი, სახელი გაასწორე და დაკომიტე, მერე new-menu-ზე დაბრუნდი და გაუშვი git stash pop."
+      ]
+    }
+  }
+}

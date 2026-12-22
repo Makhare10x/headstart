@@ -1,0 +1,105 @@
+{
+  "id": "4.b",
+  "world": 4,
+  "before": "4.3",
+  "title": "Undo safely",
+  "goal": "Undo a commit your team already has with git revert, without rewriting history.",
+  "start": {
+    "files": {
+      "prices.txt": "Khachapuri: 10\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Open the café\"",
+      "echo \"Khachapuri: 15\" > prices.txt",
+      "git commit -am \"Raise the price\"",
+      "echo \"Lobiani: 8\" > lobiani.txt",
+      "git add lobiani.txt",
+      "git commit -m \"Add lobiani\""
+    ]
+  },
+  "steps": [
+    {
+      "say": "The whole team already has these commits. The price went up by mistake two commits ago.",
+      "run": "git log --oneline"
+    },
+    {
+      "say": "reset would erase commits your teammates have, and their history would no longer match yours.",
+      "question": {
+        "prompt": "Why not use git reset here?",
+        "options": [
+          "Others already have these commits",
+          "reset cannot go back two commits",
+          "reset needs a message"
+        ],
+        "answer": 0,
+        "wrong": "Think about your teammates' copies of the history.",
+        "right": "Right. Never rewrite history other people already have."
+      }
+    },
+    {
+      "say": "git revert makes a new commit that does the opposite of an old one. Revert the price commit, HEAD~1.",
+      "run": "git revert HEAD~1"
+    },
+    {
+      "say": "Check the price.",
+      "run": "cat prices.txt"
+    },
+    {
+      "say": "The price is back to 10, and the graph has one commit more.",
+      "question": {
+        "prompt": "What happened to Raise the price?",
+        "options": [
+          "It stays in history, and a new commit cancels it",
+          "It was deleted",
+          "It was changed"
+        ],
+        "answer": 0,
+        "wrong": "Look at the graph: is the old commit still there?",
+        "right": "Right. revert adds; it never removes. That is why it is safe for shared work."
+      }
+    }
+  ],
+  "outro": "revert for shared commits, reset for your own. Now undo the price yourself.",
+  "translations": {
+    "ka": {
+      "title": "უსაფრთხო გაუქმება",
+      "goal": "გააუქმე კომიტი, რომელიც გუნდს უკვე აქვს, git revert-ით, ისტორიის გადაწერის გარეშე.",
+      "steps": [
+        {
+          "say": "ეს კომიტები გუნდის ყველა წევრს უკვე აქვს. ფასი ორი კომიტის წინ შეცდომით გაიზარდა."
+        },
+        {
+          "say": "უკან დაბრუნება (reset) წაშლიდა კომიტებს, რომლებიც გუნდის წევრებს აქვთ, და მათი ისტორია შენსას აღარ დაემთხვეოდა.",
+          "question": {
+            "prompt": "რატომ არ გამოვიყენოთ აქ git reset?",
+            "options": [
+              "ეს კომიტები სხვებს უკვე აქვთ",
+              "უკან დაბრუნება ორი კომიტით ვერ ხერხდება",
+              "უკან დაბრუნებას შეტყობინება სჭირდება"
+            ],
+            "wrong": "იფიქრე იმ ისტორიაზე, რომელიც გუნდის წევრებს აქვთ.",
+            "right": "სწორია. არასდროს გადაწერო ისტორია, რომელიც სხვებს უკვე აქვთ."
+          }
+        },
+        {
+          "say": "git revert ქმნის ახალ კომიტს, რომელიც ძველის საპირისპიროს აკეთებს. გააუქმე ფასის კომიტი, HEAD~1."
+        },
+        {
+          "say": "შეამოწმე ფასი."
+        },
+        {
+          "say": "ფასი ისევ 10-ია, გრაფს კი ერთი კომიტი დაემატა.",
+          "question": {
+            "prompt": "რა მოუვიდა Raise the price-ს?",
+            "options": ["ისტორიაში რჩება, ახალი კომიტი კი მას აბათილებს", "წაიშალა", "შეიცვალა"],
+            "wrong": "შეხედე გრაფს: ძველი კომიტი ისევ იქ არის?",
+            "right": "სწორია. გაუქმება (revert) ამატებს და არასდროს შლის. ამიტომაა ის უსაფრთხო საერთო სამუშაოსთვის."
+          }
+        }
+      ],
+      "outro": "გაუქმება (revert) საერთო კომიტებისთვის, უკან დაბრუნება (reset) კი საკუთარისთვის. ახლა ფასი თავად გააუქმე."
+    }
+  }
+}

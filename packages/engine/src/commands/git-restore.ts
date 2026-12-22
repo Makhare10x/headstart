@@ -1,4 +1,5 @@
 import { matchesPathspec, normalizePath, PROJECT_DIR, type Run, resolveRevision } from '../core';
+import { abortCommand } from '../operation';
 import type { ExecResult, GitRepo, TreeMap } from '../types';
 
 const USAGE = 'usage: git restore [<options>] [--source=<branch>] <file>...';
@@ -107,10 +108,19 @@ export function gitRestore(run: Run, repo: GitRepo, args: string[]): ExecResult 
     const unmerged = [...selected].filter((path) => conflicts[path] !== undefined);
     if (unmerged.length > 0) {
       for (const path of unmerged) run.err(`error: path '${path}' is unmerged`);
-      run.tip({
-        en: 'This file is in a merge conflict. Fix it by hand and git add it, or undo the whole merge with git merge --abort.',
-        ka: 'ეს ფაილი გაერთიანების კონფლიქტშია. ხელით გაასწორე და git add-ით მოამზადე ან მთელი გაერთიანება git merge --abort-ით გააუქმე.',
-      });
+      const operation = repo.merge?.kind ?? 'merge';
+      const abort = abortCommand(operation);
+      run.tip(
+        abort
+          ? {
+              en: `This file is in a conflict. Fix it by hand and git add it, or undo the whole ${operation === 'merge' ? 'merge' : operation} with ${abort}.`,
+              ka: `ეს ფაილი კონფლიქტშია. ხელით გაასწორე და git add-ით მოამზადე ან ყველაფერი ${abort}-ით გააუქმე.`,
+            }
+          : {
+              en: 'This file is in a conflict. Fix it by hand and git add it.',
+              ka: 'ეს ფაილი კონფლიქტშია. ხელით გაასწორე და git add-ით მოამზადე.',
+            },
+      );
       return run.fail(1);
     }
   }
