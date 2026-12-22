@@ -12,7 +12,7 @@ import {
   replaceFileCommand,
 } from '@/lib/file-commands';
 import { treeRows } from '@/lib/file-tree';
-import type { SceneFile } from '@/lib/scene';
+import type { SceneFile, SceneStash } from '@/lib/scene';
 
 function FolderIcon() {
   return (
@@ -230,11 +230,14 @@ function FileActions({
 export function FileTree({
   files,
   initialized,
+  stash = [],
   contents = {},
   onRun,
 }: {
   files: SceneFile[];
   initialized: boolean;
+  /** Saved `git stash` entries, newest first; the drawer shows only while it holds some. */
+  stash?: SceneStash[];
   /** Working-directory file contents, shown when a file is opened. */
   contents?: Record<string, string>;
   /** When set (in the sandbox), files can be created, changed and deleted with buttons. */
@@ -412,6 +415,53 @@ export function FileTree({
           </motion.ul>
         </section>
       )}
+
+      <AnimatePresence initial={false}>
+        {initialized && stash.length > 0 && (
+          <motion.section
+            key="stash"
+            aria-labelledby={`${id}-stash`}
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ type: 'spring', stiffness: 320, damping: 30 }}
+            className="flex flex-col gap-2 overflow-hidden"
+          >
+            <div className="flex items-baseline justify-between gap-2">
+              <h3 id={`${id}-stash`} className="font-ui text-xs font-semibold uppercase">
+                {d('stash')}
+              </h3>
+              <span className="font-mono text-[11px] text-muted">{d('stashHint')}</span>
+            </div>
+            {/* A drawer: new entries drop in on top, popped ones rise out. */}
+            <ul className="flex flex-col gap-1.5 rounded-md border-2 border-ink bg-sunken p-2 shadow-pop-sm">
+              <AnimatePresence initial={false} mode="popLayout">
+                {stash.map((entry) => (
+                  <motion.li
+                    key={`${entry.message}-${stash.length - stash.indexOf(entry)}`}
+                    layout
+                    initial={{ opacity: 0, y: -28, scale: 0.9 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -28, scale: 0.9 }}
+                    transition={{ type: 'spring', stiffness: 420, damping: 26 }}
+                    className="rounded-md border-2 border-ink bg-card px-2 py-1 text-xs"
+                  >
+                    <div className="flex items-baseline justify-between gap-2">
+                      <span className="font-mono font-semibold">{entry.name}</span>
+                      <span className="text-muted">
+                        {d('stashFiles', { count: entry.paths.length })}
+                      </span>
+                    </div>
+                    <p className="truncate text-ink-soft" title={entry.message}>
+                      {entry.message}
+                    </p>
+                  </motion.li>
+                ))}
+              </AnimatePresence>
+            </ul>
+          </motion.section>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

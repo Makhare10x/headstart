@@ -14,6 +14,7 @@ import { Logo } from '@/components/ui/Logo';
 import { CommitGraph } from '@/components/visualizer/CommitGraph';
 import { createGameStore, startState } from '@/lib/game-store';
 import { goalPreview } from '@/lib/goal-preview';
+import { nextGuided } from '@/lib/guide';
 import {
   clearSession,
   isUnlocked,
@@ -23,7 +24,7 @@ import {
   sessionKey,
   starsFor,
 } from '@/lib/progress';
-import { buildScene, describeEvents, describeScene } from '@/lib/scene';
+import { buildScene, copyOrigins, describeEvents, describeScene } from '@/lib/scene';
 import { useProgress } from '@/lib/use-progress';
 
 type Tab = 'goal' | 'files' | 'graph' | 'terminal';
@@ -56,6 +57,8 @@ const CHIPS = [
   'git branch ',
   'git switch ',
   'ls',
+  'cat ',
+  'echo ',
 ];
 
 /** The sandbox adds file commands, so there is always something new to commit. */
@@ -151,6 +154,8 @@ export function GameScreen({
 
   const scene = useMemo(() => buildScene(repo), [repo]);
   const caption = describeEvents(lastEvents, tEvents);
+  // Cherry-picked and rebased commits fly in from the commit they copy.
+  const origins = useMemo(() => copyOrigins(lastEvents), [lastEvents]);
   const results = level ? checkGoals(repo, level.goals) : [];
   const solved = level !== undefined && results.every(Boolean);
   // Hedi explains a common slip, like `git add .` staging a file that had to stay out.
@@ -161,6 +166,14 @@ export function GameScreen({
   const mistake = level && !solved ? findMistake(level.mistakes, atStart, results) : undefined;
   const goal = useMemo(() => (level ? goalPreview(level) : null), [level]);
   const stars = level ? starsFor(commandCount, level.par, hintsShown) : 1;
+  // A guided level shows the next command of its solution, until the learner has typed them all.
+  const guided =
+    level?.guided && !solved
+      ? nextGuided(
+          level.solution,
+          entries.map((e) => e.command),
+        )
+      : null;
   const progress = useProgress();
   const nextOpen = path?.next ? isUnlocked(progress, path.ids, path.next.id) : false;
   const [celebrate, setCelebrate] = useState(false);
@@ -311,6 +324,33 @@ export function GameScreen({
               </motion.div>
             )}
           </AnimatePresence>
+          {level.guided && !solved && (
+            <div className="flex flex-col gap-1.5 rounded-md border-2 border-ink bg-green-soft p-3">
+              <p className="font-ui text-xs font-semibold text-green uppercase">
+                {t('guidedTitle')}
+              </p>
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                  key={guided ?? 'done'}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  transition={{ duration: 0.18 }}
+                >
+                  {guided ? (
+                    <>
+                      <p className="text-xs text-ink-soft">{t('guidedText')}</p>
+                      <code className="mt-1.5 block rounded-sm border-2 border-ink bg-card px-2 py-1 font-mono text-sm break-all">
+                        $ {guided}
+                      </code>
+                    </>
+                  ) : (
+                    <p className="text-sm">{t('guidedDone')}</p>
+                  )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          )}
           <div className="flex flex-col gap-2">
             <AnimatePresence initial={false}>
               {level.hints.slice(0, hintsShown).map((hint) => (
@@ -396,6 +436,7 @@ export function GameScreen({
     <FileTree
       files={scene.files}
       initialized={scene.initialized}
+      stash={scene.stash}
       contents={repo.worktree}
       onRun={level ? undefined : submit}
     />
@@ -435,7 +476,7 @@ export function GameScreen({
         </AnimatePresence>
       </div>
       <div aria-hidden className="hs-dots min-h-0 flex-1">
-        <CommitGraph scene={scene} />
+        <CommitGraph scene={scene} origins={origins} />
       </div>
     </div>
   );
@@ -445,9 +486,11 @@ export function GameScreen({
       entries={entries}
       onSubmit={submit}
       complete={(line) => complete(repo, line)}
-      chips={level ? CHIPS : SANDBOX_CHIPS}
+      chips={
+        level ? (guided ? [guided, ...CHIPS.filter((c) => c !== guided)] : CHIPS) : SANDBOX_CHIPS
+      }
       placeholder={t('terminalPlaceholder')}
-      labels={{ terminal: t('terminal'), input: t('terminalInput') }}
+      labels={{ terminal: t('terminal'), input: t('terminalInput'), hash: t('terminalHash') }}
       className="h-full"
     />
   );

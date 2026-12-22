@@ -2,7 +2,7 @@ import { createRepoState, execute, type RepoState } from '@headstart/engine';
 import { describe, expect, it } from 'vitest';
 import { treeRows } from '../lib/file-tree';
 import { createGameStore } from '../lib/game-store';
-import { branchColor, buildScene, describeEvents, describeScene } from '../lib/scene';
+import { branchColor, buildScene, copyOrigins, describeEvents, describeScene } from '../lib/scene';
 
 function run(lines: string[], state: RepoState = createRepoState()): RepoState {
   for (const line of lines) state = execute(state, line).state;
@@ -183,12 +183,17 @@ describe('merges in the scene', () => {
     );
     const scene = buildScene(r.state);
     expect(scene.files).toEqual([{ path: 'a', work: 'conflict', staged: null }]);
-    expect(scene.merge).toEqual({ hash: before.git!.branches.side, conflicts: ['a'] });
+    expect(scene.merge).toEqual({
+      kind: 'merge',
+      hash: before.git!.branches.side,
+      conflicts: ['a'],
+    });
     expect(describeScene(scene)).toContain('1 file is in conflict');
 
     const resolved = execute(run(['echo both > a'], r.state), 'git add a');
     expect(describeEvents(resolved.events)).toBe('Conflict in a marked as resolved');
     expect(buildScene(resolved.state).merge).toEqual({
+      kind: 'merge',
       hash: before.git!.branches.side,
       conflicts: [],
     });
@@ -214,6 +219,86 @@ describe('merges in the scene', () => {
     const r = execute(state, 'git merge ahead');
     expect(describeEvents(r.events)).toBe(
       `main moved forward to ${state.git!.branches.ahead!.slice(0, 7)}: a fast-forward, no merge commit needed`,
+    );
+  });
+});
+
+describe('World 4 in the scene', () => {
+  const short = (hash: string) => hash.slice(0, 7);
+
+  it('captions reset by mode', () => {
+    const state = run(['echo 2 >> a', 'git commit -am two'], committed());
+    const one = short(committed().git!.branches.main!);
+    expect(describeEvents(execute(state, 'git reset --soft HEAD~1').events)).toBe(
+      `main moved back to ${one} (--soft: the changes wait in the staging area)`,
+    );
+    expect(describeEvents(execute(state, 'git reset --hard HEAD~1').events)).toBe(
+      `main moved back to ${one} (--hard: the changes are gone)`,
+    );
+  });
+
+  it('links a revert to the commit it undoes', () => {
+    const state = run(['echo 2 >> a', 'git commit -am two'], committed());
+    const r = execute(state, 'git revert HEAD');
+    const scene = buildScene(r.state);
+    const last = scene.commits.at(-1)!;
+    expect(last.reverts).toBe(state.git!.branches.main);
+    expect(describeEvents(r.events)).toBe(
+      `New commit ${last.short} undoes ${short(state.git!.branches.main!)}`,
+    );
+  });
+
+  it('knows where cherry-picked commits come from', () => {
+    const state = run(
+      ['git switch -c side', 'echo s > s', 'git add s', 'git commit -m side', 'git switch main'],
+      committed(),
+    );
+    const r = execute(state, 'git cherry-pick side');
+    const copy = r.state.git!.branches.main!;
+    expect(copyOrigins(r.events)).toEqual(new Map([[copy, state.git!.branches.side]]));
+    expect(describeEvents(r.events)).toBe(
+      `${short(copy)} is a copy of ${short(state.git!.branches.side!)}`,
+    );
+  });
+
+  it('shows the stash drawer and captions saving and popping', () => {
+    const dirty = run(['echo 2 >> a'], committed());
+    const saved = execute(dirty, 'git stash');
+    expect(describeEvents(saved.events)).toBe('1 changed file went into the stash drawer');
+    const scene = buildScene(saved.state);
+    expect(scene.stash).toEqual([
+      { name: 'stash@{0}', message: expect.stringMatching(/^WIP on main: /), paths: ['a'] },
+    ]);
+    expect(describeScene(scene)).toContain('1 entry is saved in the stash.');
+    const popped = execute(saved.state, 'git stash pop');
+    expect(describeEvents(popped.events)).toBe(
+      '1 file came back from the stash, and the entry was dropped',
+    );
+    expect(buildScene(popped.state).stash).toEqual([]);
+  });
+
+  it('shows a rebase that stopped on a conflict', () => {
+    const state = run(
+      [
+        'git switch -c side',
+        'echo side > a',
+        'git commit -am side',
+        'git switch main',
+        'echo main > a',
+        'git commit -am main',
+        'git switch side',
+      ],
+      committed(),
+    );
+    const r = execute(state, 'git rebase main');
+    expect(describeEvents(r.events)).toMatch(
+      /^The rebase of [0-9a-f]{7} stopped: 1 file has a conflict$/,
+    );
+    const scene = buildScene(r.state);
+    expect(scene.merge?.kind).toBe('rebase');
+    expect(scene.rebase).toEqual({ branch: 'side', left: 0 });
+    expect(describeEvents(execute(r.state, 'git rebase --abort').events)).toBe(
+      'The rebase was aborted: everything is back as it was',
     );
   });
 });

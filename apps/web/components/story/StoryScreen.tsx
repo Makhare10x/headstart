@@ -492,7 +492,8 @@ function FileCard({
   );
 }
 
-function Question({
+/** A quiz question with lettered options; shared with the lessons. */
+export function Question({
   question,
   picked,
   onPick,
@@ -557,7 +558,7 @@ function Question({
   );
 }
 
-function StopLink({
+export function StopLink({
   to,
   label,
   dir,
@@ -586,13 +587,16 @@ function StopLink({
 }
 
 /** The end of a stop: three stars, Hedi's last line, and the road on. */
-function StoryDone({
+export function StoryDone({
   outro,
   next,
   mapHref,
   onClose,
+  text,
 }: {
   outro: string;
+  /** The small line under the stars; the story text by default. */
+  text?: string;
   next?: { href: string; label: string };
   mapHref: string;
   onClose: () => void;
@@ -654,7 +658,7 @@ function StoryDone({
             </motion.svg>
           ))}
         </div>
-        <p className="text-xs text-muted">{t('doneText')}</p>
+        <p className="text-xs text-muted">{text ?? t('doneText')}</p>
         <div className="flex items-start gap-3 rounded-md border-2 border-ink bg-yellow-soft p-3 text-left text-sm text-ink-soft">
           <Hedi className="h-12 w-10 shrink-0" />
           <p>

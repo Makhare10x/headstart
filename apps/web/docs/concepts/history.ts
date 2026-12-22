@@ -125,7 +125,7 @@ export const history: Concept = {
         { type: 'h', text: 'სრული ლოგი' },
         {
           type: 'p',
-          text: 'უბრალო `git log` თითო კომიტის სრულ ჰეშს, ავტორს, თარიღსა და მესიჯს აჩვენებს. `(HEAD -> main)` აღნიშნავს, სად ხარ: იხილე [HEAD](head).',
+          text: 'უბრალო `git log` თითო კომიტის სრულ ჰეშს (hash), ავტორს, თარიღსა და მესიჯს აჩვენებს. `(HEAD -> main)` აღნიშნავს, სად ხარ: იხილე [HEAD](head).',
         },
         {
           type: 'example',

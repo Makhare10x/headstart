@@ -1,0 +1,96 @@
+{
+  "id": "4.d",
+  "world": 4,
+  "before": "4.6",
+  "title": "Park your work",
+  "goal": "Put unfinished changes aside with git stash, switch branches, and bring them back with git stash pop.",
+  "start": {
+    "files": {
+      "title.txt": "Café Tbilsi\n",
+      "menu.txt": "Menu\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Open the café\"",
+      "git switch -c new-menu",
+      "echo \"- khachapuri\" >> menu.txt",
+      "git commit -am \"Start the new menu\"",
+      "echo \"- lobio (ask the chef about\" >> menu.txt"
+    ]
+  },
+  "steps": [
+    {
+      "say": "You are halfway through a line in menu.txt when someone asks for a quick fix on main. Try to switch.",
+      "run": "git switch main",
+      "fails": true
+    },
+    {
+      "say": "Git refuses: switching would overwrite your unfinished line. It is not ready to commit either. git stash puts it in a drawer and cleans your files.",
+      "run": "git stash"
+    },
+    {
+      "say": "The drawer now holds one entry. git stash list shows it.",
+      "run": "git stash list"
+    },
+    {
+      "say": "Your folder is clean, so switching works now.",
+      "run": "git switch main"
+    },
+    {
+      "say": "Here you would make the fix and commit it.",
+      "question": {
+        "prompt": "Where is your unfinished line now?",
+        "options": ["Safe in the stash", "Deleted", "Committed on main"],
+        "answer": 0,
+        "wrong": "Look at the stash drawer under the staging area.",
+        "right": "Right. It waits in the stash until you bring it back."
+      }
+    },
+    {
+      "say": "Go back to your branch.",
+      "run": "git switch new-menu"
+    },
+    {
+      "say": "git stash pop brings the newest entry back into your files and removes it from the drawer.",
+      "run": "git stash pop"
+    }
+  ],
+  "outro": "stash and pop: a quick way to put work aside. Tip: git stash -u also parks new, untracked files.",
+  "translations": {
+    "ka": {
+      "title": "სამუშაოს გადადება",
+      "goal": "დაუმთავრებელი ცვლილებები git stash-ით გადადე, ბრანჩზე გადადი და git stash pop-ით დააბრუნე.",
+      "steps": [
+        {
+          "say": "menu.txt-ში სტრიქონის შუაში ხარ, როცა main-ზე სწრაფ გასწორებას გთხოვენ. სცადე გადასვლა."
+        },
+        {
+          "say": "Git უარს ამბობს: გადასვლა შენს დაუმთავრებელ სტრიქონს გადაეწერებოდა. დასაკომიტებლადაც ჯერ მზად არ არის. git stash მას უჯრაში ჩადებს და ფაილებს გაასუფთავებს."
+        },
+        {
+          "say": "უჯრაში ახლა ერთი ჩანაწერია. git stash list მას გაჩვენებს."
+        },
+        {
+          "say": "საქაღალდე სუფთაა, ამიტომ გადასვლა ახლა გამოვა."
+        },
+        {
+          "say": "აქ გასწორებას გააკეთებდი და დააკომიტებდი.",
+          "question": {
+            "prompt": "სად არის ახლა შენი დაუმთავრებელი სტრიქონი?",
+            "options": ["უსაფრთხოდ, გადანახვაში (stash)", "წაიშალა", "main-ზე დაკომიტდა"],
+            "wrong": "შეხედე გადანახვის (stash) უჯრას მოსამზადებელი არის ქვემოთ.",
+            "right": "სწორია. ის გადანახვაში გელოდება, სანამ არ დააბრუნებ."
+          }
+        },
+        {
+          "say": "შენს ბრანჩზე დაბრუნდი."
+        },
+        {
+          "say": "git stash pop უახლეს ჩანაწერს ფაილებში აბრუნებს და უჯრიდან შლის."
+        }
+      ],
+      "outro": "გადანახვა (stash) და დაბრუნება (pop): სამუშაოს გადადების სწრაფი გზა. რჩევა: git stash -u ახალ, თვალყურდაუდევნელ (untracked) ფაილებსაც გადადებს."
+    }
+  }
+}

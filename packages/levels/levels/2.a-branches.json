@@ -1,0 +1,107 @@
+{
+  "id": "2.a",
+  "world": 2,
+  "before": "2.1",
+  "title": "Branches",
+  "goal": "Make a branch, switch to it, and commit on it while main stays where it was.",
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n- khachapuri\n"
+    },
+    "setup": ["git init", "git add .", "git commit -m \"Start the menu\""]
+  },
+  "steps": [
+    {
+      "say": "So far every commit sits on one line called main. A branch is just a name that points at a commit. Make a new one called soups.",
+      "run": "git branch soups"
+    },
+    {
+      "say": "A new label appeared on the same commit. You are still on main: HEAD shows where you are. git branch lists the branches with a star on the current one.",
+      "run": "git branch"
+    },
+    {
+      "say": "Move onto the new branch.",
+      "run": "git switch soups"
+    },
+    {
+      "say": "HEAD moved to soups. Now add a soup to the menu.",
+      "run": "echo \"- kharcho\" >> menu.txt"
+    },
+    {
+      "say": "And commit it on soups.",
+      "run": "git commit -am \"Add kharcho\""
+    },
+    {
+      "say": "soups moved forward with the new commit. main stayed behind.",
+      "question": {
+        "prompt": "Where does main point now?",
+        "options": ["At the old commit, Start the menu", "At Add kharcho", "Nowhere"],
+        "answer": 0,
+        "wrong": "Look at the labels in the graph. Which one moved?",
+        "right": "Right. Only the branch you are on moves when you commit."
+      }
+    },
+    {
+      "say": "Switch back to main, and watch menu.txt.",
+      "run": "git switch main"
+    },
+    {
+      "say": "The soup is gone from the file: main does not have that commit. Nothing is lost, it waits on soups.",
+      "run": "cat menu.txt"
+    },
+    {
+      "say": "See every branch at once: --graph draws the lines and --all shows all branches, not only the one you are on.",
+      "run": "git log --oneline --graph --all"
+    },
+    {
+      "say": "A shortcut: git switch -c makes a new branch and moves onto it in one step.",
+      "run": "git switch -c salads"
+    }
+  ],
+  "outro": "Branches let you try things without touching main. Make your own in the next level.",
+  "translations": {
+    "ka": {
+      "title": "ბრანჩები",
+      "goal": "შექმენი ბრანჩი, გადადი მასზე და დაკომიტე, სანამ main ადგილზე რჩება.",
+      "steps": [
+        {
+          "say": "აქამდე ყველა კომიტი ერთ ხაზზე იყო, რომელსაც main ჰქვია. ბრანჩი უბრალოდ სახელია, რომელიც კომიტზე მიუთითებს. შექმენი ახალი, სახელად soups."
+        },
+        {
+          "say": "იმავე კომიტზე ახალი იარლიყი გაჩნდა. შენ ისევ main-ზე ხარ: HEAD გიჩვენებს, სად ხარ. git branch ბრანჩებს ჩამოთვლის და მიმდინარეს ვარსკვლავით აღნიშნავს."
+        },
+        {
+          "say": "ახალ ბრანჩზე გადადი."
+        },
+        {
+          "say": "HEAD soups-ზე გადავიდა. ახლა მენიუში წვნიანი დაამატე."
+        },
+        {
+          "say": "და დაკომიტე soups-ზე."
+        },
+        {
+          "say": "soups ახალ კომიტთან ერთად წინ წავიდა. main უკან დარჩა.",
+          "question": {
+            "prompt": "ახლა სად მიუთითებს main?",
+            "options": ["ძველ კომიტზე, Start the menu", "Add kharcho-ზე", "არსად"],
+            "wrong": "შეხედე გრაფის იარლიყებს. რომელი გადაადგილდა?",
+            "right": "სწორია. კომიტისას მხოლოდ ის ბრანჩი მიიწევს წინ, რომელზეც დგახარ."
+          }
+        },
+        {
+          "say": "დაბრუნდი main-ზე და დააკვირდი menu.txt-ს."
+        },
+        {
+          "say": "წვნიანი ფაილიდან გაქრა: main-ს ეს კომიტი არ აქვს. არაფერი დაკარგულა, ის soups-ზე გელოდება."
+        },
+        {
+          "say": "ყველა ბრანჩი ერთად ნახე: --graph ხაზებს ხატავს, --all კი ყველა ბრანჩს აჩვენებს და არა მხოლოდ იმას, რომელზეც დგახარ."
+        },
+        {
+          "say": "მოკლე გზა: git switch -c ახალ ბრანჩს ქმნის და მასზე ერთი ნაბიჯით გადადის."
+        }
+      ],
+      "outro": "ბრანჩები საშუალებას გაძლევს, სცადო რამე main-ის შეუხებლად. შემდეგ დონეში საკუთარი შექმენი."
+    }
+  }
+}

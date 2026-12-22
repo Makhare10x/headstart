@@ -1,4 +1,5 @@
 import { buildCommit, diffTrees, formatGitDate, headCommit, type Run, shortHash } from '../core';
+import { waitingTip } from '../operation';
 import { changeReport, changesWithRenames } from '../renames';
 import { getStatus } from '../status';
 import type { ExecResult, GitRepo, Localized } from '../types';
@@ -123,13 +124,18 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
   }
 
   const merge = repo.merge;
-  if (merge && options.amend) {
+  const operation = merge ? (merge.kind ?? 'merge') : null;
+  if (options.amend && (operation === 'merge' || operation === 'cherry-pick')) {
     return run
-      .err('fatal: You are in the middle of a merge -- cannot amend.')
-      .tip({
-        en: 'Finish the merge with git commit first, or undo it with git merge --abort.',
-        ka: 'ჯერ გაერთიანება git commit-ით დაასრულე ან git merge --abort-ით გააუქმე.',
-      })
+      .err(`fatal: You are in the middle of a ${operation} -- cannot amend.`)
+      .tip(
+        operation === 'merge'
+          ? {
+              en: 'Finish the merge with git commit first, or undo it with git merge --abort.',
+              ka: 'ჯერ გაერთიანება git commit-ით დაასრულე ან git merge --abort-ით გააუქმე.',
+            }
+          : waitingTip(operation),
+      )
       .fail(128);
   }
 
@@ -149,8 +155,8 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
 
   const parents = options.amend
     ? previous!.parents
-    : merge
-      ? [previous!.hash, merge.head]
+    : operation === 'merge'
+      ? [previous!.hash, merge!.head]
       : previous
         ? [previous.hash]
         : [];
@@ -158,7 +164,7 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
   const changes = diffTrees(parentFiles, repo.index);
 
   if (
-    !merge &&
+    operation !== 'merge' &&
     !options.amend &&
     !options.allowEmpty &&
     previous &&
@@ -199,12 +205,18 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
 
   const now = run.state.clock;
   run.state.clock += 60;
+  // A cherry-picked or rebased commit keeps the author of the commit it copies.
+  const copied =
+    !options.amend && (operation === 'cherry-pick' || operation === 'rebase')
+      ? repo.commits[merge!.head]
+      : undefined;
+  const original = options.amend ? previous! : copied;
   const commit = buildCommit({
     files: { ...repo.index },
     parents,
     message,
-    author: options.amend ? previous!.author : run.state.user,
-    authoredAt: options.amend ? previous!.authoredAt : now,
+    author: original ? original.author : run.state.user,
+    authoredAt: original ? original.authoredAt : now,
     committedAt: now,
   });
   repo.commits[commit.hash] = commit;
@@ -216,7 +228,7 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
   const subject = message.split('\n')[0]!;
   const kind = options.amend
     ? 'commit (amend)'
-    : merge
+    : operation === 'merge'
       ? 'commit (merge)'
       : parents.length === 0
         ? 'commit (initial)'
@@ -230,6 +242,8 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
     message,
     changes,
     ...(options.amend ? { replaces: previous!.hash } : {}),
+    ...(copied ? { copies: copied.hash } : {}),
+    ...(operation === 'revert' ? { reverts: merge!.head } : {}),
   });
   run.emit({ type: 'ref-moved', ref, from, to: commit.hash });
   delete repo.merge;
@@ -238,8 +252,11 @@ export function gitCommit(run: Run, repo: GitRepo, args: string[]): ExecResult {
     const where = repo.head.kind === 'branch' ? repo.head.name : 'detached HEAD';
     const root = parents.length === 0 ? ' (root-commit)' : '';
     run.out(`[${where}${root} ${shortHash(commit.hash)}] ${subject}`);
-    if (options.amend) run.out(` Date: ${formatGitDate(commit.authoredAt)}`);
-    if (merge) {
+    // Git shows the author date after amending and after finishing a cherry-pick or revert.
+    if (options.amend || operation === 'cherry-pick' || operation === 'revert') {
+      run.out(` Date: ${formatGitDate(commit.authoredAt)}`);
+    }
+    if (operation === 'merge') {
       run.tip({
         en: `Merge finished: commit ${shortHash(commit.hash)} has two parents and joins both branches.`,
         ka: `გაერთიანება დასრულდა: კომიტს ${shortHash(commit.hash)} ორი მშობელი ჰყავს და ორივე ბრანჩს აერთებს.`,

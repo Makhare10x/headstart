@@ -54,6 +54,7 @@
       "text": "You moved onto desserts. git merge pulls another branch into the one you are on, so go back with git switch main and merge from there."
     }
   ],
+  "guided": true,
   "par": 2,
   "solution": ["git log --oneline --graph --all", "git merge desserts"],
   "translations": {
@@ -62,7 +63,7 @@
       "goal": "desserts ბრანჩიდან ორი დესერტი main-ში გადმოიტანე.",
       "story": {
         "intro": "საკონდიტრო შეფმა ორი დესერტი საკუთარ ბრანჩზე დაასრულა. ამასობაში main-ს არავინ შეხებია, ამიტომ მათი გაერთიანება ადვილი უნდა იყოს.",
-        "outro": "ეს იყო fast-forward: main-ზე ახალი არაფერი იყო, ამიტომ Git-მა ის უბრალოდ წინ, desserts-ის კომიტამდე გადაწია. გაერთიანების კომიტი არ დასჭირდა."
+        "outro": "ეს იყო წინ გადაწევა (fast-forward): main-ზე ახალი არაფერი იყო, ამიტომ Git-მა ის უბრალოდ წინ, desserts-ის კომიტამდე გადაწია. გაერთიანების კომიტი არ დასჭირდა."
       },
       "goals": [
         "main-ზე დგახარ",

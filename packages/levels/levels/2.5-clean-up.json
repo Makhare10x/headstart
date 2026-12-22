@@ -67,5 +67,6 @@
         "აკრიფე: git branch -d old-idea, მერე კი: git branch -D bad-experiment"
       ]
     }
-  }
+  },
+  "guided": true
 }

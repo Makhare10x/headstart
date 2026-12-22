@@ -4,7 +4,7 @@
   "title": "Lost in time",
   "goal": "Go back to the pizza before the pineapple, add olives there, and keep that version on a new branch called classic.",
   "story": {
-    "intro": "Someone put pineapple on the pizza. main keeps it, but you can travel back to any commit. Without a branch, though, HEAD floats loose: that's called a detached HEAD.",
+    "intro": "Someone put pineapple on the pizza. main keeps it, but you can travel back to any commit. Without a branch, though, HEAD floats loose: that's called a detached HEAD. Tip: echo \"text\" >> file.txt adds a line at the end of a file.",
     "outro": "classic keeps your olive pizza safe. Commits made on a detached HEAD need a branch, or they get lost when you leave."
   },
   "start": {
@@ -58,8 +58,8 @@
       "title": "დროში დაკარგული",
       "goal": "დაბრუნდი იმ კომიტზე, სადაც პიცაზე ჯერ ანანასი არ იყო, დაამატე იქ ზეთისხილი და ეს ვერსია ახალ ბრანჩზე, classic-ზე შეინახე.",
       "story": {
-        "intro": "ვიღაცამ პიცაზე ანანასი დადო. main მას ინახავს, მაგრამ შენ ნებისმიერ კომიტზე შეგიძლია დაბრუნდე. ბრანჩის გარეშე კი HEAD ჰაერში ეკიდება: ამას detached HEAD ჰქვია.",
-        "outro": "classic შენს ზეთისხილიან პიცას იცავს. detached HEAD-ზე გაკეთებულ კომიტებს ბრანჩი სჭირდება, თორემ იქიდან წასვლისას დაიკარგება."
+        "intro": "ვიღაცამ პიცაზე ანანასი დადო. main მას ინახავს, მაგრამ შენ ნებისმიერ კომიტზე შეგიძლია დაბრუნდე. ბრანჩის გარეშე კი HEAD ჰაერში ეკიდება: ამას მოწყვეტილი HEAD (detached HEAD) ჰქვია. რჩევა: echo \"text\" >> file.txt ფაილს ბოლოში ახალ სტრიქონს უმატებს.",
+        "outro": "classic შენს ზეთისხილიან პიცას იცავს. მოწყვეტილ HEAD-ზე გაკეთებულ კომიტებს ბრანჩი სჭირდება, თორემ იქიდან წასვლისას დაიკარგება."
       },
       "goals": [
         "classic-ში ყველია",

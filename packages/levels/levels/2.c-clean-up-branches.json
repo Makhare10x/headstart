@@ -1,0 +1,114 @@
+{
+  "id": "2.c",
+  "world": 2,
+  "before": "2.5",
+  "title": "Clean up branches",
+  "goal": "Delete a finished branch with git branch -d, and see why Git protects unmerged work.",
+  "start": {
+    "files": {
+      "menu.txt": "Menu\n"
+    },
+    "setup": [
+      "git init",
+      "git add .",
+      "git commit -m \"Start the menu\"",
+      "git switch -c soups",
+      "echo \"- kharcho\" >> menu.txt",
+      "git commit -am \"Add kharcho\"",
+      "git switch main",
+      "git merge soups",
+      "git switch -c drinks",
+      "echo \"Drinks\" > drinks.txt",
+      "git add drinks.txt",
+      "git commit -m \"Start drinks\"",
+      "git switch main"
+    ]
+  },
+  "steps": [
+    {
+      "say": "soups is already merged into main, so its commits are safe on main. drinks has a commit that main does not have. List the branches.",
+      "run": "git branch"
+    },
+    {
+      "say": "A finished branch is just clutter. git branch -d deletes it, but only when its work is merged.",
+      "run": "git branch -d soups"
+    },
+    {
+      "say": "Now try drinks.",
+      "run": "git branch -d drinks",
+      "fails": true
+    },
+    {
+      "say": "Git refused.",
+      "question": {
+        "prompt": "Why did Git refuse to delete drinks?",
+        "options": [
+          "Its commit is on no other branch and would be lost",
+          "drinks is the current branch",
+          "Branches cannot be deleted"
+        ],
+        "answer": 0,
+        "wrong": "Which commit does drinks have that main lacks?",
+        "right": "Right. -d protects work that is not merged anywhere."
+      }
+    },
+    {
+      "say": "If you are sure you want to throw it away, -D (a capital D) forces the delete.",
+      "run": "git branch -D drinks"
+    },
+    {
+      "say": "drinks and its commit are gone from the graph.",
+      "question": {
+        "prompt": "Which one is safe to use by habit?",
+        "options": ["git branch -d", "git branch -D"],
+        "answer": 0,
+        "wrong": "One of them can throw work away without asking.",
+        "right": "Right. Use -d, and -D only when you mean it."
+      }
+    }
+  ],
+  "outro": "A tidy repository has only the branches you still need. Clean up yourself in the next level.",
+  "translations": {
+    "ka": {
+      "title": "ბრანჩების დალაგება",
+      "goal": "წაშალე დასრულებული ბრანჩი git branch -d-ით და ნახე, როგორ იცავს Git შეუერთებელ სამუშაოს.",
+      "steps": [
+        {
+          "say": "soups უკვე main-შია გაერთიანებული, ამიტომ მისი კომიტები main-ზე უსაფრთხოდაა. drinks-ს კი აქვს კომიტი, რომელიც main-ს არ აქვს. ჩამოთვალე ბრანჩები."
+        },
+        {
+          "say": "დასრულებული ბრანჩი ზედმეტია. git branch -d მას წაშლის, მაგრამ მხოლოდ მაშინ, როცა მისი სამუშაო გაერთიანებულია."
+        },
+        {
+          "say": "ახლა drinks სცადე."
+        },
+        {
+          "say": "Git-მა უარი თქვა.",
+          "question": {
+            "prompt": "რატომ თქვა Git-მა უარი drinks-ის წაშლაზე?",
+            "options": [
+              "მისი კომიტი სხვა არცერთ ბრანჩზე არ არის და დაიკარგებოდა",
+              "drinks მიმდინარე ბრანჩია",
+              "ბრანჩების წაშლა შეუძლებელია"
+            ],
+            "wrong": "რომელი კომიტი აქვს drinks-ს, რომელიც main-ს არ აქვს?",
+            "right": "სწორია. -d იცავს სამუშაოს, რომელიც არსად არ არის გაერთიანებული."
+          }
+        },
+        {
+          "say": "თუ დარწმუნებული ხარ, რომ გადაგდება გინდა, -D (დიდი D) წაშლას აიძულებს."
+        },
+        {
+          "say": "drinks და მისი კომიტი გრაფიდან გაქრა.",
+          "question": {
+            "prompt": "რომელი გამოიყენო ჩვევით, უსაფრთხოდ?",
+            "options": ["git branch -d", "git branch -D"],
+            "wrong": "ერთ-ერთს სამუშაოს გადაგდება შეკითხვის გარეშე შეუძლია.",
+            "right": "სწორია. გამოიყენე -d, -D კი მხოლოდ მაშინ, როცა ნამდვილად გინდა."
+          }
+        }
+      ],
+      "outro": "მოწესრიგებულ რეპოზიტორიში მხოლოდ საჭირო ბრანჩებია. შემდეგ დონეში თავად დაალაგე."
+    }
+  }
+}
