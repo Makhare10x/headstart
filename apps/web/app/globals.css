@@ -219,6 +219,28 @@ body {
       background-color 0.15s,
       transform 0.15s;
   }
+  /* A commit hash in the output: tap it to put it into the command line. */
+  .hs-term-hash {
+    display: inline;
+    padding: 0 0.1em;
+    border-radius: 3px;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-decoration: underline dotted;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .hs-term-hash:hover,
+  .hs-term-hash:focus-visible {
+    background: var(--color-term-raised);
+    text-decoration-style: solid;
+    outline: none;
+  }
+  .hs-term-hash:active {
+    background: var(--color-brand);
+    color: #fff;
+  }
   .hs-term-chip:hover {
     background: var(--color-brand);
     transform: translateY(-1px);

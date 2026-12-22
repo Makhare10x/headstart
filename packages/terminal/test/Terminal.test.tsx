@@ -82,4 +82,31 @@ describe('<Terminal />', () => {
     expect(screen.queryByText('git status')).toBeNull();
     expect(screen.getByText('git init')).toBeTruthy();
   });
+  it('puts a tapped hash from the output into the input line', () => {
+    const entries: TerminalEntry[] = [
+      {
+        id: 1,
+        command: 'git log --oneline',
+        output: [{ kind: 'out', text: '9f19296 Add cheese' }],
+      },
+    ];
+    render(<Terminal entries={entries} onSubmit={() => {}} labels={{ hash: 'Use' }} />);
+    const input = screen.getByRole('textbox') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'echo' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Use: 9f19296' }));
+    expect(input.value).toBe('echo 9f19296');
+  });
+
+  it('has no hash buttons when read-only', () => {
+    const entries: TerminalEntry[] = [
+      {
+        id: 1,
+        command: 'git log --oneline',
+        output: [{ kind: 'out', text: '9f19296 Add cheese' }],
+      },
+    ];
+    render(<Terminal entries={entries} onSubmit={() => {}} readOnly />);
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.getByText(/9f19296 Add cheese/)).toBeTruthy();
+  });
 });

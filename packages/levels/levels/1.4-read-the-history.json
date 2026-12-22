@@ -34,7 +34,7 @@
   "hints": [
     "git log --oneline shows one commit per line: its short hash first, then its message. Find \"Add cheese\".",
     "echo writes text. With > after it, the text goes into a file: echo hello > answer.txt makes answer.txt with hello inside. Check it with cat answer.txt.",
-    "Type git log --oneline and find \"Add cheese\". Then type echo, that hash, > and the file name, like: echo 1a2b3c4 > answer.txt"
+    "Type git log --oneline and find \"Add cheese\". Type echo and a space, tap that hash in the output to add it (or type it), then finish with > answer.txt, like: echo 1a2b3c4 > answer.txt"
   ],
   "par": 2,
   "solution": ["git log --oneline", "echo 9f19296 > answer.txt"],
@@ -50,7 +50,7 @@
       "hints": [
         "git log --oneline თითო კომიტს ერთ ხაზზე აჩვენებს: ჯერ მოკლე ჰეშს (hash), მერე შეტყობინებას. იპოვე „Add cheese“.",
         "echo ტექსტს წერს. თუ მის შემდეგ > დგას, ტექსტი ფაილში ჩაიწერება: echo hello > answer.txt შექმნის answer.txt-ს, რომელშიც hello წერია. შეამოწმე cat answer.txt-ით.",
-        "აკრიფე git log --oneline და იპოვე „Add cheese“. მერე აკრიფე echo, ის ჰეში, > და ფაილის სახელი, მაგალითად: echo 1a2b3c4 > answer.txt"
+        "აკრიფე git log --oneline და იპოვე „Add cheese“. აკრიფე echo და გამოტოვება, დააჭირე იმ ჰეშს ტერმინალში, რომ დაემატოს (ან თავად აკრიფე), და ბოლოს დაწერე > answer.txt, მაგალითად: echo 1a2b3c4 > answer.txt"
       ]
     }
   }

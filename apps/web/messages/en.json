@@ -187,7 +187,8 @@
     "terminalPlaceholder": "Type help to see the commands.",
     "guidedTitle": "Type this",
     "guidedText": "First try with help: type this command, or tap it above the terminal, and press Enter.",
-    "guidedDone": "That was every command. Check your goals!"
+    "guidedDone": "That was every command. Check your goals!",
+    "terminalHash": "Put in the command line"
   },
   "files": {
     "working": "Working directory",

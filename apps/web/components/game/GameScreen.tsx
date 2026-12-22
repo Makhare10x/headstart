@@ -490,7 +490,7 @@ export function GameScreen({
         level ? (guided ? [guided, ...CHIPS.filter((c) => c !== guided)] : CHIPS) : SANDBOX_CHIPS
       }
       placeholder={t('terminalPlaceholder')}
-      labels={{ terminal: t('terminal'), input: t('terminalInput') }}
+      labels={{ terminal: t('terminal'), input: t('terminalInput'), hash: t('terminalHash') }}
       className="h-full"
     />
   );
